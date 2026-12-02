@@ -95,6 +95,11 @@ export default function Home() {
           <div className="mt-2 text-[11px] text-ink-mute">
             (c) Sovereign Shield Technologies LLC
           </div>
+          <div className="mt-2 text-[11px] text-ink-mute">
+            <a href="https://www.sovereignshieldtechnologies.com/careiq" className="underline">
+              About Sovereign Shield CareIQ: data, HIPAA and BAA, EHR fit and status
+            </a>
+          </div>
         </div>
       </footer>
     </main>
