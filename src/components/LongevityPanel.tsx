@@ -105,7 +105,7 @@ const KEY_ORDER: Record<CategoryKey, string[]> = {
     "ldl", "hdl", "total_cholesterol", "triglycerides",
     "apob", "lpa", "hs_crp", "homocysteine", "vldl",
   ],
-  organ: ["egfr", "creatinine", "bun", "alt", "ast", "albumin", "bilirubin"],
+  organ: ["egfr", "creatinine", "bun", "uacr", "alt", "ast", "albumin", "bilirubin"],
   blood: ["wbc", "rbc", "hemoglobin", "hematocrit", "platelets", "ferritin", "vitamin_b12"],
   hormonal: [
     "testosterone_total", "testosterone_free", "dhea_s", "cortisol_am",
@@ -136,6 +136,7 @@ const LABELS: Record<string, string> = {
   egfr: "eGFR",
   creatinine: "Creatinine",
   bun: "BUN",
+  uacr: "Urine Albumin-Creatinine Ratio",
   alt: "ALT",
   ast: "AST",
   albumin: "Albumin",

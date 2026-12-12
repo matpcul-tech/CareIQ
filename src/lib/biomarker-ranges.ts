@@ -125,6 +125,11 @@ export const BIOMARKER_SPECS: BiomarkerSpec[] = [
     thresholds: { male: t(0.7, 1.3, 0.8, 1.0), female: t(0.6, 1.1, 0.7, 0.9) } },
   { key: "bun", category: "organ", label: "BUN", unit: "mg/dL", precision: 0,
     bar_min: 0, bar_max: 40, thresholds: t(6, 24, 8, 15) },
+  // Urine albumin-creatinine ratio. KDIGO albuminuria category A1 is under
+  // 30 mg/g, so 30 and above is outside normal. No "optimal" zone is set:
+  // there is no longevity target here, only the clinical line.
+  { key: "uacr", category: "organ", label: "Urine Albumin-Creatinine Ratio", unit: "mg/g", precision: 0,
+    bar_min: 0, bar_max: 300, thresholds: t(null, 29.9, null, null) },
   { key: "alt", category: "organ", label: "ALT", unit: "U/L", precision: 0,
     bar_min: 0, bar_max: 80,
     thresholds: { male: t(null, 40, null, 20), female: t(null, 40, null, 17) } },

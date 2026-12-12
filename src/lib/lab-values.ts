@@ -17,6 +17,8 @@ export interface ResolvedLabs {
   bpDiastolic?: number;
   triglycerides?: number;
   egfr?: number;
+  /** Urine albumin-creatinine ratio, mg/g. */
+  uacr?: number;
   tsh?: number;
   vitaminD?: number;
   totalCholesterol?: number;
@@ -51,12 +53,42 @@ const KEY_MAP: Record<keyof ResolvedLabs, [string[], string[]]> = {
   bpSystolic: [["bp_systolic"], ["bpSystolic"]],
   bpDiastolic: [["bp_diastolic"], ["bpDiastolic"]],
   egfr: [["egfr"], ["egfr"]],
+  uacr: [["uacr"], ["uacr"]],
   tsh: [["tsh"], ["tsh"]],
   vitaminD: [["vitamin_d"], ["vitaminD", "vitamin_d"]],
   totalCholesterol: [["total_cholesterol"], ["totalCholesterol", "total_cholesterol"]],
   weight: [["weight"], ["weight"]],
   height: [["height"], ["height"]],
 };
+
+export interface ResolvedLabEntry {
+  value?: number;
+  /** YYYY-MM-DD, when the result carries a collection date. */
+  dateCollected?: string;
+}
+
+/**
+ * One lab with its collection date. Dates exist only on structured
+ * `biomarkers` entries; a legacy `manualLabs` number comes back undated.
+ */
+export function resolveLabEntry(history: LabHistoryLike | null | undefined, key: keyof ResolvedLabs): ResolvedLabEntry {
+  if (!history) return {};
+  const bio = (history.biomarkers ?? {}) as Record<string, unknown>;
+  const manual = (history.manualLabs ?? {}) as Record<string, unknown>;
+  const [bioKeys, legacyKeys] = KEY_MAP[key];
+  for (const k of bioKeys) {
+    const value = toNumber(bio[k]);
+    if (value === undefined) continue;
+    const raw = bio[k];
+    const date = raw && typeof raw === "object" ? (raw as { date_collected?: unknown }).date_collected : undefined;
+    return typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date) ? { value, dateCollected: date } : { value };
+  }
+  for (const k of legacyKeys) {
+    const value = toNumber(manual[k]);
+    if (value !== undefined) return { value };
+  }
+  return {};
+}
 
 export function resolveLabs(history: LabHistoryLike | null | undefined): ResolvedLabs {
   const out: ResolvedLabs = {};

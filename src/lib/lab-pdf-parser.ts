@@ -296,6 +296,43 @@ function findUnit(rest: string[]): string {
   return "";
 }
 
+// Urine albumin-creatinine ratio. Lines with "ratio" are skipped by the
+// general parser so that BUN/creatinine and cholesterol ratios are never
+// mistaken for a lab value. This one ratio is wanted, so it gets its own
+// narrow reader. It never matches serum albumin, serum or urine creatinine,
+// or urine albumin alone.
+const UACR_NAME =
+  /^\s*(?:\d{1,4}\s+)?((?:urine\s+)?(?:micro)?alb(?:umin)?\.?\s*[\/-]\s*creat(?:inine)?\.?(?:\s+ratio)?(?:\s*,?\s*(?:random\s+)?urine)?|uacr|urine\s+albumin\s+creatinine\s+ratio|albumin\s+creatinine\s+ratio(?:\s*,?\s*urine)?)\s*:?\s+(.+)$/i;
+const UACR_UNIT = /^(?:mg\/g|mcg\/mg|ug\/mg|µg\/mg|μg\/mg)/i;
+const UACR_MAX = 10000;
+
+export function parseUacrLine(originalLine: string): ExtractedBiomarker | null {
+  const line = originalLine.trim();
+  if (!line) return null;
+  const m = UACR_NAME.exec(line);
+  if (!m) return null;
+  const rest = m[2].replace(DATE_RE, " ").replace(/(\d)\s+-\s+(\d)/g, "$1-$2").split(/\s+/).filter(Boolean);
+  if (rest.length === 0) return null;
+  const v = isValueToken(rest[0]);
+  // A "<" or ">" result is not a number CareIQ can stage. Leave it for
+  // the patient or the care team to enter.
+  if (!v || v[1]) return null;
+  const value = Number(v[2]);
+  if (!Number.isFinite(value) || value < 0 || value > UACR_MAX) return null;
+  const unit = findUnit(rest.slice(1));
+  // mg/mmol is a different scale. Do not guess a conversion.
+  if (unit && !UACR_UNIT.test(unit)) return null;
+  return {
+    key: "uacr",
+    value,
+    unit,
+    raw_name: m[1].trim(),
+    raw_line: line,
+    confidence: unit ? "high" : "medium",
+    tier: "primary",
+  };
+}
+
 function parseLine(originalLine: string): LineParse | null {
   const line = originalLine.trim();
   if (!line) return null;
@@ -407,6 +444,12 @@ export function extractBiomarkersFromText(text: string): ExtractedBiomarker[] {
 
   let highConf = 0, medConf = 0, lowConf = 0;
   for (const rawLine of lines) {
+    const uacr = knownKeys.has("uacr") ? parseUacrLine(rawLine) : null;
+    if (uacr) {
+      const prior = best.get("uacr");
+      if (!prior || CONF_RANK[uacr.confidence] > CONF_RANK[prior.confidence]) best.set("uacr", uacr);
+      continue;
+    }
     const parsed = parseLine(rawLine);
     if (!parsed) continue;
     const m = matchSynonym(parsed.name);
