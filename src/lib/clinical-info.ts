@@ -64,6 +64,27 @@ export function kdigoSentence(stage: KdigoGStage, egfr: number): string {
   ].join(" ");
 }
 
+/**
+ * Albuminuria categories follow KDIGO 2012, by urine albumin-creatinine
+ * ratio in mg/g: A1 under 30, A2 30 to 300, A3 over 300.
+ */
+export type KdigoACategory = "A1" | "A2" | "A3";
+
+export function kdigoACategory(uacr: number): KdigoACategory | null {
+  if (!Number.isFinite(uacr) || uacr < 0) return null;
+  if (uacr < 30) return "A1";
+  if (uacr <= 300) return "A2";
+  return "A3";
+}
+
+export function albuminuriaSentence(category: KdigoACategory, uacr: number): string {
+  return [
+    `Urine albumin-creatinine ratio on file is ${Math.round(uacr)} mg/g. The KDIGO albuminuria category for that number is ${category}.`,
+    "Talk with your care team about this result.",
+    "This is general information, not a diagnosis.",
+  ].join(" ");
+}
+
 /** Inputs for PREVENT and the USPSTF list, built from data already on file. Missing stays missing. */
 export interface RiskInputs {
   age?: number | null;

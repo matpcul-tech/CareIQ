@@ -1,6 +1,7 @@
 import { isAiEnabled } from "@/lib/ai-flag";
-import { buildRiskInputs, glucoseRangeSentence, glucoseRangeLabel, kdigoGStage, kdigoSentence } from "@/lib/clinical-info";
-import { resolveLabs } from "@/lib/lab-values";
+import { albuminuriaSentence, buildRiskInputs, glucoseRangeSentence, glucoseRangeLabel, kdigoACategory, kdigoGStage, kdigoSentence } from "@/lib/clinical-info";
+import { corePanelSchedule } from "@/lib/core-panel";
+import { resolveLabEntry, resolveLabs, type ResolvedLabEntry } from "@/lib/lab-values";
 import { bmiFromUs, scoreLe8, type Le8Input } from "@/lib/le8";
 import { weightLbForLe8 } from "@/lib/wearable/model";
 import { redirect } from "next/navigation";
@@ -244,6 +245,23 @@ function buildClinicalData(args: {
   };
   const glucoseLabel = glucoseRangeLabel({ a1c: manual.a1c, fastingGlucose: manual.fastingGlucose });
   const gStage = manual.egfr != null ? kdigoGStage(manual.egfr) : null;
+  const aCategory = manual.uacr != null ? kdigoACategory(manual.uacr) : null;
+  // Core panel schedule. The newest dated cholesterol result stands for the panel.
+  const lipidEntries = (["totalCholesterol", "ldl", "hdl", "triglycerides"] as const)
+    .map((k) => resolveLabEntry(history, k))
+    .filter((e) => e.value != null);
+  const lipids: ResolvedLabEntry | undefined =
+    lipidEntries.filter((e) => e.dateCollected).sort((a, b) => (a.dateCollected! < b.dateCollected! ? 1 : -1))[0] ?? lipidEntries[0];
+  const conditionsAnswered = Array.isArray(history?.chronicConditions);
+  const corePanel = corePanelSchedule({
+    age: patient.age > 0 ? patient.age : null,
+    diabetes: conditionsAnswered ? has("diabet") : null,
+    hypertension: conditionsAnswered ? has("hypertens") || has("blood pressure") : null,
+    a1c: resolveLabEntry(history, "a1c"),
+    lipids,
+    egfr: resolveLabEntry(history, "egfr"),
+    uacr: resolveLabEntry(history, "uacr"),
+  });
 
   const insights: ClinicalInsight[] = [];
   if (has("diabet") || (manual.a1c != null && manual.a1c >= 5.7)) {
@@ -375,6 +393,8 @@ function buildClinicalData(args: {
     activity,
     glucoseNote: glucoseLabel ? glucoseRangeSentence(glucoseLabel) : null,
     kdigoNote: gStage && manual.egfr != null ? kdigoSentence(gStage, manual.egfr) : null,
+    albuminuriaNote: aCategory && manual.uacr != null ? albuminuriaSentence(aCategory, manual.uacr) : null,
+    corePanel,
     riskInputs: buildRiskInputs({
       age: ageFromDob(profile?.dateOfBirth),
       sex,

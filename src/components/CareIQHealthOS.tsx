@@ -4,6 +4,7 @@ import type { ResolvedLabs } from "@/lib/lab-values";
 import type { RiskInputs } from "@/lib/clinical-info";
 import { PREVENT_SOURCE, preventTotalCvd10 } from "@/lib/prevent";
 import { USPSTF_SOURCE, uspstfList } from "@/lib/uspstf";
+import { CORE_PANEL_CLINICIAN_REVIEWED, CORE_PANEL_STATUS_LABEL, type CorePanelItem } from "@/lib/core-panel";
 import { LE8_NOT_DIAGNOSIS, LE8_TITLE, le8Summary, scoreLe8, type Le8Result } from "@/lib/le8";
 import { answerLocally, buildHealthNarrative, buildMealPlan, buildWeeklyPlan, SUGGESTED_QUESTIONS } from "@/lib/local-health";
 import WearableUpload from "@/components/WearableUpload";
@@ -270,6 +271,9 @@ export interface ClinicalData {
   heartHealth?: Le8Result;
   glucoseNote?: string | null;
   kdigoNote?: string | null;
+  albuminuriaNote?: string | null;
+  /** Core lab schedule, worked out on the server from results and dates on file. */
+  corePanel?: { items: CorePanelItem[]; needsAge: boolean };
   /** PREVENT and USPSTF inputs. Computed on the device; nothing is sent anywhere. */
   riskInputs?: RiskInputs;
 }
@@ -596,8 +600,38 @@ function UspstfCard(){
   );
 }
 
+function CorePanelCard(){
+  const { corePanel } = useContext(ClinicalDataContext);
+  if (!corePanel) return null;
+  const color = (s: CorePanelItem["status"]) => s === "due" || s === "no_result" ? "#d4a843" : s === "up_to_date" ? "#4ade80" : "#a3b5cc";
+  return(
+    <>
+      <div className="sec">Core lab schedule</div>
+      <div className="card">
+        {corePanel.needsAge ? (
+          <div style={NOTE_STYLE}>Add your date of birth to see which core lab tests fit your age.</div>
+        ) : (
+          <ul style={{...NOTE_STYLE,paddingLeft:16,margin:0}}>
+            {corePanel.items.map((i) => (
+              <li key={i.id} style={{marginBottom:8}}>
+                <span style={{color:"#e6eef8",fontWeight:600}}>{i.title}</span>{": "}
+                <span style={{color:color(i.status),fontWeight:600}}>{CORE_PANEL_STATUS_LABEL[i.status]}</span>
+                {i.lastDate ? ` (last ${i.lastDate}${i.dueDate ? `, next by ${i.dueDate}` : ""})` : ""}. {i.why}{" "}
+                <a href={i.source.url} target="_blank" rel="noreferrer">Source</a>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div style={{...NOTE_STYLE,marginTop:8}}>
+          {CORE_PANEL_CLINICIAN_REVIEWED ? "" : "Draft schedule, not yet reviewed by a clinician. "}A reminder list based only on results, dates, and conditions on file. It is not a diagnosis or an order; your care team decides which tests you need and when.
+        </div>
+      </div>
+    </>
+  );
+}
+
 function BloodPanel(){
-  const { glucoseNote, kdigoNote } = useContext(ClinicalDataContext);
+  const { glucoseNote, kdigoNote, albuminuriaNote } = useContext(ClinicalDataContext);
   return(
     <div className="pad">
       <div className="sec">Glucose category</div>
@@ -612,6 +646,13 @@ function BloodPanel(){
           {kdigoNote ?? "No eGFR is on file. Talk with your care team about a result. This is general information, not a diagnosis."}
         </div>
       </div>
+      <div className="sec">Kidney urine test</div>
+      <div className="card">
+        <div style={{fontSize:12,color:"#a3b5cc",lineHeight:1.6}}>
+          {albuminuriaNote ?? "No urine albumin-creatinine ratio is on file. Talk with your care team about a result. This is general information, not a diagnosis."}
+        </div>
+      </div>
+      <CorePanelCard />
       <PreventCard />
       <UspstfCard />
     </div>

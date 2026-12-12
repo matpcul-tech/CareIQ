@@ -73,6 +73,7 @@ const BIOMARKER_FORM_SPECS: FormSpec[] = [
   { key: "egfr", cat: "organ", label: "eGFR", unit: "mL/min", step: "1", placeholder: "e.g. 95" },
   { key: "creatinine", cat: "organ", label: "Creatinine", unit: "mg/dL", step: "0.01", placeholder: "e.g. 0.95" },
   { key: "bun", cat: "organ", label: "BUN", unit: "mg/dL", step: "1", placeholder: "e.g. 12" },
+  { key: "uacr", cat: "organ", label: "Urine Albumin-Creatinine Ratio", unit: "mg/g", step: "1", placeholder: "e.g. 12" },
   { key: "alt", cat: "organ", label: "ALT", unit: "U/L", step: "1", placeholder: "e.g. 18" },
   { key: "ast", cat: "organ", label: "AST", unit: "U/L", step: "1", placeholder: "e.g. 18" },
   { key: "albumin", cat: "organ", label: "Albumin", unit: "g/dL", step: "0.1", placeholder: "e.g. 4.6" },
