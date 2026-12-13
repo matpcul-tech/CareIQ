@@ -70,6 +70,11 @@ export interface PanelPatient {
   breastfeeding?: boolean;
   rhabdomyolysis?: boolean;
   statinException?: boolean;
+  /** CMS951. Dates an eGFR result was recorded. */
+  egfrDates?: string[];
+  /** CMS951. Dates a urine albumin-creatinine ratio result was recorded. */
+  uacrDates?: string[];
+  ckdStage5?: boolean;
 }
 
 export type ColorectalType = "colonoscopy" | "fit" | "fit_dna" | "ct_colonography" | "flex_sig";
@@ -80,7 +85,7 @@ export interface Period {
   end: string;
 }
 
-export type MeasureId = "CMS165" | "CMS122" | "CMS125" | "CMS130" | "CMS124" | "CMS2" | "CMS138" | "CMS347";
+export type MeasureId = "CMS165" | "CMS122" | "CMS125" | "CMS130" | "CMS124" | "CMS2" | "CMS138" | "CMS347" | "CMS951";
 
 /**
  * Per-patient status shown to staff.
@@ -240,6 +245,7 @@ export const MEASURE_TITLES: Record<MeasureId, string> = {
   CMS130: "Colorectal Cancer Screening",
   CMS124: "Cervical Cancer Screening",
   CMS2: "Depression Screening and Follow-Up Plan",
+  CMS951: "Kidney Health Evaluation",
   CMS138: "Tobacco Use: Screening and Cessation Intervention",
   CMS347: "Statin Therapy for Cardiovascular Disease",
 };

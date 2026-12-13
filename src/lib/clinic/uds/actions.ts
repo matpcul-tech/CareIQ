@@ -134,6 +134,9 @@ function sanitize(raw: unknown): PanelPatient | null {
     breastfeeding: bool(r.breastfeeding),
     rhabdomyolysis: bool(r.rhabdomyolysis),
     statinException: bool(r.statinException),
+    egfrDates: dates(r.egfrDates),
+    uacrDates: dates(r.uacrDates),
+    ckdStage5: bool(r.ckdStage5),
   };
 }
 
