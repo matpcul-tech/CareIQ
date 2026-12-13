@@ -10,6 +10,7 @@
  *   CMS138v14 Tobacco Use: Screening and Cessation Intervention  https://ecqi.healthit.gov/ecqm/ec/2026/cms0138v14
  *   CMS347v9  Statin Therapy for the Prevention and Treatment of Cardiovascular Disease
  *             https://ecqi.healthit.gov/ecqm/ec/2026/cms0347v9
+ *   CMS951v4  Kidney Health Evaluation       https://ecqi.healthit.gov/ecqm/ec/2026/cms0951v4
  */
 
 import {
@@ -30,7 +31,7 @@ import {
   type Period,
 } from "./measures";
 
-export const CARE_GAP_MEASURES: MeasureId[] = ["CMS125", "CMS130", "CMS124", "CMS2", "CMS138", "CMS347"];
+export const CARE_GAP_MEASURES: MeasureId[] = ["CMS125", "CMS130", "CMS124", "CMS2", "CMS138", "CMS347", "CMS951"];
 export const ALL_MEASURES: MeasureId[] = ["CMS165", "CMS122", ...CARE_GAP_MEASURES];
 
 /** Plain gap text shown to staff when a patient is due. */
@@ -43,6 +44,7 @@ export const GAP_TEXT: Record<MeasureId, string> = {
   CMS2: "Depression screening or follow-up plan due",
   CMS138: "Tobacco screening or cessation intervention due",
   CMS347: "Statin therapy not documented",
+  CMS951: "Kidney tests due (eGFR and urine albumin-creatinine ratio)",
 };
 
 function shiftYears(iso: string, years: number): string {
@@ -186,6 +188,22 @@ export function evaluateCms347(p: PanelPatient, period: Period): MeasureResult {
   return result("CMS347", p.statin ? "met" : "due");
 }
 
+/**
+ * CMS951: age 18 to 85 at start of period with diabetes. Met when both an eGFR and a urine
+ * albumin-creatinine ratio were recorded in the period. Excluded: ESRD, CKD stage 5, hospice,
+ * palliative care. One test without the other does not meet the measure.
+ */
+export function evaluateCms951(p: PanelPatient, period: Period): MeasureResult {
+  const age = ageOn(p.birthDate, period.start);
+  if (age === null || age < 18 || age > 85 || !p.diabetes || !hadVisit(p, period)) return result("CMS951", "not_in_denominator");
+  const ex = (p.esrd ? "ESRD" : null) || (p.ckdStage5 ? "CKD stage 5" : null) ||
+    (p.hospice ? "hospice" : null) || (p.palliativeCare ? "palliative care" : null);
+  if (ex) return result("CMS951", "excluded", ex);
+  const egfr = (p.egfrDates || []).some((d) => between(d, period.start, period.end));
+  const uacr = (p.uacrDates || []).some((d) => between(d, period.start, period.end));
+  return result("CMS951", egfr && uacr ? "met" : "due");
+}
+
 export interface CareGapRow extends PanelRow {
   measures: Partial<Record<MeasureId, MeasureResult>>;
   gapsDue: string[];
@@ -207,6 +225,7 @@ const EVALUATORS: Record<MeasureId, (p: PanelPatient, period: Period) => Measure
   CMS2: evaluateCms2,
   CMS138: evaluateCms138,
   CMS347: evaluateCms347,
+  CMS951: evaluateCms951,
 };
 
 export function evaluateCareGapPanel(
@@ -244,5 +263,6 @@ export const CARE_GAP_UNSUPPORTED: string[] = [
   "CMS124: hysterectomy with no residual cervix and cervical agenesis rely on the hysterectomy flag; cytology done before age 24 is not filtered out.",
   "CMS2: the measure is screened per qualifying encounter; this panel uses the most recent PHQ-2 or PHQ-9 in the period instead of the 14 days before each encounter. Other standardized tools, adolescent tools, and an active depression medication overlapping the encounter are not recognized. The exception flag covers patient refusal and medical reasons.",
   "CMS138: only population 3 (screened and, if a user, intervention) is shown; populations 1 and 2 and the two-visit or preventive-visit rule are not checked.",
+  "CMS951: only a recorded urine albumin-creatinine ratio counts; a separate urine albumin and urine creatinine result within four days of each other is not recognized. Diabetes and CKD stage 5 rely on yes or no flags, so diabetes is not checked against the start of the period. Test dates are trusted as given; no result values are read.",
   "CMS347: risk groups rely on ASCVD, LDL 190 or familial hypercholesterolemia, diabetes, and 10-year risk flags; no LDL values or risk calculator are used. Statin is a yes or no flag for active or ordered in the period. Exceptions (hospice, palliative care, ESRD, statin allergy, muscle symptoms, liver disease, medical reason) are removed from the denominator with exclusions.",
 ];

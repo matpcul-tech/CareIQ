@@ -184,7 +184,7 @@ test("server import keeps care gap fields and view returns all measures", async 
   const view = await viewUdsPanel(store, panel, actor, P);
   assert.ok(view.ok);
   if (view.ok) {
-    assert.equal(view.data.rates.length, 8);
+    assert.equal(view.data.rates.length, 9);
     assert.equal(view.data.unsupported_exclusions, CARE_GAP_UNSUPPORTED);
   }
   assert.equal((await viewUdsPanel(store, panel, { kind: "patient", patientId: "p" }, P)).ok, false);

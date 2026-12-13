@@ -48,7 +48,10 @@ export type FieldKey =
   | "depression_screen_exception"
   | "breastfeeding"
   | "rhabdomyolysis"
-  | "statin_exception";
+  | "statin_exception"
+  | "egfr_dates"
+  | "uacr_dates"
+  | "ckd_stage_5";
 
 export interface FieldSpec {
   key: FieldKey;
@@ -99,6 +102,9 @@ export const FIELDS: FieldSpec[] = [
   { key: "breastfeeding", label: "Breastfeeding", required: false, help: "yes or no", aliases: [] },
   { key: "rhabdomyolysis", label: "Rhabdomyolysis", required: false, help: "yes or no", aliases: [] },
   { key: "statin_exception", label: "Statin exception", required: false, help: "yes or no (allergy, muscle symptoms, liver disease, medical reason)", aliases: [] },
+  { key: "egfr_dates", label: "eGFR dates", required: false, help: "dates separated by ;", aliases: ["egfr", "gfr_dates"] },
+  { key: "uacr_dates", label: "Urine albumin-creatinine ratio dates", required: false, help: "dates separated by ;", aliases: ["uacr", "acr_dates", "urine_acr_dates"] },
+  { key: "ckd_stage_5", label: "CKD stage 5", required: false, help: "yes or no", aliases: ["ckd5", "ckd_5"] },
 ];
 
 export type ColumnMapping = Partial<Record<FieldKey, number>>;
@@ -195,7 +201,7 @@ const BOOL_KEYS: FieldKey[] = [
   "hypertension", "diabetes", "hospice", "palliative_care", "frailty", "advanced_illness", "long_term_care", "esrd",
   "dialysis", "kidney_transplant", "pregnancy", "ascvd", "ldl_190_or_fh", "ascvd_risk_20", "statin",
   "bilateral_mastectomy", "hysterectomy", "colorectal_cancer", "total_colectomy", "bipolar",
-  "depression_screen_exception", "breastfeeding", "rhabdomyolysis", "statin_exception",
+  "depression_screen_exception", "breastfeeding", "rhabdomyolysis", "statin_exception", "ckd_stage_5",
 ];
 
 const COLORECTAL = new Set(["colonoscopy", "fit", "fit_dna", "ct_colonography", "flex_sig"]);
@@ -284,6 +290,8 @@ export function parsePanelCsv(text: string, mapping?: ColumnMapping): ParseResul
       return out;
     };
     const mammograms = dateList("mammogram_dates", "Mammogram date");
+    const egfrDates = dateList("egfr_dates", "eGFR date");
+    const uacrDates = dateList("uacr_dates", "Urine albumin-creatinine ratio date");
     const depressionFollowUps = dateList("depression_followup_dates", "Depression follow-up date");
     const tobaccoInterventions = dateList("tobacco_intervention_dates", "Tobacco intervention date");
     const typed = (key: FieldKey, allowed: Set<string>, label: string) => {
@@ -360,6 +368,9 @@ export function parsePanelCsv(text: string, mapping?: ColumnMapping): ParseResul
       breastfeeding: flags.breastfeeding,
       rhabdomyolysis: flags.rhabdomyolysis,
       statinException: flags.statin_exception,
+      egfrDates,
+      uacrDates,
+      ckdStage5: flags.ckd_stage_5,
     });
   }
   return { patients, errors, mappingErrors };
