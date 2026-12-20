@@ -13,9 +13,9 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.65.0",
+    "@neondatabase/serverless": "^1.2.2",
     "@scure/bip39": "^1.6.0",
-    "@supabase/ssr": "^0.5.2",
-    "@supabase/supabase-js": "^2.45.4",
+    "bcryptjs": "^3.0.3",
     "fflate": "^0.8.3",
     "fit-file-parser": "^6.2.7",
     "next": "14.2.5",
@@ -29,6 +29,7 @@
     "zod": "^3.23.8"
   },
   "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
     "@types/node": "^20",
     "@types/react": "^18",
     "@types/react-dom": "^18",

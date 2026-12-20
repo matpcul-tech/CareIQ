@@ -19,7 +19,7 @@
  *
  * The script prints the clinic id. It does not print the service key or the email.
  */
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { createNeonClient, type SupabaseClient } from "../src/lib/neon-server";
 import { hashEmailWithKey } from "../src/lib/email-hash";
 import { bootstrapClinicAdmin } from "../src/lib/clinic/bootstrap-admin";
 import { deliverStaffInvite, sendStaffLinkEmail, type StaffAuthAdmin } from "../src/lib/clinic/staff-mail";
@@ -41,17 +41,13 @@ function supabaseUrl(): string {
 }
 
 async function main() {
-  const url = supabaseUrl();
-  const key = resolveServiceRoleKey();
-  if (!url || !key) {
-    throw new Error("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required");
+  if (!process.env.DATABASE_URL) {
+    throw new Error("DATABASE_URL is required");
   }
   const site = (process.env.NEXT_PUBLIC_SITE_URL || "").trim().replace(/\/+$/, "");
   if (!site) throw new Error("NEXT_PUBLIC_SITE_URL is required");
 
-  const sb = createClient(url, key, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  const sb = createNeonClient();
   const store = new ScriptClinicStore(sb);
   const redirectTo = `${site}/auth/callback`;
   const result = await bootstrapClinicAdmin(store, {

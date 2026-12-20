@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createServerClient, type CookieOptions } from "@supabase/ssr";
+import { getServiceClient } from "@/lib/supabase-server";
 import { clinicCsrfFailure } from "@/lib/clinic/csrf";
 import { staffMayReceiveSignInLink } from "@/lib/clinic/staff-auth";
 import { SupabaseClinicStore } from "@/lib/clinic/supabase-store";
@@ -8,10 +8,6 @@ import { getPublicOrigin } from "@/lib/origin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-type CookieOp =
-  | { type: "set"; name: string; value: string; options: CookieOptions }
-  | { type: "remove"; name: string; options: CookieOptions };
 
 /**
  * POST /api/clinic/sign-in
@@ -59,28 +55,12 @@ export async function POST(req: NextRequest) {
 
   if (!shouldSend) return NextResponse.json({ ok: true });
 
-  const supaUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
-  const supaAnon = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || "").trim();
-  if (!supaUrl || !supaAnon) return NextResponse.json({ ok: true });
+  if (!process.env.DATABASE_URL) return NextResponse.json({ ok: true });
 
   const origin = getPublicOrigin(req);
-  const pending: CookieOp[] = [];
-  const supabase = createServerClient(supaUrl, supaAnon, {
-    cookies: {
-      get(name: string) {
-        return req.cookies.get(name)?.value;
-      },
-      set(name: string, value: string, options: CookieOptions) {
-        pending.push({ type: "set", name, value, options });
-      },
-      remove(name: string, options: CookieOptions) {
-        pending.push({ type: "remove", name, options });
-      },
-    },
-  });
-
   try {
-    await supabase.auth.signInWithOtp({
+    const sb = getServiceClient();
+    await sb.auth.signInWithOtp({
       email,
       options: {
         emailRedirectTo: `${origin}/auth/callback`,
@@ -88,17 +68,8 @@ export async function POST(req: NextRequest) {
       },
     });
   } catch {
-    // Same response as a known staff email so the client cannot tell
-    // a mail failure apart from an unknown address.
+    // Same response as an unknown email so the client cannot tell a mail failure apart.
   }
 
-  const response = NextResponse.json({ ok: true });
-  for (const op of pending) {
-    if (op.type === "set") {
-      response.cookies.set({ name: op.name, value: op.value, ...op.options });
-    } else {
-      response.cookies.set({ name: op.name, value: "", ...op.options, maxAge: 0 });
-    }
-  }
-  return response;
+  return NextResponse.json({ ok: true });
 }
