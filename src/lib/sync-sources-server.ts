@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@/lib/supabase-server";
 import { decryptJson } from "@/lib/crypto";
 import { buildSyncSources, type SyncSource, type WearableRowMeta } from "@/lib/sync-status";
 import { isWithingsEnabled } from "@/lib/withings/flag";

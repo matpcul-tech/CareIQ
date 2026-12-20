@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { headers, cookies } from "next/headers";
-import { createServerClient } from "@supabase/ssr";
 import { getServiceClient } from "@/lib/supabase-server";
 import { getPublicOrigin } from "@/lib/origin";
 import { upsertPatientByEmail, writeAuthCookie } from "@/lib/session";
@@ -24,7 +23,7 @@ type OtpType =
 /**
  * GET /auth/callback
  *
- * Magic-link landing route. Built on @supabase/ssr's createServerClient
+ * Magic-link landing route. Backed by Neon Postgres signed magic-link tokens
  * (NOT the browser client) so the PKCE code_verifier cookie set by the
  * browser when the magic link was requested is reachable.
  *
@@ -68,29 +67,10 @@ export async function GET(req: NextRequest) {
       return fail("missing_token");
     }
 
-    const supaUrl =
-      process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || "";
-    const supaAnon =
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-      process.env.SUPABASE_ANON_KEY ||
-      "";
-    if (!supaUrl || !supaAnon) {
-      return fail("missing_supabase_env");
+    if (!process.env.DATABASE_URL) {
+      return fail("missing_database_env");
     }
-
-    const cookieStore = cookies();
-    const supabase = createServerClient(supaUrl, supaAnon, {
-      cookies: {
-        get(name: string) {
-          return cookieStore.get(name)?.value;
-        },
-        // Writes are intentionally swallowed: we don't persist Supabase's
-        // own session cookies. All identity state is carried by sov_auth,
-        // set on the redirect response below.
-        set() {},
-        remove() {},
-      },
-    });
+    const supabase = getServiceClient();
 
     let userId: string | null = null;
     let email: string | null = null;

@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@/lib/supabase-server";
 import { decryptJson, encryptJson } from "@/lib/crypto";
 import { isDeviceTypeCheckError, type DailyMetric } from "@/lib/wearable/model";
 import type { WithingsConnection, WithingsStore } from "./sync";

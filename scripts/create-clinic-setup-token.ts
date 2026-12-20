@@ -8,7 +8,7 @@
  * URL fragment (#token=...), which the browser does not send to the server or in a Referer.
  * Run: npx tsx scripts/create-clinic-setup-token.ts
  */
-import { createClient } from "@supabase/supabase-js";
+import { createNeonClient } from "../src/lib/neon-server";
 import { hashToken, newToken, SETUP_TOKEN_DEFAULT_HOURS, SETUP_TOKEN_MAX_HOURS } from "../src/lib/clinic/onboarding/tokens";
 import { resolveServiceRoleKey } from "../src/lib/supabase-env";
 
@@ -19,15 +19,13 @@ export function setupHours(raw: string | undefined): number {
 }
 
 async function main() {
-  const url = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "").trim().replace(/\/+$/, "");
-  const key = resolveServiceRoleKey();
+  if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required");
   const site = (process.env.NEXT_PUBLIC_SITE_URL || "").trim().replace(/\/+$/, "");
-  if (!url || !key) throw new Error("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required");
   if (!site) throw new Error("NEXT_PUBLIC_SITE_URL is required");
   const hours = setupHours(process.env.SETUP_TOKEN_HOURS);
   const token = newToken();
   const expiresAt = new Date(Date.now() + hours * 3600000).toISOString();
-  const sb = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  const sb = createNeonClient();
   const { error } = await sb.from("clinic_setup_tokens").insert({
     token_hash: hashToken(token), expires_at: expiresAt, note: (process.env.SETUP_TOKEN_NOTE || "").slice(0, 80) || null,
   });

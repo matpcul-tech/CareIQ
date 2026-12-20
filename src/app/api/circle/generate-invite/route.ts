@@ -184,17 +184,10 @@ export async function POST(req: NextRequest) {
   }
   const tag = patientIdTag(session.patientId);
 
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
-    console.error("[generate-invite]", tag, "NEXT_PUBLIC_SUPABASE_URL not set");
+  if (!process.env.DATABASE_URL) {
+    console.error("[generate-invite]", tag, "DATABASE_URL not set");
     return NextResponse.json(
-      { error: "server misconfigured: NEXT_PUBLIC_SUPABASE_URL" },
-      { status: 500 },
-    );
-  }
-  if (!resolveServiceRoleKey()) {
-    console.error("[generate-invite]", tag, "SUPABASE_SERVICE_ROLE_KEY not set");
-    return NextResponse.json(
-      { error: "server misconfigured: SUPABASE_SERVICE_ROLE_KEY" },
+      { error: "server misconfigured: DATABASE_URL" },
       { status: 500 },
     );
   }
