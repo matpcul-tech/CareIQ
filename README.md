@@ -1,9 +1,19 @@
-# CareIQ v3.0 with Sovereign Prompt Shield
+# CareIQ with Sovereign Prompt Shield
 
 **Clinical intelligence for the safety net.**
 
-CareIQ is the FQHC-focused build of the Sovereign Health OS platform, tailored
-for federally qualified health centers and the community health workforce.
+CareIQ is the FQHC-focused build of the Sovereign Health OS platform, tailored for federally qualified health centers and the community health workforce.
+
+**Live app:** [care-iq-os.vercel.app](https://care-iq-os.vercel.app) (the clinic demo uses fictional patients)
+
+## What is in this repo
+
+- **Patient onboarding and dashboard** (`/onboard`, `/dashboard`): profile, health history, manual lab entry, and lab file upload with a lab PDF parser.
+- **Clinic staff area** (`/clinic`): staff sign-in, clinic setup, invites, appointments, alerts, and follow-ups. A staff session is created only when the email matches a `clinic_staff` row.
+- **UDS care gap panel** (`/clinic/uds`): CMS165 blood pressure, CMS122 A1C over 9%, CMS125 breast, CMS130 colorectal, and CMS124 cervical cancer screening, CMS2 depression screening, CMS138 tobacco, CMS347 statin therapy, and CMS951 kidney health evaluation. Logic tested against the measure specs, not certified eCQM software.
+- **Care circle invites** so family members can be connected to a patient.
+- **Wearable routes**, including a Withings connection that sits behind `WITHINGS_ENABLED` (default off).
+- **Clinic demo** with fictional patients (`/demo`).
 
 ## What the Shield does
 
@@ -17,27 +27,45 @@ for federally qualified health centers and the community health workforce.
 
 This reduces identifiers. It does not prove that every possible identifier was removed. The scanner is a set of patterns for Safe Harbor categories, not a guarantee that all 18 identifier types were found. It is not a certification of regulatory compliance.
 
-Stored PHI is encrypted at rest with AES-256-GCM on the application server. The key is in the server environment. Encryption is not on the device, and the key is not held by the community.
+Model calls are off unless the server flag `CAREIQ_AI_ENABLED` is exactly `true`. When enabled, the model call is Anthropic inference. This repository does not train a model on patient data.
 
-The model call is Anthropic inference. This repository does not train a model on patient data.
+## Data and security
 
-## Architecture
+- **Database:** Neon Postgres, accessed server-side with `@neondatabase/serverless` using `DATABASE_URL`.
+- **Sign-in:** sessions signed with `AUTH_SECRET`; existing password hashes are verified with bcryptjs.
+- **Encryption:** stored PHI is encrypted at rest with AES-256-GCM on the application server. The key is in the server environment. The patient-key (on-device) encryption path in `docs/` is behind a flag that is off, so it is not a live feature.
+- **Audit:** append-only audit log.
 
+## Run locally
+
+```bash
+git clone https://github.com/matpcul-tech/CareIQ.git
+cd CareIQ
+npm install
+cp .env.example .env.local   # set DATABASE_URL, AUTH_SECRET, ENCRYPTION_KEY and the other values you need
+npm run dev
 ```
-Typed question is scanned and is not forwarded.
-Reduced summary -> /api/shield -> Anthropic API -> response
-```
+
+Open http://localhost:3000.
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run build` | Production build |
+| `npm run typecheck` | TypeScript check |
+| `npm test` | Sends synthetic identifiers through the Shield and fails if a forbidden compliance phrase returns in the tree |
+| `npm run bootstrap:clinic-admin` | One-time script that creates the first clinic admin (see below) |
 
 ## Deploy
 
 1. Push to GitHub.
-2. Import the repository on vercel.com (leave all settings default).
-3. Settings, then Environment Variables, then add the variables in `.env.example`.
+2. Import the repository on vercel.com.
+3. In Settings, then Environment Variables, add `DATABASE_URL`, `AUTH_SECRET`, and the other variables the app needs.
 4. Redeploy.
 
 ## Clinic staff
 
-Patients sign in at `/onboard`. Clinic staff sign in at `/clinic`. A staff session is created only when the email matches a `clinic_staff` row. Patient profile data and Supabase user metadata cannot grant a provider, care manager, or front desk role.
+Patients sign in at `/onboard`. Clinic staff sign in at `/clinic`.
 
 The first clinic admin is created with a one-time script, not from the patient app:
 
@@ -49,11 +77,11 @@ CLINIC_BOOTSTRAP_DISPLAY_NAME="Clinic Admin" \
 npm run bootstrap:clinic-admin
 ```
 
-The script reads `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ENCRYPTION_KEY`, and `NEXT_PUBLIC_SITE_URL` from the environment. `SUPABASE_SERVICE_KEY` still works and logs a warning. Apply migrations `0010` and `0011` before the first run. The script prints the clinic id. It does not print the service key.
+Apply migrations `0010` and `0011` before the first run. The script prints the clinic id.
 
-Set `RESEND_API_KEY` if staff invite mail should be sent by Resend. Without it, Supabase Auth sends the invite email, so the project's email provider has to be enabled. Add the site origin and `/auth/callback` to the Supabase redirect allow list.
+Set `RESEND_API_KEY` if staff invite mail should be sent by Resend.
 
-After the admin signs in, they can invite a provider, care manager, or front desk teammate from `/clinic`. Each staff session is limited to that person's clinic. MA and CHW roster rows from the existing care team action do not create a sign-in by themselves.
+After the admin signs in, they can invite a provider, care manager, or front desk teammate from `/clinic`. Each staff session is limited to that person's clinic.
 
 ## Demo the Shield
 
@@ -65,8 +93,8 @@ In the AI tab, try these prompts:
 
 Then open Clinical, then Shield, to view hashes and scores. The raw question is not shown.
 
-## Tests
+## Tech stack
 
-`npm test` sends synthetic identifiers through the Shield and fails if a forbidden compliance phrase returns in the tree.
+Next.js 14, React 18, TypeScript, Tailwind CSS, Neon Postgres, bcryptjs, Zod, Recharts, Resend, Anthropic SDK. Deployed on Vercel.
 
 *Sovereign Shield Technologies LLC, Project CareIQ*
