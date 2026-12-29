@@ -37,10 +37,28 @@ jobs:
         with:
           node-version: 22
       - run: npm install --ignore-scripts
-      - name: Run one short simulated day
+      - name: Prove dump, restore, and the next simulated day
         env:
           SIM_DATABASE_URL: postgres://sim:sim@127.0.0.1:5432/careiq_sim
-          SIM_SEED_DAYS: "1"
-          SIM_DAY: "2026-12-29"
           CAREIQ_AI_ENABLED: ""
-        run: npm run sim:day
+          PGPASSWORD: sim
+        run: |
+          set -euo pipefail
+          chmod +x simulation/scripts/pg-in-service.sh
+          SIM_SEED_DAYS=1 SIM_DAY=2026-12-28 npm run sim:day
+          simulation/scripts/pg-in-service.sh pg_dump --no-owner --no-acl > /tmp/careiq_sim.sql
+          test -s /tmp/careiq_sim.sql
+          simulation/scripts/pg-in-service.sh psql -v ON_ERROR_STOP=1 -c "select value->>'lastDay' as last_day from sim_meta where key = 'runtime';"
+          docker ps --format '{{.ID}} {{.Image}}' | grep postgres:16
+          container="$(docker ps --format '{{.ID}} {{.Image}}' | awk '/postgres:16/ { print $1; exit }')"
+          docker exec -e PGPASSWORD=sim "$container" psql -U sim -d postgres -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'careiq_sim' AND pid <> pg_backend_pid();"
+          docker exec -e PGPASSWORD=sim "$container" psql -U sim -d postgres -c "DROP DATABASE careiq_sim;"
+          docker exec -e PGPASSWORD=sim "$container" psql -U sim -d postgres -c "CREATE DATABASE careiq_sim OWNER sim;"
+          simulation/scripts/pg-in-service.sh psql -v ON_ERROR_STOP=1 -f /tmp/careiq_sim.sql
+          restored="$(simulation/scripts/pg-in-service.sh psql -tA -c "select value->>'lastDay' from sim_meta where key = 'runtime';")"
+          test "$restored" = "2026-12-28"
+          SIM_DAY=2026-12-29 npm run sim:day
+          next="$(simulation/scripts/pg-in-service.sh psql -tA -c "select value->>'lastDay' from sim_meta where key = 'runtime';")"
+          test "$next" = "2026-12-29"
+          grep -q "Daily simulation report for 2026-12-29" simulation/reports/latest.md
+          grep -q "History days on file before this report: 1" simulation/reports/latest.md

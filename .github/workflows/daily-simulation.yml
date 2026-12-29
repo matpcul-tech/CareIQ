@@ -33,10 +33,15 @@ jobs:
       - run: npm install --ignore-scripts
       - name: Restore state from the orphan simulation-state branch
         run: |
+          set -euo pipefail
+          chmod +x simulation/scripts/pg-in-service.sh
           mkdir -p simulation/state simulation/reports
-          if git fetch origin simulation-state; then
-            git show origin/simulation-state:careiq_sim.sql > simulation/state/careiq_sim.sql
-            PGPASSWORD=sim psql -h 127.0.0.1 -U sim -d careiq_sim -f simulation/state/careiq_sim.sql
+          if git ls-remote --exit-code --heads origin simulation-state >/dev/null; then
+            git fetch origin +refs/heads/simulation-state:refs/remotes/origin/simulation-state
+            git rev-parse --verify refs/remotes/origin/simulation-state
+            git show refs/remotes/origin/simulation-state:careiq_sim.sql > simulation/state/careiq_sim.sql
+            test -s simulation/state/careiq_sim.sql
+            simulation/scripts/pg-in-service.sh psql -v ON_ERROR_STOP=1 -f simulation/state/careiq_sim.sql
           else
             echo "No simulation-state branch yet. The first run will seed history."
           fi
@@ -49,18 +54,21 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          PGPASSWORD=sim pg_dump -h 127.0.0.1 -U sim -d careiq_sim --no-owner --no-acl > /tmp/careiq_sim.sql
+          set -euo pipefail
+          simulation/scripts/pg-in-service.sh pg_dump --no-owner --no-acl > /tmp/careiq_sim.sql
+          test -s /tmp/careiq_sim.sql
           rm -rf /tmp/simulation-state
           mkdir -p /tmp/simulation-state
           cp /tmp/careiq_sim.sql /tmp/simulation-state/careiq_sim.sql
           cp simulation/reports/latest.md /tmp/simulation-state/latest.md
           cp simulation/reports/latest.json /tmp/simulation-state/latest.json
+          cp simulation/state-branch.vercel.json /tmp/simulation-state/vercel.json
           cd /tmp/simulation-state
           git init
           git checkout --orphan simulation-state
           git config user.name "careiq-simulation"
           git config user.email "simulation@example.test"
-          git add careiq_sim.sql latest.md latest.json
+          git add careiq_sim.sql latest.md latest.json vercel.json
           git commit -m "Update fictional simulation state"
           git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git push --force origin HEAD:simulation-state

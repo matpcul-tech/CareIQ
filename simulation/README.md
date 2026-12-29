@@ -44,6 +44,6 @@ CI also runs one short simulated day with `SIM_SEED_DAYS=1`.
 
 The workflow `.github/workflows/daily-simulation.yml` runs at 12:00 UTC. It stays off until that file is on the default branch and Actions schedules are allowed for the repository.
 
-The workflow restores state from the orphan branch `simulation-state`, runs one day, and force-updates that orphan branch with a fresh dump and the latest report. It does not commit state to `main`, so it does not trigger a Vercel production deploy. `vercel.json` disables deployments for `simulation-state`.
+The workflow restores state from the orphan branch `simulation-state`, runs one day, and force-updates that orphan branch with a fresh dump, the latest report, and a `vercel.json` that disables deployments for that branch. It does not commit state to `main`. If `simulation-state` exists and restore fails, the job fails instead of reseeding.
 
 No new paid service is required.

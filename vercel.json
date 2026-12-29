@@ -4,10 +4,5 @@
   "buildCommand": "next build",
   "installCommand": "npm install",
   "cleanUrls": true,
-  "regions": ["iad1"],
-  "git": {
-    "deploymentEnabled": {
-      "simulation-state": false
-    }
-  }
+  "regions": ["iad1"]
 }
