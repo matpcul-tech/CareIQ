@@ -202,11 +202,48 @@ CareCircle family alerts fired today: none.
 ## False alarms
 None today.
 
+## Wearables
+Named fake devices: 20 of 20.
+Export formats used: csv, json, xml, zip.
+Device types used: apple_watch, dexcom, fitbit, garmin, google_fit, libre, omron, oura, polar, samsung, withings.
+Exports imported today: 18. Stored summaries matching generated values: 18. Missed wear days: 2.
+- FAM-01 Fictional Fitbit Charge 6 (fitbit, json, fitbit-FAM-01.json): parsed yes, stored match yes. Stored: heart rate 70, steps 8603, sleep 7.6 h, SpO2 97, HRV 45, weight 143 lb.
+- FAM-02 Fictional Apple Watch Series 10 (apple_watch, zip, apple-health-FAM-02.zip): parsed yes, stored match yes. Stored: heart rate 72, steps 8247, sleep 7.1 h, SpO2 91, HRV 44, weight 178 lb.
+- FAM-03 Fictional Garmin Venu 3 (garmin, csv, garmin-FAM-03.csv): parsed yes, stored match yes. Stored: heart rate 78, steps 5544, sleep 7 h, SpO2 97, HRV 43, weight 160 lb.
+- FAM-04 Fictional Samsung Galaxy Watch 7 (samsung, csv, com.samsung.health.FAM-04.csv): parsed yes, stored match yes. Stored: heart rate 74, steps 4721, sleep 6.3 h, SpO2 97, HRV 44, weight 189 lb.
+- FAM-05 Fictional Google Pixel Watch 3 (google_fit, json, Google Fit FAM-05.json): parsed yes, stored match yes. Stored: heart rate 79, steps 5132, sleep 6 h, SpO2 97, HRV 42, weight 173 lb.
+- FAM-06 Fictional Omron Evolv cuff (omron, csv, omron-FAM-06.csv): parsed yes, stored match yes. Stored: heart rate 80, BP 139/85.
+- FAM-07 Fictional Dexcom G7 meter export (dexcom, csv, dexcom-FAM-07.csv): parsed yes, stored match yes. Stored: glucose 106 mg/dL.
+- FAM-08 Fictional Apple Watch Ultra 2 (apple_watch, xml, export.xml): parsed yes, stored match yes. Stored: heart rate 80, steps 4362, sleep 6.2 h, SpO2 97, HRV 42, weight 184 lb.
+- FAM-09 Fictional Fitbit Sense 2 (fitbit, json): missed wear day.
+- FAM-10 Fictional Garmin Forerunner 265 (garmin, csv, garmin-FAM-10.csv): parsed yes, stored match yes. Stored: heart rate 105, steps 9672, sleep 7.8 h, SpO2 97, HRV 35, weight 168 lb.
+- FAM-11 Fictional Samsung Galaxy Watch 6 (samsung, csv, com.samsung.health.FAM-11.csv): parsed yes, stored match yes. Stored: heart rate 64, steps 8766, sleep 7.1 h, SpO2 97, HRV 47, weight 146 lb.
+- FAM-12 Fictional Withings ScanWatch (withings, csv, withings-FAM-12.csv): parsed yes, stored match yes. Stored: heart rate 73, BP 149/90, weight 188 lb.
+- FAM-13 Fictional Omron Platinum cuff (omron, csv, omron-FAM-13.csv): parsed yes, stored match yes. Stored: heart rate 75, BP 155/91.
+- FAM-14 Fictional FreeStyle Libre 3 export (libre, csv, libre-FAM-14.csv): parsed yes, stored match yes. Stored: glucose 198 mg/dL.
+- FAM-15 Fictional Fitbit Inspire 3 (fitbit, json, fitbit-FAM-15.json): parsed yes, stored match yes. Stored: heart rate 69, steps 1180, sleep 6.7 h, SpO2 97, HRV 45, weight 176 lb.
+- FAM-16 Fictional Garmin Instinct 2 (garmin, csv, garmin-FAM-16.csv): parsed yes, stored match yes. Stored: heart rate 85, steps 2720, sleep 6.1 h, SpO2 97, HRV 41, weight 151 lb.
+- FAM-17 Fictional Apple Watch SE (apple_watch, zip, apple-health-FAM-17.zip): parsed yes, stored match yes. Stored: heart rate 67, steps 7705, sleep 4.9 h, SpO2 97, HRV 46, weight 142 lb.
+- FAM-18 Fictional Samsung Galaxy Ring (samsung, csv): missed wear day.
+- FAM-19 Fictional Oura Ring Gen 3 (oura, csv, oura-FAM-19.csv): parsed yes, stored match yes. Stored: heart rate 68, sleep 6.8 h, SpO2 97, HRV 46.
+- FAM-20 Fictional Polar Vantage V3 (polar, csv, polar-FAM-20.csv): parsed yes, stored match yes. Stored: heart rate 62, steps 8626, sleep 7.9 h, SpO2 97, HRV 47, weight 171 lb.
+
+### Wearable trend stories
+- FAM-02 low_spo2: Stored SpO2 was 91 percent. WHO pulse oximetry guidance says a healthy person breathing air at sea level has SpO2 of 95 to 100 percent, and SpO2 under 90 percent is a clinical emergency. CareIQ surfaced: no. CareCircle surfaced: no. Sources: https://www.who.int/docs/default-source/patient-safety/pulse-oximetry/who-ps-pulse-oxymetry-training-manual-en.pdf
+- FAM-10 rising_hr: Resting heart rate rose from 99 to 105 over 5 worn days. The latest value is over the AHA resting range of 60 to 100. CareIQ surfaced: no. CareCircle surfaced: no. Sources: https://www.heart.org/en/health-topics/high-blood-pressure/the-facts-about-high-blood-pressure/all-about-heart-rate-pulse
+- FAM-15 falling_steps: Steps fell from 1900 to 1180 over 5 worn days. The Physical Activity Guidelines discuss activity in minutes, not a published step cutoff, so this report treats the drop as a trend story rather than a diagnostic line. CareIQ surfaced: no. CareCircle surfaced: no. Sources: https://health.gov/our-work/nutrition-physical-activity/physical-activity-guidelines/current-guidelines
+- FAM-17 poor_sleep: Stored sleep was 4.9 hours, under the CDC adult recommendation of 7 or more hours for this age. CareIQ surfaced: no. CareCircle surfaced: no. Sources: https://www.cdc.gov/sleep/about/index.html https://www.nhlbi.nih.gov/health/sleep/how-much-sleep
+
 ## App issues
 Errors, broken flows, and gaps found while running CareIQ and CareCircle. These are reported here and are not fixed in this simulation change.
 - [CareCircle] gap: CareCircle /api/alerts does not evaluate home glucose. The simulation posted glucose to CareCircle /api/alerts. The signed intake evaluates A1C, LDL, and blood pressure only, so the glucose value was ignored. Evidence: FAM-06 glucose 200 mg/dL. CareCircle metrics: none.
 - [CareCircle] gap: CareCircle alert intake uses strict greater-than 140/90. CareIQ clinic thresholds flag BP at or above 140/90. CareCircle /api/alerts flags only values over 140 systolic or over 90 diastolic. Evidence: FAM-14 BP 140/87. CareCircle flagged=false.
 - [CareIQ] gap: An open clinic_threshold alert can hide a later glucose or BP threshold alert. raiseAlertForReading skips a new noncritical alert when the same rule is already open for that patient. BP and glucose both use clinic_threshold. Evidence: A high or low glucose reading had no open CareIQ glucose alert while a clinic_threshold alert could already be open.
+- [CareIQ] gap: CareIQ and CareCircle have no alert for wearable resting heart rate. The importer can store resting heart rate, but clinic alerts only evaluate blood pressure and glucose, and CareCircle /api/alerts evaluates A1C, LDL, and blood pressure. A wearable resting heart rate story is listed as an app gap, not a scored miss. Evidence: FAM-10: Resting heart rate rose from 99 to 105 over 5 worn days. The latest value is over the AHA resting range of 60 to 100.
+- [CareIQ] gap: CareIQ and CareCircle have no alert for wearable steps. The importer can store steps, but clinic alerts only evaluate blood pressure and glucose, and CareCircle /api/alerts evaluates A1C, LDL, and blood pressure. A wearable steps story is listed as an app gap, not a scored miss. Evidence: FAM-15: Steps fell from 1900 to 1180 over 5 worn days. The Physical Activity Guidelines discuss activity in minutes, not a published step cutoff, so this report treats the drop as a trend story rather than a diagnostic line.
+- [CareIQ] gap: CareIQ and CareCircle have no alert for wearable sleep. The importer can store sleep, but clinic alerts only evaluate blood pressure and glucose, and CareCircle /api/alerts evaluates A1C, LDL, and blood pressure. A wearable sleep story is listed as an app gap, not a scored miss. Evidence: FAM-17: Stored sleep was 4.9 hours, under the CDC adult recommendation of 7 or more hours for this age.
+- [CareIQ] gap: CareIQ and CareCircle have no alert for wearable SpO2. The importer can store SpO2, but clinic alerts only evaluate blood pressure and glucose, and CareCircle /api/alerts evaluates A1C, LDL, and blood pressure. A wearable SpO2 story is listed as an app gap, not a scored miss. Evidence: FAM-02: Stored SpO2 was 91 percent. WHO pulse oximetry guidance says a healthy person breathing air at sea level has SpO2 of 95 to 100 percent, and SpO2 under 90 percent is a clinical emergency.
+- [CareIQ] gap: CareIQ and CareCircle have no alert for wearable HRV. The importer can store HRV, but clinic alerts only evaluate blood pressure and glucose, and CareCircle /api/alerts evaluates A1C, LDL, and blood pressure. A wearable HRV story is listed as an app gap, not a scored miss. Evidence: 15 assigned devices can export HRV.
 
 ## Simulation probe notes
 These notes come from probes the simulation ran. They are not scored as normal user flows.
@@ -229,4 +266,8 @@ These notes come from probes the simulation ran. They are not scored as normal u
 - USPSTF colorectal cancer screening. Grade A for ages 50 to 75. Grade B for ages 45 to 49. https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/colorectal-cancer-screening
 - USPSTF breast cancer screening. Mammogram every other year for women ages 40 to 74. Grade B. https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/breast-cancer-screening
 - USPSTF cervical cancer screening. Grade A for women ages 21 to 65. https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/cervical-cancer-screening
-- CDC About Sleep. Adults 18 to 60: 7 or more hours. https://www.cdc.gov/sleep/about/index.html
+- CDC About Sleep. Adults 18 to 60: 7 or more hours. Adults 61 to 64: 7 to 9 hours. Adults 65 and older: 7 to 8 hours. https://www.cdc.gov/sleep/about/index.html
+- NHLBI How Much Sleep Is Enough. Experts recommend that adults sleep between 7 and 9 hours a night. Adults who sleep less than 7 hours a night may have more health issues. https://www.nhlbi.nih.gov/health/sleep/how-much-sleep
+- American Heart Association. All About Heart Rate. A normal resting heart rate is between 60 and 100 beats per minute if you are sitting or lying and you are calm and feeling well. A resting heart rate over 100 may be tachycardia. https://www.heart.org/en/health-topics/high-blood-pressure/the-facts-about-high-blood-pressure/all-about-heart-rate-pulse
+- WHO Pulse Oximetry Training Manual. A healthy individual breathing air at sea level has an arterial oxygen saturation of 95 to 100 percent. A saturation of less than 90 percent is a clinical emergency. https://www.who.int/docs/default-source/patient-safety/pulse-oximetry/who-ps-pulse-oxymetry-training-manual-en.pdf
+- Physical Activity Guidelines for Americans, current guidelines page. The guidelines describe adult activity in minutes. This report does not treat a step count as a published diagnostic cutoff. https://health.gov/our-work/nutrition-physical-activity/physical-activity-guidelines/current-guidelines

@@ -6,6 +6,9 @@ import { generateDay } from "../simulation/src/generator";
 import { collectIssues } from "../simulation/src/issues";
 import { buildReport, renderMarkdown } from "../simulation/src/report";
 import { scoreDay } from "../simulation/src/compare";
+import { DEVICES, deviceFor, deviceSummary } from "../simulation/src/devices";
+import { buildExport, compareMetrics, generateWearableMetrics, parseExport } from "../simulation/src/wearable-day";
+import { evaluateWearableDay } from "../simulation/src/wearable-trends";
 
 test("population is 2 fictional clinics and 20 fictional families", () => {
   const families = buildPopulation();
@@ -138,4 +141,106 @@ test("daily report includes catches, sources, app issues, and probe notes", () =
   assert.doesNotMatch(md, /\u2014/);
   assert.doesNotMatch(md, /\u2013/);
   assert.ok(report.probeNotes.length >= 1);
+  assert.match(md, /## Wearables/);
+});
+
+test("every family has a named fake device and each used format parses", async () => {
+  const families = buildPopulation();
+  assert.equal(DEVICES.length, 20);
+  assert.equal(new Set(DEVICES.map((row) => row.familyId)).size, 20);
+  const summary = deviceSummary();
+  for (const format of ["csv", "json", "xml", "zip"]) {
+    assert.ok(summary.formats.includes(format as typeof summary.formats[number]));
+  }
+  for (const family of families) {
+    const device = deviceFor(family.familyId);
+    assert.match(device.deviceName, /^Fictional /);
+    const reading = generateDay(family, "2026-12-29", 29);
+    const generated = generateWearableMetrics(family, reading, device);
+    const exported = buildExport(device, generated);
+    const parsed = await parseExport(exported.fileName, exported.bytes);
+    assert.equal(parsed.deviceType, device.deviceType);
+    const stored = parsed.metrics.find((row) => row.date === reading.day);
+    assert.ok(stored);
+    assert.deepEqual(compareMetrics(generated, stored!), []);
+  }
+});
+
+test("wearable trend stories cite public sources and unsupported alerts are gaps", () => {
+  const families = buildPopulation();
+  const day = "2026-12-29";
+  const results = families.map((family) => {
+    const reading = generateDay(family, day, 29);
+    const device = deviceFor(family.familyId);
+    const generated = generateWearableMetrics(family, reading, device);
+    return {
+      familyId: family.familyId,
+      day,
+      deviceName: device.deviceName,
+      deviceType: device.deviceType,
+      sourceFormat: device.sourceFormat,
+      fileName: device.fileName,
+      missed: false,
+      parsed: true,
+      stored: true,
+      matched: true,
+      generated,
+      storedMetrics: generated,
+      mismatch: [],
+      error: null,
+    };
+  });
+  const history = families.flatMap((family) => {
+    const device = deviceFor(family.familyId);
+    return [25, 26, 27, 28, 29].map((dayIndex) => {
+      const reading = generateDay(family, `2026-12-${dayIndex}`, dayIndex);
+      return { familyId: family.familyId, day: reading.day, metrics: generateWearableMetrics(family, reading, device) };
+    });
+  });
+  const evaluated = evaluateWearableDay({
+    day,
+    families,
+    results,
+    history,
+    careIqAlertText: new Map(),
+    careCircleMetrics: new Map(),
+  });
+  const rising = evaluated.findings.find((row) => row.story === "rising_hr");
+  const sleep = evaluated.findings.find((row) => row.story === "poor_sleep");
+  const spo2 = evaluated.findings.find((row) => row.story === "low_spo2");
+  assert.ok(rising);
+  assert.ok(rising?.sourceIds.includes("aha_hr"));
+  assert.equal(rising?.surfacedByCareIq, false);
+  assert.ok(sleep);
+  assert.ok(sleep?.sourceIds.includes("cdc_sleep"));
+  assert.ok(spo2);
+  assert.ok(spo2?.sourceIds.includes("who_spo2"));
+  assert.ok(evaluated.gaps.some((gap) => gap.title.includes("resting heart rate")));
+  assert.ok(evaluated.gaps.some((gap) => gap.title.includes("SpO2")));
+  const report = buildReport({
+    day,
+    historyDays: 29,
+    families,
+    readings: families.map((family) => generateDay(family, day, 29)),
+    clinics: [],
+    scores: [],
+    issues: evaluated.gaps.map((gap) => ({
+      id: gap.id,
+      app: "CareIQ" as const,
+      severity: "gap" as const,
+      title: gap.title,
+      detail: gap.detail,
+      evidence: gap.evidence,
+    })),
+    probes: [],
+    familyAlerts: new Map(),
+    wearableResults: results,
+    wearableFindings: evaluated.findings,
+  });
+  const md = renderMarkdown(report);
+  assert.match(md, /## Wearables/);
+  assert.match(md, /https:\/\/www.heart.org\/en\/health-topics\/high-blood-pressure\/the-facts-about-high-blood-pressure\/all-about-heart-rate-pulse/);
+  assert.match(md, /no alert for wearable/);
+  assert.doesNotMatch(md, /\u2014/);
+  assert.doesNotMatch(md, /\u2013/);
 });

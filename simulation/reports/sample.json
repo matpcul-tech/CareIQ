@@ -1172,6 +1172,46 @@
       "title": "An open clinic_threshold alert can hide a later glucose or BP threshold alert",
       "detail": "raiseAlertForReading skips a new noncritical alert when the same rule is already open for that patient. BP and glucose both use clinic_threshold.",
       "evidence": "A high or low glucose reading had no open CareIQ glucose alert while a clinic_threshold alert could already be open."
+    },
+    {
+      "id": "gap-wearable-hr",
+      "app": "CareIQ",
+      "severity": "gap",
+      "title": "CareIQ and CareCircle have no alert for wearable resting heart rate",
+      "detail": "The importer can store resting heart rate, but clinic alerts only evaluate blood pressure and glucose, and CareCircle /api/alerts evaluates A1C, LDL, and blood pressure. A wearable resting heart rate story is listed as an app gap, not a scored miss.",
+      "evidence": "FAM-10: Resting heart rate rose from 99 to 105 over 5 worn days. The latest value is over the AHA resting range of 60 to 100."
+    },
+    {
+      "id": "gap-wearable-steps",
+      "app": "CareIQ",
+      "severity": "gap",
+      "title": "CareIQ and CareCircle have no alert for wearable steps",
+      "detail": "The importer can store steps, but clinic alerts only evaluate blood pressure and glucose, and CareCircle /api/alerts evaluates A1C, LDL, and blood pressure. A wearable steps story is listed as an app gap, not a scored miss.",
+      "evidence": "FAM-15: Steps fell from 1900 to 1180 over 5 worn days. The Physical Activity Guidelines discuss activity in minutes, not a published step cutoff, so this report treats the drop as a trend story rather than a diagnostic line."
+    },
+    {
+      "id": "gap-wearable-sleep",
+      "app": "CareIQ",
+      "severity": "gap",
+      "title": "CareIQ and CareCircle have no alert for wearable sleep",
+      "detail": "The importer can store sleep, but clinic alerts only evaluate blood pressure and glucose, and CareCircle /api/alerts evaluates A1C, LDL, and blood pressure. A wearable sleep story is listed as an app gap, not a scored miss.",
+      "evidence": "FAM-17: Stored sleep was 4.9 hours, under the CDC adult recommendation of 7 or more hours for this age."
+    },
+    {
+      "id": "gap-wearable-spo2",
+      "app": "CareIQ",
+      "severity": "gap",
+      "title": "CareIQ and CareCircle have no alert for wearable SpO2",
+      "detail": "The importer can store SpO2, but clinic alerts only evaluate blood pressure and glucose, and CareCircle /api/alerts evaluates A1C, LDL, and blood pressure. A wearable SpO2 story is listed as an app gap, not a scored miss.",
+      "evidence": "FAM-02: Stored SpO2 was 91 percent. WHO pulse oximetry guidance says a healthy person breathing air at sea level has SpO2 of 95 to 100 percent, and SpO2 under 90 percent is a clinical emergency."
+    },
+    {
+      "id": "gap-wearable-hrv",
+      "app": "CareIQ",
+      "severity": "gap",
+      "title": "CareIQ and CareCircle have no alert for wearable HRV",
+      "detail": "The importer can store HRV, but clinic alerts only evaluate blood pressure and glucose, and CareCircle /api/alerts evaluates A1C, LDL, and blood pressure. A wearable HRV story is listed as an app gap, not a scored miss.",
+      "evidence": "15 assigned devices can export HRV."
     }
   ],
   "probeNotes": [
@@ -1182,6 +1222,828 @@
       "evidence": "4 probe posts. Example: PROBE-01 requested heart_rate and stored kind bp."
     }
   ],
+  "wearables": {
+    "devices": 20,
+    "formats": [
+      "csv",
+      "json",
+      "xml",
+      "zip"
+    ],
+    "types": [
+      "apple_watch",
+      "dexcom",
+      "fitbit",
+      "garmin",
+      "google_fit",
+      "libre",
+      "omron",
+      "oura",
+      "polar",
+      "samsung",
+      "withings"
+    ],
+    "imported": 18,
+    "matched": 18,
+    "missed": 2,
+    "rows": [
+      {
+        "familyId": "FAM-01",
+        "day": "2026-12-29",
+        "deviceName": "Fictional Fitbit Charge 6",
+        "deviceType": "fitbit",
+        "sourceFormat": "json",
+        "fileName": "fitbit-FAM-01.json",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2026-12-29",
+          "heartRate": 70,
+          "steps": 8603,
+          "sleepHours": 7.6,
+          "spo2": 97,
+          "calories": 524,
+          "hrv": 45,
+          "weightLb": 143
+        },
+        "storedMetrics": {
+          "date": "2026-12-29",
+          "heartRate": 70,
+          "steps": 8603,
+          "sleepHours": 7.6,
+          "spo2": 97,
+          "calories": 524,
+          "weightLb": 143,
+          "hrv": 45
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-02",
+        "day": "2026-12-29",
+        "deviceName": "Fictional Apple Watch Series 10",
+        "deviceType": "apple_watch",
+        "sourceFormat": "zip",
+        "fileName": "apple-health-FAM-02.zip",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2026-12-29",
+          "heartRate": 72,
+          "steps": 8247,
+          "sleepHours": 7.1,
+          "spo2": 91,
+          "calories": 510,
+          "hrv": 44,
+          "weightLb": 178
+        },
+        "storedMetrics": {
+          "date": "2026-12-29",
+          "heartRate": 72,
+          "steps": 8247,
+          "sleepHours": 7.1,
+          "spo2": 91,
+          "calories": 510,
+          "weightLb": 178,
+          "hrv": 44
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-03",
+        "day": "2026-12-29",
+        "deviceName": "Fictional Garmin Venu 3",
+        "deviceType": "garmin",
+        "sourceFormat": "csv",
+        "fileName": "garmin-FAM-03.csv",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2026-12-29",
+          "heartRate": 78,
+          "steps": 5544,
+          "sleepHours": 7,
+          "spo2": 97,
+          "calories": 402,
+          "hrv": 43,
+          "weightLb": 160
+        },
+        "storedMetrics": {
+          "date": "2026-12-29",
+          "heartRate": 78,
+          "steps": 5544,
+          "sleepHours": 7,
+          "spo2": 97,
+          "calories": 402,
+          "weightLb": 160,
+          "hrv": 43
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-04",
+        "day": "2026-12-29",
+        "deviceName": "Fictional Samsung Galaxy Watch 7",
+        "deviceType": "samsung",
+        "sourceFormat": "csv",
+        "fileName": "com.samsung.health.FAM-04.csv",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2026-12-29",
+          "heartRate": 74,
+          "steps": 4721,
+          "sleepHours": 6.3,
+          "spo2": 97,
+          "calories": 369,
+          "hrv": 44,
+          "weightLb": 189
+        },
+        "storedMetrics": {
+          "date": "2026-12-29",
+          "heartRate": 74,
+          "steps": 4721,
+          "sleepHours": 6.3,
+          "spo2": 97,
+          "calories": 369,
+          "weightLb": 189,
+          "hrv": 44
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-05",
+        "day": "2026-12-29",
+        "deviceName": "Fictional Google Pixel Watch 3",
+        "deviceType": "google_fit",
+        "sourceFormat": "json",
+        "fileName": "Google Fit FAM-05.json",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2026-12-29",
+          "heartRate": 79,
+          "steps": 5132,
+          "sleepHours": 6,
+          "spo2": 97,
+          "calories": 385,
+          "hrv": 42,
+          "weightLb": 173
+        },
+        "storedMetrics": {
+          "date": "2026-12-29",
+          "heartRate": 79,
+          "steps": 5132,
+          "sleepHours": 6,
+          "spo2": 97,
+          "calories": 385,
+          "weightLb": 173,
+          "hrv": 42
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-06",
+        "day": "2026-12-29",
+        "deviceName": "Fictional Omron Evolv cuff",
+        "deviceType": "omron",
+        "sourceFormat": "csv",
+        "fileName": "omron-FAM-06.csv",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2026-12-29",
+          "bpSystolic": 139,
+          "bpDiastolic": 85,
+          "heartRate": 80
+        },
+        "storedMetrics": {
+          "date": "2026-12-29",
+          "heartRate": 80,
+          "bpSystolic": 139,
+          "bpDiastolic": 85
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-07",
+        "day": "2026-12-29",
+        "deviceName": "Fictional Dexcom G7 meter export",
+        "deviceType": "dexcom",
+        "sourceFormat": "csv",
+        "fileName": "dexcom-FAM-07.csv",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2026-12-29",
+          "glucose": 106
+        },
+        "storedMetrics": {
+          "date": "2026-12-29",
+          "glucose": 106
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-08",
+        "day": "2026-12-29",
+        "deviceName": "Fictional Apple Watch Ultra 2",
+        "deviceType": "apple_watch",
+        "sourceFormat": "xml",
+        "fileName": "export.xml",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2026-12-29",
+          "heartRate": 80,
+          "steps": 4362,
+          "sleepHours": 6.2,
+          "spo2": 97,
+          "calories": 354,
+          "hrv": 42,
+          "weightLb": 184
+        },
+        "storedMetrics": {
+          "date": "2026-12-29",
+          "heartRate": 80,
+          "steps": 4362,
+          "sleepHours": 6.2,
+          "spo2": 97,
+          "calories": 354,
+          "weightLb": 184,
+          "hrv": 42
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-09",
+        "day": "2026-12-29",
+        "deviceName": "Fictional Fitbit Sense 2",
+        "deviceType": "fitbit",
+        "sourceFormat": "json",
+        "fileName": "fitbit-FAM-09.json",
+        "missed": true,
+        "parsed": false,
+        "stored": false,
+        "matched": false,
+        "generated": null,
+        "storedMetrics": null,
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-10",
+        "day": "2026-12-29",
+        "deviceName": "Fictional Garmin Forerunner 265",
+        "deviceType": "garmin",
+        "sourceFormat": "csv",
+        "fileName": "garmin-FAM-10.csv",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2026-12-29",
+          "heartRate": 105,
+          "steps": 9672,
+          "sleepHours": 7.8,
+          "spo2": 97,
+          "calories": 567,
+          "hrv": 35,
+          "weightLb": 168
+        },
+        "storedMetrics": {
+          "date": "2026-12-29",
+          "heartRate": 105,
+          "steps": 9672,
+          "sleepHours": 7.8,
+          "spo2": 97,
+          "calories": 567,
+          "weightLb": 168,
+          "hrv": 35
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-11",
+        "day": "2026-12-29",
+        "deviceName": "Fictional Samsung Galaxy Watch 6",
+        "deviceType": "samsung",
+        "sourceFormat": "csv",
+        "fileName": "com.samsung.health.FAM-11.csv",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2026-12-29",
+          "heartRate": 64,
+          "steps": 8766,
+          "sleepHours": 7.1,
+          "spo2": 97,
+          "calories": 531,
+          "hrv": 47,
+          "weightLb": 146
+        },
+        "storedMetrics": {
+          "date": "2026-12-29",
+          "heartRate": 64,
+          "steps": 8766,
+          "sleepHours": 7.1,
+          "spo2": 97,
+          "calories": 531,
+          "weightLb": 146,
+          "hrv": 47
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-12",
+        "day": "2026-12-29",
+        "deviceName": "Fictional Withings ScanWatch",
+        "deviceType": "withings",
+        "sourceFormat": "csv",
+        "fileName": "withings-FAM-12.csv",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2026-12-29",
+          "weightLb": 188,
+          "bpSystolic": 149,
+          "bpDiastolic": 90,
+          "heartRate": 73
+        },
+        "storedMetrics": {
+          "date": "2026-12-29",
+          "heartRate": 73,
+          "bpSystolic": 149,
+          "bpDiastolic": 90,
+          "weightLb": 188
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-13",
+        "day": "2026-12-29",
+        "deviceName": "Fictional Omron Platinum cuff",
+        "deviceType": "omron",
+        "sourceFormat": "csv",
+        "fileName": "omron-FAM-13.csv",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2026-12-29",
+          "bpSystolic": 155,
+          "bpDiastolic": 91,
+          "heartRate": 75
+        },
+        "storedMetrics": {
+          "date": "2026-12-29",
+          "heartRate": 75,
+          "bpSystolic": 155,
+          "bpDiastolic": 91
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-14",
+        "day": "2026-12-29",
+        "deviceName": "Fictional FreeStyle Libre 3 export",
+        "deviceType": "libre",
+        "sourceFormat": "csv",
+        "fileName": "libre-FAM-14.csv",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2026-12-29",
+          "glucose": 198
+        },
+        "storedMetrics": {
+          "date": "2026-12-29",
+          "glucose": 198
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-15",
+        "day": "2026-12-29",
+        "deviceName": "Fictional Fitbit Inspire 3",
+        "deviceType": "fitbit",
+        "sourceFormat": "json",
+        "fileName": "fitbit-FAM-15.json",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2026-12-29",
+          "heartRate": 69,
+          "steps": 1180,
+          "sleepHours": 6.7,
+          "spo2": 97,
+          "calories": 227,
+          "hrv": 45,
+          "weightLb": 176
+        },
+        "storedMetrics": {
+          "date": "2026-12-29",
+          "heartRate": 69,
+          "steps": 1180,
+          "sleepHours": 6.7,
+          "spo2": 97,
+          "calories": 227,
+          "weightLb": 176,
+          "hrv": 45
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-16",
+        "day": "2026-12-29",
+        "deviceName": "Fictional Garmin Instinct 2",
+        "deviceType": "garmin",
+        "sourceFormat": "csv",
+        "fileName": "garmin-FAM-16.csv",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2026-12-29",
+          "heartRate": 85,
+          "steps": 2720,
+          "sleepHours": 6.1,
+          "spo2": 97,
+          "calories": 289,
+          "hrv": 41,
+          "weightLb": 151
+        },
+        "storedMetrics": {
+          "date": "2026-12-29",
+          "heartRate": 85,
+          "steps": 2720,
+          "sleepHours": 6.1,
+          "spo2": 97,
+          "calories": 289,
+          "weightLb": 151,
+          "hrv": 41
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-17",
+        "day": "2026-12-29",
+        "deviceName": "Fictional Apple Watch SE",
+        "deviceType": "apple_watch",
+        "sourceFormat": "zip",
+        "fileName": "apple-health-FAM-17.zip",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2026-12-29",
+          "heartRate": 67,
+          "steps": 7705,
+          "sleepHours": 4.9,
+          "spo2": 97,
+          "calories": 488,
+          "hrv": 46,
+          "weightLb": 142
+        },
+        "storedMetrics": {
+          "date": "2026-12-29",
+          "heartRate": 67,
+          "steps": 7705,
+          "sleepHours": 4.9,
+          "spo2": 97,
+          "calories": 488,
+          "weightLb": 142,
+          "hrv": 46
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-18",
+        "day": "2026-12-29",
+        "deviceName": "Fictional Samsung Galaxy Ring",
+        "deviceType": "samsung",
+        "sourceFormat": "csv",
+        "fileName": "com.samsung.health.FAM-18.csv",
+        "missed": true,
+        "parsed": false,
+        "stored": false,
+        "matched": false,
+        "generated": null,
+        "storedMetrics": null,
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-19",
+        "day": "2026-12-29",
+        "deviceName": "Fictional Oura Ring Gen 3",
+        "deviceType": "oura",
+        "sourceFormat": "csv",
+        "fileName": "oura-FAM-19.csv",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2026-12-29",
+          "heartRate": 68,
+          "sleepHours": 6.8,
+          "spo2": 97,
+          "hrv": 46
+        },
+        "storedMetrics": {
+          "date": "2026-12-29",
+          "heartRate": 68,
+          "sleepHours": 6.8,
+          "spo2": 97,
+          "hrv": 46
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-20",
+        "day": "2026-12-29",
+        "deviceName": "Fictional Polar Vantage V3",
+        "deviceType": "polar",
+        "sourceFormat": "csv",
+        "fileName": "polar-FAM-20.csv",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2026-12-29",
+          "heartRate": 62,
+          "steps": 8626,
+          "sleepHours": 7.9,
+          "spo2": 97,
+          "calories": 525,
+          "hrv": 47,
+          "weightLb": 171
+        },
+        "storedMetrics": {
+          "date": "2026-12-29",
+          "heartRate": 62,
+          "steps": 8626,
+          "sleepHours": 7.9,
+          "spo2": 97,
+          "calories": 525,
+          "weightLb": 171,
+          "hrv": 47
+        },
+        "mismatch": [],
+        "error": null
+      }
+    ],
+    "findings": [
+      {
+        "familyId": "FAM-01",
+        "story": "import_match",
+        "detail": "Fictional Fitbit Charge 6 json export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "surfacedByCareIq": false,
+        "surfacedByCareCircle": false
+      },
+      {
+        "familyId": "FAM-02",
+        "story": "import_match",
+        "detail": "Fictional Apple Watch Series 10 zip export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "surfacedByCareIq": false,
+        "surfacedByCareCircle": false
+      },
+      {
+        "familyId": "FAM-02",
+        "story": "low_spo2",
+        "detail": "Stored SpO2 was 91 percent. WHO pulse oximetry guidance says a healthy person breathing air at sea level has SpO2 of 95 to 100 percent, and SpO2 under 90 percent is a clinical emergency.",
+        "sourceIds": [
+          "who_spo2"
+        ],
+        "surfacedByCareIq": false,
+        "surfacedByCareCircle": false
+      },
+      {
+        "familyId": "FAM-03",
+        "story": "import_match",
+        "detail": "Fictional Garmin Venu 3 csv export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "surfacedByCareIq": false,
+        "surfacedByCareCircle": false
+      },
+      {
+        "familyId": "FAM-04",
+        "story": "import_match",
+        "detail": "Fictional Samsung Galaxy Watch 7 csv export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "surfacedByCareIq": false,
+        "surfacedByCareCircle": false
+      },
+      {
+        "familyId": "FAM-05",
+        "story": "import_match",
+        "detail": "Fictional Google Pixel Watch 3 json export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "surfacedByCareIq": false,
+        "surfacedByCareCircle": false
+      },
+      {
+        "familyId": "FAM-06",
+        "story": "import_match",
+        "detail": "Fictional Omron Evolv cuff csv export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "surfacedByCareIq": false,
+        "surfacedByCareCircle": false
+      },
+      {
+        "familyId": "FAM-07",
+        "story": "import_match",
+        "detail": "Fictional Dexcom G7 meter export csv export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "surfacedByCareIq": false,
+        "surfacedByCareCircle": false
+      },
+      {
+        "familyId": "FAM-08",
+        "story": "import_match",
+        "detail": "Fictional Apple Watch Ultra 2 xml export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "surfacedByCareIq": false,
+        "surfacedByCareCircle": false
+      },
+      {
+        "familyId": "FAM-09",
+        "story": "missed_wear",
+        "detail": "Fictional Fitbit Sense 2 had a missed wear day. No export was imported.",
+        "sourceIds": [],
+        "surfacedByCareIq": false,
+        "surfacedByCareCircle": false
+      },
+      {
+        "familyId": "FAM-10",
+        "story": "import_match",
+        "detail": "Fictional Garmin Forerunner 265 csv export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "surfacedByCareIq": false,
+        "surfacedByCareCircle": false
+      },
+      {
+        "familyId": "FAM-10",
+        "story": "rising_hr",
+        "detail": "Resting heart rate rose from 99 to 105 over 5 worn days. The latest value is over the AHA resting range of 60 to 100.",
+        "sourceIds": [
+          "aha_hr"
+        ],
+        "surfacedByCareIq": false,
+        "surfacedByCareCircle": false
+      },
+      {
+        "familyId": "FAM-11",
+        "story": "import_match",
+        "detail": "Fictional Samsung Galaxy Watch 6 csv export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "surfacedByCareIq": false,
+        "surfacedByCareCircle": false
+      },
+      {
+        "familyId": "FAM-12",
+        "story": "import_match",
+        "detail": "Fictional Withings ScanWatch csv export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "surfacedByCareIq": false,
+        "surfacedByCareCircle": false
+      },
+      {
+        "familyId": "FAM-13",
+        "story": "import_match",
+        "detail": "Fictional Omron Platinum cuff csv export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "surfacedByCareIq": false,
+        "surfacedByCareCircle": false
+      },
+      {
+        "familyId": "FAM-14",
+        "story": "import_match",
+        "detail": "Fictional FreeStyle Libre 3 export csv export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "surfacedByCareIq": false,
+        "surfacedByCareCircle": false
+      },
+      {
+        "familyId": "FAM-15",
+        "story": "import_match",
+        "detail": "Fictional Fitbit Inspire 3 json export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "surfacedByCareIq": false,
+        "surfacedByCareCircle": false
+      },
+      {
+        "familyId": "FAM-15",
+        "story": "falling_steps",
+        "detail": "Steps fell from 1900 to 1180 over 5 worn days. The Physical Activity Guidelines discuss activity in minutes, not a published step cutoff, so this report treats the drop as a trend story rather than a diagnostic line.",
+        "sourceIds": [
+          "hhs_pa"
+        ],
+        "surfacedByCareIq": false,
+        "surfacedByCareCircle": false
+      },
+      {
+        "familyId": "FAM-16",
+        "story": "import_match",
+        "detail": "Fictional Garmin Instinct 2 csv export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "surfacedByCareIq": false,
+        "surfacedByCareCircle": false
+      },
+      {
+        "familyId": "FAM-17",
+        "story": "import_match",
+        "detail": "Fictional Apple Watch SE zip export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "surfacedByCareIq": false,
+        "surfacedByCareCircle": false
+      },
+      {
+        "familyId": "FAM-17",
+        "story": "poor_sleep",
+        "detail": "Stored sleep was 4.9 hours, under the CDC adult recommendation of 7 or more hours for this age.",
+        "sourceIds": [
+          "cdc_sleep",
+          "nhlbi_sleep"
+        ],
+        "surfacedByCareIq": false,
+        "surfacedByCareCircle": false
+      },
+      {
+        "familyId": "FAM-18",
+        "story": "missed_wear",
+        "detail": "Fictional Samsung Galaxy Ring had a missed wear day. No export was imported.",
+        "sourceIds": [],
+        "surfacedByCareIq": false,
+        "surfacedByCareCircle": false
+      },
+      {
+        "familyId": "FAM-19",
+        "story": "import_match",
+        "detail": "Fictional Oura Ring Gen 3 csv export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "surfacedByCareIq": false,
+        "surfacedByCareCircle": false
+      },
+      {
+        "familyId": "FAM-20",
+        "story": "import_match",
+        "detail": "Fictional Polar Vantage V3 csv export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "surfacedByCareIq": false,
+        "surfacedByCareCircle": false
+      }
+    ]
+  },
   "sources": {
     "nhanes_htn": {
       "id": "nhanes_htn",
@@ -1266,8 +2128,28 @@
     },
     "cdc_sleep": {
       "id": "cdc_sleep",
-      "label": "CDC About Sleep. Adults 18 to 60: 7 or more hours.",
+      "label": "CDC About Sleep. Adults 18 to 60: 7 or more hours. Adults 61 to 64: 7 to 9 hours. Adults 65 and older: 7 to 8 hours.",
       "url": "https://www.cdc.gov/sleep/about/index.html"
+    },
+    "nhlbi_sleep": {
+      "id": "nhlbi_sleep",
+      "label": "NHLBI How Much Sleep Is Enough. Experts recommend that adults sleep between 7 and 9 hours a night. Adults who sleep less than 7 hours a night may have more health issues.",
+      "url": "https://www.nhlbi.nih.gov/health/sleep/how-much-sleep"
+    },
+    "aha_hr": {
+      "id": "aha_hr",
+      "label": "American Heart Association. All About Heart Rate. A normal resting heart rate is between 60 and 100 beats per minute if you are sitting or lying and you are calm and feeling well. A resting heart rate over 100 may be tachycardia.",
+      "url": "https://www.heart.org/en/health-topics/high-blood-pressure/the-facts-about-high-blood-pressure/all-about-heart-rate-pulse"
+    },
+    "who_spo2": {
+      "id": "who_spo2",
+      "label": "WHO Pulse Oximetry Training Manual. A healthy individual breathing air at sea level has an arterial oxygen saturation of 95 to 100 percent. A saturation of less than 90 percent is a clinical emergency.",
+      "url": "https://www.who.int/docs/default-source/patient-safety/pulse-oximetry/who-ps-pulse-oxymetry-training-manual-en.pdf"
+    },
+    "hhs_pa": {
+      "id": "hhs_pa",
+      "label": "Physical Activity Guidelines for Americans, current guidelines page. The guidelines describe adult activity in minutes. This report does not treat a step count as a published diagnostic cutoff.",
+      "url": "https://health.gov/our-work/nutrition-physical-activity/physical-activity-guidelines/current-guidelines"
     }
   }
 }

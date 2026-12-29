@@ -6,6 +6,9 @@ import type { Family } from "./population";
 import type { DayReading } from "./generator";
 import type { CareIqDayResult } from "./careiq-run";
 import { CLINICS, populationSummary } from "./population";
+import { DEVICES, deviceSummary } from "./devices";
+import type { WearableFinding } from "./wearable-trends";
+import type { WearableDayResult } from "./wearable-day";
 
 export interface DailyReport {
   banner: string;
@@ -33,6 +36,16 @@ export interface DailyReport {
   falseAlarms: ScoreItem[];
   appIssues: AppIssue[];
   probeNotes: ProbeNote[];
+  wearables: {
+    devices: number;
+    formats: string[];
+    types: string[];
+    imported: number;
+    matched: number;
+    missed: number;
+    rows: WearableDayResult[];
+    findings: WearableFinding[];
+  };
   sources: typeof SOURCES;
 }
 
@@ -50,6 +63,8 @@ export function buildReport(input: {
   issues: AppIssue[];
   probes: ProbeNote[];
   familyAlerts: Map<string, FamilyAlert[]>;
+  wearableResults?: WearableDayResult[];
+  wearableFindings?: WearableFinding[];
 }): DailyReport {
   const readingBy = new Map(input.readings.map((r) => [r.familyId, r]));
   const clinicBy = new Map(input.clinics.map((c) => [c.clinicKey, c]));
@@ -90,6 +105,16 @@ export function buildReport(input: {
     falseAlarms: input.scores.filter((s) => s.kind === "false_alarm"),
     appIssues: input.issues,
     probeNotes: input.probes,
+    wearables: {
+      devices: deviceSummary().families,
+      formats: deviceSummary().formats,
+      types: deviceSummary().types,
+      imported: (input.wearableResults || []).filter((row) => row.stored).length,
+      matched: (input.wearableResults || []).filter((row) => row.matched).length,
+      missed: (input.wearableResults || []).filter((row) => row.missed).length,
+      rows: input.wearableResults || [],
+      findings: input.wearableFindings || [],
+    },
     sources: SOURCES,
   };
 }
@@ -137,6 +162,45 @@ export function renderMarkdown(report: DailyReport): string {
   section("Catches", report.catches);
   section("Misses", report.misses);
   section("False alarms", report.falseAlarms);
+  lines.push("");
+  lines.push("## Wearables");
+  lines.push(`Named fake devices: ${report.wearables.devices} of ${report.population.families}.`);
+  lines.push(`Export formats used: ${report.wearables.formats.join(", ") || "none"}.`);
+  lines.push(`Device types used: ${report.wearables.types.join(", ") || "none"}.`);
+  lines.push(`Exports imported today: ${report.wearables.imported}. Stored summaries matching generated values: ${report.wearables.matched}. Missed wear days: ${report.wearables.missed}.`);
+  for (const device of DEVICES) {
+    const row = report.wearables.rows.find((item) => item.familyId === device.familyId);
+    if (!row) {
+      lines.push(`- ${device.familyId} ${device.deviceName}: no wearable result today.`);
+      continue;
+    }
+    if (row.missed) {
+      lines.push(`- ${device.familyId} ${device.deviceName} (${device.deviceType}, ${device.sourceFormat}): missed wear day.`);
+      continue;
+    }
+    const stored = row.storedMetrics;
+    const bits = stored
+      ? [
+          stored.heartRate != null ? `heart rate ${stored.heartRate}` : "",
+          stored.steps != null ? `steps ${stored.steps}` : "",
+          stored.sleepHours != null ? `sleep ${stored.sleepHours} h` : "",
+          stored.spo2 != null ? `SpO2 ${stored.spo2}` : "",
+          stored.hrv != null ? `HRV ${stored.hrv}` : "",
+          stored.bpSystolic != null ? `BP ${stored.bpSystolic}/${stored.bpDiastolic}` : "",
+          stored.glucose != null ? `glucose ${stored.glucose} mg/dL` : "",
+          stored.weightLb != null ? `weight ${stored.weightLb} lb` : "",
+        ].filter(Boolean).join(", ")
+      : "none";
+    lines.push(`- ${device.familyId} ${device.deviceName} (${device.deviceType}, ${device.sourceFormat}, ${device.fileName}): parsed ${row.parsed ? "yes" : "no"}, stored match ${row.matched ? "yes" : "no"}. Stored: ${bits}.`);
+  }
+  lines.push("");
+  lines.push("### Wearable trend stories");
+  const stories = report.wearables.findings.filter((finding) => finding.story !== "import_match" && finding.story !== "missed_wear");
+  if (stories.length === 0) lines.push("No wearable trend story crossed its cited line today.");
+  for (const finding of stories) {
+    const cites = finding.sourceIds.map((id) => SOURCES[id]?.url).filter(Boolean).join(" ");
+    lines.push(`- ${finding.familyId} ${finding.story}: ${finding.detail} CareIQ surfaced: ${finding.surfacedByCareIq ? "yes" : "no"}. CareCircle surfaced: ${finding.surfacedByCareCircle ? "yes" : "no"}. Sources: ${cites || "none"}`);
+  }
   lines.push("");
   lines.push("## App issues");
   lines.push("Errors, broken flows, and gaps found while running CareIQ and CareCircle. These are reported here and are not fixed in this simulation change.");

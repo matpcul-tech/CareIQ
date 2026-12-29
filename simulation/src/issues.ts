@@ -7,6 +7,7 @@
 import type { CareIqDayResult } from "./careiq-run";
 import type { DayReading } from "./generator";
 import type { Family } from "./population";
+import type { WearableGap } from "./wearable-trends";
 
 export interface AppIssue {
   id: string;
@@ -31,6 +32,7 @@ export function collectIssues(input: {
   circlePost: Map<string, { status: number; flagged: boolean; metrics: string[] }>;
   circleGet: Map<string, { status: number; metrics: string[] }>;
   workerErrors: string[];
+  wearableGaps?: WearableGap[];
 }): { issues: AppIssue[]; probes: ProbeNote[] } {
   const issues: AppIssue[] = [];
   const probes: ProbeNote[] = [];
@@ -137,6 +139,17 @@ export function collectIssues(input: {
       title: "CareCircle worker error",
       detail: err.slice(0, 500),
       evidence: "Worker process output",
+    });
+  }
+
+  for (const gap of input.wearableGaps || []) {
+    issues.push({
+      id: gap.id,
+      app: "CareIQ",
+      severity: "gap",
+      title: gap.title,
+      detail: gap.detail,
+      evidence: gap.evidence,
     });
   }
 

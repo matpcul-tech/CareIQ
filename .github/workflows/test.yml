@@ -62,3 +62,7 @@ jobs:
           test "$next" = "2026-12-29"
           grep -q "Daily simulation report for 2026-12-29" simulation/reports/latest.md
           grep -q "History days on file before this report: 1" simulation/reports/latest.md
+          grep -q "## Wearables" simulation/reports/latest.md
+          grep -q "Named fake devices: 20 of 20." simulation/reports/latest.md
+          grep -q "Missed wear days:" simulation/reports/latest.md
+          grep -q "no alert for wearable" simulation/reports/latest.md

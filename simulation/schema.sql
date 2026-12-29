@@ -120,3 +120,16 @@ create table if not exists public.sim_reading (
   clinic_id text not null,
   payload jsonb not null
 );
+
+create table if not exists public.wearable_data (
+  id uuid primary key default gen_random_uuid(),
+  patient_id text not null,
+  family_id text not null,
+  day date not null,
+  data_encrypted text not null,
+  device_type text not null,
+  source_format text not null,
+  file_name text not null,
+  uploaded_at timestamptz not null default now(),
+  unique (family_id, day)
+);

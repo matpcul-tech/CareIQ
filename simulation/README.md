@@ -2,7 +2,7 @@
 
 SIMULATION ONLY. All clinics, families, and readings are fictional.
 
-This folder runs one simulated day for 2 fictional clinics and 20 fictional families through the real CareIQ clinic handler, UDS care gap panel, follow-up list, and the real CareCircle alert routes. It writes a markdown report and a JSON report, including catches, misses, false alarms, cited sources, app issues, and simulation probe notes.
+This folder runs one simulated day for 2 fictional clinics and 20 fictional families through the real CareIQ clinic handler, UDS care gap panel, follow-up list, and the real CareCircle alert routes. Each family also has a named fake wearable or home device. The daily export is parsed by CareIQ's real wearable importer and stored as an encrypted daily summary. It writes a markdown report and a JSON report, including catches, misses, false alarms, cited sources, a wearables section, app issues, and simulation probe notes.
 
 It is not clinical validation.
 
@@ -12,7 +12,8 @@ It is not clinical validation.
 - Does not write to live Neon or live Vercel.
 - Leaves `CAREIQ_AI_ENABLED` unset so model calls stay off.
 - Leaves email and SMS providers unconfigured.
-- Blocks outbound calls to production hosts.
+- Blocks outbound calls to production hosts and device vendors.
+- Uses a throwaway simulation-only encryption key for wearable summaries.
 
 ## One command
 
