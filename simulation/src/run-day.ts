@@ -15,6 +15,9 @@ import { openClinicRuntime, runCareIqDay, type ClinicRuntime } from "./careiq-ru
 import { scoreDay } from "./compare";
 import { collectIssues } from "./issues";
 import { buildReport, renderMarkdown } from "./report";
+import { ingestFamilyDay, loadWearableHistory, wearableDayDone, type WearableDayResult } from "./wearable-day";
+import { CAREIQ_FAMILY_METRICS } from "./compare";
+import { evaluateWearableDay } from "./wearable-trends";
 import type pg from "pg";
 
 const CARE_OS_SHA = "8c9bd879650259a8576b572c814dc0b9c4069e1e";
@@ -249,6 +252,12 @@ async function runOneDay(opts: {
     );
   }
 
+  const wearableResults: WearableDayResult[] = [];
+  for (const family of opts.families) {
+    const reading = readings.find((r) => r.familyId === family.familyId)!;
+    wearableResults.push(await ingestFamilyDay(opts.pool, family, reading));
+  }
+
   const clinicResults = [];
   for (const clinic of CLINICS) {
     const runtime = opts.runtimes.get(clinic.key)!;
@@ -265,6 +274,24 @@ async function runOneDay(opts: {
 
   for (const family of opts.families) {
     const reading = readings.find((r) => r.familyId === family.familyId)!;
+    try {
+      const got = await getCircleAlerts(family.memberUserId, family.members[0].email, family.patientUserId);
+      if (got?.error) workerErrors.push(String(got.error));
+      if (got.error) workerErrors.push(String(got.error));
+      const alerts = Array.isArray(got.body?.alerts) ? got.body.alerts : [];
+      const parsed = alerts
+        .map((a: { metric: string; fired_at: string; severity?: string; recommendation?: string }) => ({
+          metric: a.metric,
+          fired_at: a.fired_at,
+          severity: a.severity,
+          recommendation: a.recommendation,
+        }))
+        .filter((a: { metric: string }) => CAREIQ_FAMILY_METRICS.includes(a.metric));
+      circleGet.set(family.familyId, { status: got.status || 0, metrics: parsed.map((a: { metric: string }) => a.metric) });
+      familyAlerts.set(family.familyId, parsed);
+    } catch (err) {
+      workerErrors.push((err as Error).message);
+    }
     try {
       const posted = await postCircleAlerts(family.patientUserId, {
         a1c: reading.a1c,
@@ -284,23 +311,18 @@ async function runOneDay(opts: {
     } catch (err) {
       workerErrors.push((err as Error).message);
     }
-    try {
-      const got = await getCircleAlerts(family.memberUserId, family.members[0].email, family.patientUserId);
-      if (got?.error) workerErrors.push(String(got.error));
-      if (got.error) workerErrors.push(String(got.error));
-      const alerts = Array.isArray(got.body?.alerts) ? got.body.alerts : [];
-      const parsed = alerts.map((a: { metric: string; fired_at: string }) => ({ metric: a.metric, fired_at: a.fired_at }));
-      circleGet.set(family.familyId, { status: got.status || 0, metrics: parsed.map((a: { metric: string }) => a.metric) });
-      familyAlerts.set(family.familyId, parsed);
-    } catch (err) {
-      workerErrors.push((err as Error).message);
-    }
   }
 
   if (!opts.writeReport) return;
 
   const history = await opts.pool.query("select count(*)::int as n from public.sim_day");
   const scores = scoreDay(opts.families, readings, clinicResults, familyAlerts);
+  const wearableEval = evaluateWearableDay({
+    day: opts.day,
+    families: opts.families,
+    results: wearableResults,
+    history: await loadWearableHistory(opts.pool, opts.families),
+  });
   const collected = collectIssues({
     families: opts.families,
     readings,
@@ -308,6 +330,7 @@ async function runOneDay(opts: {
     circlePost,
     circleGet,
     workerErrors,
+    wearableGaps: wearableEval.gaps,
   });
   const report = buildReport({
     day: opts.day,
@@ -319,6 +342,8 @@ async function runOneDay(opts: {
     issues: collected.issues,
     probes: collected.probes,
     familyAlerts,
+    wearableResults,
+    wearableFindings: wearableEval.findings,
   });
   const md = renderMarkdown(report);
   await opts.pool.query(
@@ -333,6 +358,21 @@ async function runOneDay(opts: {
   await writeFile(path.join(outDir, "latest.json"), JSON.stringify(report, null, 2));
   await writeFile(path.join(outDir, "latest.md"), md);
   if (opts.day === (process.env.SIM_DAY || new Date().toISOString().slice(0, 10))) console.log(md);
+}
+
+async function backfillWearables(pool: pg.Pool, families: Family[], startDay: string, lastDay: string | null): Promise<void> {
+  if (!lastDay) return;
+  let cursor = startDay;
+  let index = 0;
+  while (cursor <= lastDay) {
+    for (const family of families) {
+      if (await wearableDayDone(pool, family.familyId, cursor)) continue;
+      const reading = generateDay(family, cursor, index);
+      await ingestFamilyDay(pool, family, reading);
+    }
+    cursor = addDays(cursor, 1);
+    index += 1;
+  }
 }
 
 async function main() {
@@ -373,6 +413,7 @@ async function main() {
 
     let cursor = state.lastDay ? addDays(state.lastDay, 1) : state.startDay;
     let index = state.lastDay ? Math.round((Date.parse(`${state.lastDay}T00:00:00Z`) - Date.parse(`${state.startDay}T00:00:00Z`)) / 86400000) + 1 : 0;
+    await backfillWearables(pool, families, state.startDay, state.lastDay);
     while (cursor <= today) {
       await runOneDay({ pool, day: cursor, dayIndex: index, families, runtimes, writeReport: true });
       state.lastDay = cursor;
@@ -386,6 +427,14 @@ async function main() {
     await pool.query("delete from public.sim_reading where day < $1", [cutoff]);
     await pool.query("delete from public.care_circle_alerts where fired_at < $1::date", [cutoff]);
     await pool.query("delete from public.phi_access_log where created_at < $1::date", [cutoff]);
+    await pool.query(
+      `delete from public.wearable_data where id in (
+         select wearable_id from public.sim_wearable_day where day < $1 and wearable_id is not null
+       )`,
+      [cutoff],
+    );
+    await pool.query("delete from public.sim_wearable_day where day < $1", [cutoff]);
+    await pool.query("delete from public.audit_log where ts < $1::date", [cutoff]);
   });
   } finally {
     stopWorker();

@@ -6,6 +6,9 @@ import type { Family } from "./population";
 import type { DayReading } from "./generator";
 import type { CareIqDayResult } from "./careiq-run";
 import { CLINICS, populationSummary } from "./population";
+import { DEVICES, deviceSummary } from "./devices";
+import type { WearableFinding } from "./wearable-trends";
+import type { WearableDayResult } from "./wearable-day";
 
 export interface DailyReport {
   banner: string;
@@ -33,6 +36,16 @@ export interface DailyReport {
   falseAlarms: ScoreItem[];
   appIssues: AppIssue[];
   probeNotes: ProbeNote[];
+  wearables: {
+    devices: number;
+    formats: string[];
+    types: string[];
+    imported: number;
+    matched: number;
+    missed: number;
+    rows: WearableDayResult[];
+    findings: WearableFinding[];
+  };
   sources: typeof SOURCES;
 }
 
@@ -50,6 +63,8 @@ export function buildReport(input: {
   issues: AppIssue[];
   probes: ProbeNote[];
   familyAlerts: Map<string, FamilyAlert[]>;
+  wearableResults?: WearableDayResult[];
+  wearableFindings?: WearableFinding[];
 }): DailyReport {
   const readingBy = new Map(input.readings.map((r) => [r.familyId, r]));
   const clinicBy = new Map(input.clinics.map((c) => [c.clinicKey, c]));
@@ -79,8 +94,8 @@ export function buildReport(input: {
             careGaps: udsRows.find((r) => r.patientId === family.familyId)?.gapsDue || [],
             followUp: follow.some((f) => f.patientId === family.familyId && !f.done),
             familyAlerts: (input.familyAlerts.get(family.familyId) || [])
-              .filter((alert) => alert.fired_at.slice(0, 10) === input.day)
-              .map((alert) => alert.metric),
+              .slice(0, 3)
+              .map((alert) => `${alert.fired_at.slice(0, 10)} ${alert.metric}${alert.severity ? ` (${alert.severity})` : ""}${alert.recommendation ? `. ${alert.recommendation.replace(/\.$/, "")}` : ""}`),
           };
         }),
       };
@@ -90,6 +105,16 @@ export function buildReport(input: {
     falseAlarms: input.scores.filter((s) => s.kind === "false_alarm"),
     appIssues: input.issues,
     probeNotes: input.probes,
+    wearables: {
+      devices: deviceSummary().families,
+      formats: deviceSummary().formats,
+      types: deviceSummary().types,
+      imported: (input.wearableResults || []).filter((row) => row.stored).length,
+      matched: (input.wearableResults || []).filter((row) => row.matched).length,
+      missed: (input.wearableResults || []).filter((row) => row.missed).length,
+      rows: input.wearableResults || [],
+      findings: input.wearableFindings || [],
+    },
     sources: SOURCES,
   };
 }
@@ -118,11 +143,11 @@ export function renderMarkdown(report: DailyReport): string {
       lines.push(`#### ${family.familyId} ${family.patientName}`);
       lines.push(`Readings: BP ${r.systolic}/${r.diastolic}, glucose ${r.glucose} mg/dL, heart rate ${r.heartRate}, steps ${r.steps}, sleep ${r.sleepHours} h, weight ${r.weightLb} lb${r.a1c != null ? `, A1C ${r.a1c}` : ""}${r.ldl != null ? `, LDL ${r.ldl}` : ""}.`);
       lines.push(`Ground truth: ${r.groundTruth.problems.join(", ") || "no flagged problem today"}.`);
-      lines.push(`CareIQ alerts: ${family.careiqAlerts.join("; ") || "none"}.`);
+      lines.push(`CareIQ clinic alerts from /api/clinic home readings: ${family.careiqAlerts.join("; ") || "none"}. These alerts are not produced by the wearable export.`);
       lines.push(`Care gaps: ${family.careGaps.join("; ") || "none"}.`);
       lines.push(`Follow-up list: ${family.followUp ? "yes" : "no"}.`);
       const uniqueFamily = [...new Set(family.familyAlerts)];
-      lines.push(`CareCircle family alerts fired today: ${uniqueFamily.join("; ") || "none"}.`);
+      lines.push(`Family alerts the caregiver sees from GET /api/circle/alerts: ${uniqueFamily.join(" | ") || "none"}.`);
     }
   }
   const section = (title: string, rows: ScoreItem[]) => {
@@ -137,6 +162,48 @@ export function renderMarkdown(report: DailyReport): string {
   section("Catches", report.catches);
   section("Misses", report.misses);
   section("False alarms", report.falseAlarms);
+  lines.push("");
+  lines.push("## Wearables");
+  lines.push("Exports are simplified files in formats CareIQ's importer accepts. They are not full vendor archives.");
+  lines.push("Storage uses the encrypted summary shape and production wearable_data columns. The /api/onboard/upload route was not called because it needs a Next.js request scope and cookie session, and Next request storage is not available in this isolated simulation runtime.");
+  lines.push("Live wearable_data still allows only fitbit, apple_watch, garmin, samsung, google_fit, and generic. Other device names stay in the encrypted summary, and the column stores generic when the live check rejects the label.");
+  lines.push(`Named fake devices: ${report.wearables.devices} of ${report.population.families}.`);
+  lines.push(`Export formats used: ${report.wearables.formats.join(", ") || "none"}.`);
+  lines.push(`Device types used: ${report.wearables.types.join(", ") || "none"}.`);
+  lines.push(`Exports imported today: ${report.wearables.imported}. Stored summaries matching generated values: ${report.wearables.matched}. Missed wear days: ${report.wearables.missed}.`);
+  for (const device of DEVICES) {
+    const row = report.wearables.rows.find((item) => item.familyId === device.familyId);
+    if (!row) {
+      lines.push(`- ${device.familyId} ${device.deviceName}: no wearable result today.`);
+      continue;
+    }
+    if (row.missed) {
+      lines.push(`- ${device.familyId} ${device.deviceName} (${device.deviceType}, ${device.sourceFormat}): missed wear day.`);
+      continue;
+    }
+    const stored = row.storedMetrics;
+    const bits = stored
+      ? [
+          stored.heartRate != null ? `heart rate ${stored.heartRate}` : "",
+          stored.steps != null ? `steps ${stored.steps}` : "",
+          stored.sleepHours != null ? `sleep ${stored.sleepHours} h` : "",
+          stored.spo2 != null ? `SpO2 ${stored.spo2}` : "",
+          stored.hrv != null ? `HRV ${stored.hrv}` : "",
+          stored.bpSystolic != null ? `BP ${stored.bpSystolic}/${stored.bpDiastolic}` : "",
+          stored.glucose != null ? `glucose ${stored.glucose} mg/dL` : "",
+          stored.weightLb != null ? `weight ${stored.weightLb} lb` : "",
+        ].filter(Boolean).join(", ")
+      : "none";
+    lines.push(`- ${device.familyId} ${device.deviceName} (${device.deviceType}, ${device.sourceFormat}, ${device.fileName}): parsed ${row.parsed ? "yes" : "no"}, stored match ${row.matched ? "yes" : "no"}. Stored: ${bits}.`);
+  }
+  lines.push("");
+  lines.push("### Wearable trend stories");
+  const stories = report.wearables.findings.filter((finding) => finding.story !== "import_match" && finding.story !== "missed_wear");
+  if (stories.length === 0) lines.push("No wearable trend story crossed its cited line today.");
+  for (const finding of stories) {
+    const cites = finding.sourceIds.map((id) => SOURCES[id]?.url).filter(Boolean).join(" ");
+    lines.push(`- ${finding.familyId} ${finding.story}: ${finding.detail} There is no CareIQ or CareCircle alert for this wearable metric. Sources: ${cites || "none"}`);
+  }
   lines.push("");
   lines.push("## App issues");
   lines.push("Errors, broken flows, and gaps found while running CareIQ and CareCircle. These are reported here and are not fixed in this simulation change.");

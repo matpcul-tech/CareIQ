@@ -6,7 +6,11 @@ import { glucoseSourceIds, SOURCES } from "./sources";
 export interface FamilyAlert {
   metric: string;
   fired_at: string;
+  severity?: string;
+  recommendation?: string;
 }
+
+export const CAREIQ_FAMILY_METRICS = ["Home reading out of range", "Clinic alert", "Missed wellness check-in"];
 
 export interface ScoreItem {
   familyId: string;
@@ -17,7 +21,7 @@ export interface ScoreItem {
   sourceIds: string[];
 }
 
-type QueueAlertItem = { patientId: string; rule: string; reading: string; recordedOn: string; readingType?: "bp" | "glucose" };
+type QueueAlertItem = { patientId: string; rule: string; reading: string; recordedOn: string; createdAt?: string; readingType?: "bp" | "glucose" };
 
 function queueItems(result: CareIqDayResult): QueueAlertItem[] {
   const data = result.alerts as { items?: QueueAlertItem[] };
@@ -34,6 +38,62 @@ function isGlucoseAlert(alert: QueueAlertItem): boolean {
   return alert.rule.startsWith("glucose_") || alert.reading.includes("mg/dL");
 }
 
+function familyAlertForClinicRule(rule: string): string {
+  return rule === "clinic_threshold" ? "Clinic alert" : "Home reading out of range";
+}
+
+function scoreFamilyAlerts(input: {
+  familyId: string;
+  clinicKey: string;
+  day: string;
+  label: string;
+  openAlerts: QueueAlertItem[];
+  familyAlerts: FamilyAlert[];
+  sourceIds: string[];
+}): ScoreItem | null {
+  const newToday = input.openAlerts.filter((alert) => sameDay(alert.createdAt || alert.recordedOn, input.day));
+  const familyShown = input.familyAlerts.filter((alert) => CAREIQ_FAMILY_METRICS.includes(alert.metric));
+  const corresponding = familyShown.filter((alert) =>
+    input.openAlerts.some((clinicAlert) => alert.metric === familyAlertForClinicRule(clinicAlert.rule)),
+  );
+  const matchingToday = familyShown.filter((alert) =>
+    sameDay(alert.fired_at, input.day) &&
+    newToday.some((clinicAlert) => alert.metric === familyAlertForClinicRule(clinicAlert.rule)),
+  );
+  if (newToday.length > 0 && matchingToday.length === 0) {
+    return {
+      familyId: input.familyId,
+      clinicKey: input.clinicKey,
+      kind: "miss",
+      problem: "family_alert",
+      detail: `Miss: a new CareIQ ${input.label} clinic alert was created today without a matching family alert.`,
+      sourceIds: input.sourceIds,
+    };
+  }
+  if (familyShown.length === 0) {
+    return {
+      familyId: input.familyId,
+      clinicKey: input.clinicKey,
+      kind: "miss",
+      problem: "family_alert",
+      detail: `Miss: this flagged ${input.label} problem has no family alert at all.`,
+      sourceIds: input.sourceIds,
+    };
+  }
+  if (input.openAlerts.length > 0 && corresponding.length > 0) {
+    const shown = corresponding[0];
+    return {
+      familyId: input.familyId,
+      clinicKey: input.clinicKey,
+      kind: "catch",
+      problem: "family_alert",
+      detail: `Catch: the family page shows ${shown.metric}${shown.recommendation ? `. ${shown.recommendation.replace(/\.$/, "")}` : ""}, which corresponds to the open CareIQ ${input.label} clinic alert.`,
+      sourceIds: input.sourceIds,
+    };
+  }
+  return null;
+}
+
 function udsGaps(result: CareIqDayResult, familyId: string): string[] {
   const data = result.uds as { rows?: Array<{ patientId: string; gapsDue: string[] }> };
   return data.rows?.find((r) => r.patientId === familyId)?.gapsDue || [];
@@ -41,10 +101,6 @@ function udsGaps(result: CareIqDayResult, familyId: string): string[] {
 
 function sameDay(iso: string, day: string): boolean {
   return iso.slice(0, 10) === day;
-}
-
-function currentFamilyMatch(alerts: FamilyAlert[], day: string, metrics: string[]): FamilyAlert[] {
-  return alerts.filter((alert) => sameDay(alert.fired_at, day) && metrics.includes(alert.metric));
 }
 
 export function scoreDay(
@@ -115,26 +171,29 @@ export function scoreDay(
     }
 
     if (expectBp) {
-      const matched = currentFamilyMatch(currentFamily, reading.day, ["Home reading out of range", "Clinic alert", "Blood Pressure"]);
-      if (matched.length === 0) {
-        out.push({
-          familyId: family.familyId,
-          clinicKey: family.clinicKey,
-          kind: "miss",
-          problem: "family_alert",
-          detail: "No CareCircle alert fired today for this high BP reading.",
-          sourceIds: ["aha_bp"],
-        });
-      } else {
-        out.push({
-          familyId: family.familyId,
-          clinicKey: family.clinicKey,
-          kind: "catch",
-          problem: "family_alert",
-          detail: `CareCircle fired today: ${[...new Set(matched.map((a) => a.metric))].join(", ")}.`,
-          sourceIds: ["aha_bp"],
-        });
-      }
+      const scored = scoreFamilyAlerts({
+        familyId: family.familyId,
+        clinicKey: family.clinicKey,
+        day: reading.day,
+        label: "blood pressure",
+        openAlerts: alerts.filter((alert) => isBpAlert(alert)),
+        familyAlerts: currentFamily,
+        sourceIds: ["aha_bp"],
+      });
+      if (scored) out.push(scored);
+    }
+
+    if (expectGlu) {
+      const scored = scoreFamilyAlerts({
+        familyId: family.familyId,
+        clinicKey: family.clinicKey,
+        day: reading.day,
+        label: "glucose",
+        openAlerts: alerts.filter((alert) => isGlucoseAlert(alert)),
+        familyAlerts: currentFamily,
+        sourceIds: gluSources,
+      });
+      if (scored) out.push(scored);
     }
   }
   return out;

@@ -96,8 +96,28 @@ export const SOURCES: Record<string, Source> = {
   },
   cdc_sleep: {
     id: "cdc_sleep",
-    label: "CDC About Sleep. Adults 18 to 60: 7 or more hours.",
+    label: "CDC About Sleep. Adults 18 to 60: 7 or more hours. Adults 61 to 64: 7 to 9 hours. Adults 65 and older: 7 to 8 hours.",
     url: "https://www.cdc.gov/sleep/about/index.html",
+  },
+  nhlbi_sleep: {
+    id: "nhlbi_sleep",
+    label: "NHLBI How Much Sleep Is Enough. Experts recommend that adults sleep between 7 and 9 hours a night. Adults who sleep less than 7 hours a night may have more health issues.",
+    url: "https://www.nhlbi.nih.gov/health/sleep/how-much-sleep",
+  },
+  aha_hr: {
+    id: "aha_hr",
+    label: "American Heart Association. All About Heart Rate. A normal resting heart rate is between 60 and 100 beats per minute if you are sitting or lying and you are calm and feeling well. A resting heart rate over 100 may be tachycardia.",
+    url: "https://www.heart.org/en/health-topics/high-blood-pressure/the-facts-about-high-blood-pressure/all-about-heart-rate-pulse",
+  },
+  who_spo2: {
+    id: "who_spo2",
+    label: "WHO Pulse Oximetry Training Manual. A healthy individual breathing air at sea level has an arterial oxygen saturation of 95 to 100 percent. A saturation of less than 90 percent is a clinical emergency.",
+    url: "https://www.who.int/docs/default-source/patient-safety/pulse-oximetry/who-ps-pulse-oxymetry-training-manual-en.pdf",
+  },
+  hhs_pa: {
+    id: "hhs_pa",
+    label: "Physical Activity Guidelines for Americans, current guidelines page. The guidelines describe adult activity in minutes. This report does not treat a step count as a published diagnostic cutoff.",
+    url: "https://health.gov/our-work/nutrition-physical-activity/physical-activity-guidelines/current-guidelines",
   },
 };
 
