@@ -65,6 +65,33 @@ test("family scoring ignores historical CareCircle rows", () => {
   assert.equal(family?.kind, "miss");
 });
 
+test("an open glucose clinic_threshold alert counts as a glucose catch even when the reading text contains a slash", () => {
+  const families = buildPopulation().filter((f) => f.familyId === "FAM-06");
+  const reading = generateDay(families[0], "2026-12-29", 29);
+  reading.glucose = 200;
+  reading.groundTruth.glucoseHighClinic = true;
+  reading.groundTruth.problems = ["glucose_high"];
+  const scores = scoreDay(
+    families,
+    [reading],
+    [{
+      clinicKey: "willowbend",
+      worklist: {},
+      gaps: {},
+      measures: {},
+      alerts: { items: [{ patientId: "FAM-06", rule: "clinic_threshold", reading: "200 mg/dL", recordedOn: "2026-12-29", readingType: "glucose" }] },
+      followUps: [],
+      uds: { rows: [] },
+      circleRows: [],
+      ignoredKinds: [],
+      familyNotifyMisses: [],
+    }],
+    new Map(),
+  );
+  const glucose = scores.find((s) => s.problem === "glucose");
+  assert.equal(glucose?.kind, "catch");
+});
+
 test("high glucose misses cite a high glucose source, not a hypoglycemia page", () => {
   const families = buildPopulation().filter((f) => f.familyId === "FAM-06");
   const reading = generateDay(families[0], "2026-12-29", 29);

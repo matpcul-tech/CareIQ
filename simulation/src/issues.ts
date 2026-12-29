@@ -101,8 +101,8 @@ export function collectIssues(input: {
 
   const glucoseMiss = input.readings.some((reading) =>
     (reading.groundTruth.glucoseHighClinic || reading.groundTruth.glucoseVeryHigh || reading.groundTruth.glucoseLow) &&
-    !(input.clinics.flatMap((c) => ((c.alerts as { items?: Array<{ patientId: string; rule: string; reading: string }> }).items) || [])
-      .some((a) => a.patientId === reading.familyId && (a.rule.startsWith("glucose_") || (a.rule === "clinic_threshold" && !a.reading.includes("/"))))),
+    !(input.clinics.flatMap((c) => ((c.alerts as { items?: Array<{ patientId: string; rule: string; reading: string; readingType?: string }> }).items) || [])
+      .some((a) => a.patientId === reading.familyId && (a.readingType === "glucose" || a.rule.startsWith("glucose_") || a.reading.includes("mg/dL")))),
   );
   if (glucoseMiss) {
     issues.push({

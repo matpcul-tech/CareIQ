@@ -17,9 +17,21 @@ export interface ScoreItem {
   sourceIds: string[];
 }
 
-function queueItems(result: CareIqDayResult): Array<{ patientId: string; rule: string; reading: string; recordedOn: string }> {
-  const data = result.alerts as { items?: Array<{ patientId: string; rule: string; reading: string; recordedOn: string }> };
+type QueueAlertItem = { patientId: string; rule: string; reading: string; recordedOn: string; readingType?: "bp" | "glucose" };
+
+function queueItems(result: CareIqDayResult): QueueAlertItem[] {
+  const data = result.alerts as { items?: QueueAlertItem[] };
   return data.items || [];
+}
+
+function isBpAlert(alert: QueueAlertItem): boolean {
+  if (alert.readingType) return alert.readingType === "bp";
+  return alert.reading.includes("mmHg");
+}
+
+function isGlucoseAlert(alert: QueueAlertItem): boolean {
+  if (alert.readingType) return alert.readingType === "glucose";
+  return alert.rule.startsWith("glucose_") || alert.reading.includes("mg/dL");
 }
 
 function udsGaps(result: CareIqDayResult, familyId: string): string[] {
@@ -51,13 +63,11 @@ export function scoreDay(
     if (!reading || !clinic) continue;
     const alerts = queueItems(clinic).filter((a) => a.patientId === family.familyId);
     const todayAlerts = alerts.filter((a) => a.recordedOn === reading.day);
-    const rules = new Set(alerts.map((a) => a.rule));
     const currentFamily = familyAlerts.get(family.familyId) || [];
 
     const expectBp = reading.groundTruth.bpSevere || reading.groundTruth.bpStage2;
-    const flaggedBp = [...rules].some((r) => r.startsWith("bp_") || r === "clinic_threshold") &&
-      alerts.some((a) => a.reading.includes("/"));
-    const todayBpAlert = todayAlerts.some((a) => a.reading.includes("/"));
+    const flaggedBp = alerts.some((a) => isBpAlert(a) && (a.rule.startsWith("bp_") || a.rule === "clinic_threshold"));
+    const todayBpAlert = todayAlerts.some((a) => isBpAlert(a));
     if (expectBp && flaggedBp) {
       out.push({ familyId: family.familyId, clinicKey: family.clinicKey, kind: "catch", problem: "blood_pressure", detail: `CareIQ has an open BP alert while today's reading is ${reading.systolic}/${reading.diastolic}.`, sourceIds: ["aha_bp", "cms165"] });
     } else if (expectBp && !flaggedBp) {
@@ -67,7 +77,7 @@ export function scoreDay(
     }
 
     const expectGlu = reading.groundTruth.glucoseLow || reading.groundTruth.glucoseHighClinic || reading.groundTruth.glucoseVeryHigh;
-    const flaggedGlu = alerts.some((a) => a.rule.startsWith("glucose_") || (a.rule === "clinic_threshold" && !a.reading.includes("/")));
+    const flaggedGlu = alerts.some((a) => isGlucoseAlert(a));
     const gluSources = glucoseSourceIds(reading);
     if (expectGlu && flaggedGlu) {
       out.push({ familyId: family.familyId, clinicKey: family.clinicKey, kind: "catch", problem: "glucose", detail: `CareIQ has an open glucose alert while today's reading is ${reading.glucose} mg/dL.`, sourceIds: gluSources });
