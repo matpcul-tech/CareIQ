@@ -21,7 +21,7 @@ export default async function FamilyAlertsCard({ patientId }: { patientId: strin
     <div className="card md:col-span-2">
       <h2 className="mb-3 text-base font-bold">Family alerts</h2>
       <p className="mb-3 text-sm text-ink-mute">
-        CareCircle shows these alerts in the app. Text delivery stays off unless the sending flag is on. The status line never includes a phone number.
+        Family members see these alerts in CareCircle. The line under each alert says whether a text was sent.
       </p>
       {alerts.length === 0 ? (
         <p className="text-sm text-ink-mute">No family alerts yet.</p>

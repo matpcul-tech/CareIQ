@@ -66,7 +66,7 @@ const JUMPS = [
   ["walkthrough", "Walkthrough"],
   ["worklist", "Worklist"],
   ["alerts", "Alerts"],
-  ["family-delivery", "Family delivery"],
+  ["family-delivery", "Family texts"],
   ["readings", "Home readings"],
   ["gaps", "Care gaps"],
   ["scorecard", "Scorecard"],
@@ -178,9 +178,9 @@ export default function DemoClinic({ snapshot }: { snapshot: DemoSnapshot }) {
         </section>
 
         <section id="family-delivery" className="scroll-mt-16">
-          <h2 className="text-xl font-semibold">Family alert delivery</h2>
+          <h2 className="text-xl font-semibold">Family texts</h2>
           <p className="mt-2 text-sm text-ink-soft">
-            Sample dry run for critical CareCircle alerts. Sending stays off. Opted-in caregivers would get a text that only says to open the app. Viewers and members who have not opted in are skipped. Phone numbers are not shown.
+            These sample alerts show what would happen if text alerts were turned on. Each text would only ask the family member to open the app. People who can only view the circle, or who have not asked for texts, would not get a message.
           </p>
           <ul className="mt-3 flex flex-col gap-2">
             {snapshot.family_delivery.map((row) => (

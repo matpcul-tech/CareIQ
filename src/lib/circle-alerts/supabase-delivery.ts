@@ -5,6 +5,7 @@ import { hashEmail } from "@/lib/crypto";
 import {
   circleDeliveryEnvFromProcess,
   circleDeliveryFromDeps,
+  isMissingSchemaError,
   type CircleDelivery,
   type CircleMemberContact,
   type CircleMemberDirectory,
@@ -28,13 +29,27 @@ function asMember(row: Record<string, unknown>): CircleMemberContact | null {
 }
 
 export class SupabaseCircleMemberDirectory implements CircleMemberDirectory {
+  schemaReady = true;
+
   async listMembers(patientId: string): Promise<CircleMemberContact[]> {
-    const { data, error } = await getServiceClient()
+    const full = await getServiceClient()
       .from("care_circle")
       .select("id,member_email,member_phone,care_role,alert_level,sms_opt_in,email_opt_in,sms_stopped_at")
       .eq("patient_id", patientId);
-    if (error) throw new Error("care_circle list failed");
-    return ((data || []) as Array<Record<string, unknown>>)
+    if (!full.error) {
+      this.schemaReady = true;
+      return ((full.data || []) as Array<Record<string, unknown>>)
+        .map(asMember)
+        .filter((row): row is CircleMemberContact => row !== null);
+    }
+    if (!isMissingSchemaError(full.error)) throw new Error("care_circle list failed");
+    this.schemaReady = false;
+    const legacy = await getServiceClient()
+      .from("care_circle")
+      .select("id,member_email,member_phone,care_role,alert_level")
+      .eq("patient_id", patientId);
+    if (legacy.error) throw new Error("care_circle list failed");
+    return ((legacy.data || []) as Array<Record<string, unknown>>)
       .map(asMember)
       .filter((row): row is CircleMemberContact => row !== null);
   }
@@ -54,7 +69,7 @@ export class SupabaseCircleMemberDirectory implements CircleMemberDirectory {
         .from("care_circle")
         .update({ sms_stopped_at: at, sms_opt_in: false })
         .eq("id", id);
-      if (updated.error) throw new Error("care_circle stop update failed");
+      if (updated.error && !isMissingSchemaError(updated.error)) throw new Error("care_circle stop update failed");
     }
   }
 
@@ -73,7 +88,7 @@ export class SupabaseCircleMemberDirectory implements CircleMemberDirectory {
         .from("care_circle")
         .update({ sms_stopped_at: null })
         .eq("id", id);
-      if (updated.error) throw new Error("care_circle start update failed");
+      if (updated.error && !isMissingSchemaError(updated.error)) throw new Error("care_circle start update failed");
     }
   }
 }
@@ -86,7 +101,10 @@ export class SupabaseCircleSendLedger implements CircleSendLedger {
       .eq("member_id", memberId)
       .eq("channel", channel)
       .gte("created_at", sinceIso);
-    if (error) throw new Error("care_circle_alert_sends read failed");
+    if (error) {
+      if (isMissingSchemaError(error)) return 0;
+      throw new Error("care_circle_alert_sends read failed");
+    }
     return ((data || []) as Array<{ status: string }>).filter((row) =>
       row.status === "sent" || row.status === "dry_run" || row.status === "failed",
     ).length;
@@ -106,7 +124,7 @@ export class SupabaseCircleSendLedger implements CircleSendLedger {
       status: entry.status,
       created_at: entry.at,
     });
-    if (error) throw new Error("care_circle_alert_sends insert failed");
+    if (error && !isMissingSchemaError(error)) throw new Error("care_circle_alert_sends insert failed");
   }
 }
 

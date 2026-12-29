@@ -35,7 +35,7 @@ export function publicDeliverySummary(raw: unknown): CircleDeliverySummary | nul
     skipped_rate_limit: Number(row.skipped_rate_limit) || 0,
     skipped_no_destination: Number(row.skipped_no_destination) || 0,
     members: [],
-    ...(row.note === "delivery_failed" ? { note: "delivery_failed" } : {}),
+    ...(row.note === "delivery_failed" || row.note === "schema_not_ready" ? { note: row.note } : {}),
   };
 }
 

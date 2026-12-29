@@ -26,7 +26,7 @@ export default function FamilyDelivery() {
       }
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setStatus(typeof body.error === "string" ? body.error : "Could not load family alert delivery");
+        setStatus(typeof body.error === "string" ? body.error : "Could not load family alerts");
         setItems([]);
         return;
       }
@@ -41,9 +41,9 @@ export default function FamilyDelivery() {
 
   return (
     <div className="rounded-xl border border-slate-200 p-4">
-      <h2 className="font-semibold">Family alert delivery</h2>
+      <h2 className="font-semibold">Family texts</h2>
       <p className="text-xs text-ink-mute">
-        Critical CareCircle alerts can notify opted-in loved ones. Sending stays off unless the clinic turns the flag on. This list shows the dry run or send result. Phone numbers are not shown.
+        When a critical alert is created, family members who asked for texts can be notified. This list shows who would get a text, or who was texted.
       </p>
       {status && <p className="text-sm text-red-700">{status}</p>}
       {items.length === 0 && <p className="mt-2 text-sm text-ink-soft">No family alerts recorded yet.</p>}

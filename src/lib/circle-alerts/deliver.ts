@@ -85,6 +85,18 @@ export interface CircleMemberDirectory {
   listMembers(patientId: string): Promise<CircleMemberContact[]>;
   markStopped?(phone: string, at: string): Promise<void>;
   clearStopped?(phone: string): Promise<void>;
+  /** False when the opt-in columns from migration 0024 are not in the database yet. */
+  schemaReady?: boolean;
+}
+
+export function isMissingSchemaError(error: { message?: string; code?: string } | null | undefined): boolean {
+  if (!error) return false;
+  if (error.code === "42703" || error.code === "42P01") return true;
+  return /does not exist|undefined column|undefined table/i.test(error.message || "");
+}
+
+function familyMemberCount(n: number): string {
+  return n === 1 ? "1 family member" : `${n} family members`;
 }
 
 export interface CircleSendLedger {
@@ -228,6 +240,12 @@ export async function deliverCircleAlert(
 
   try {
     const members = await deps.directory.listMembers(input.patientId);
+    if (deps.directory.schemaReady === false) {
+      summary.note = "schema_not_ready";
+      summary.mode = "dry_run";
+      summary.sending_enabled = false;
+      return { delivery_count: 0, delivery_summary: summary };
+    }
     for (const member of members) {
       const smsSkip = await smsSkipReason(member, deps, nowIso);
       let smsStatus: MemberChannelStatus = smsSkip || (sending ? "failed" : "dry_run");
@@ -303,33 +321,44 @@ export async function deliverCircleAlert(
 }
 
 export function deliveryStatusText(summary: CircleDeliverySummary | null | undefined): string {
-  if (!summary) return "Delivery: not recorded.";
+  if (!summary) return "No text update for this alert yet.";
   if (summary.mode === "skipped_informational") {
-    return "Delivery: in-app only. Informational alerts are not texted.";
+    return "This alert is in the app only. It does not send a text.";
+  }
+  if (summary.note === "schema_not_ready") {
+    return "Text alerts are not set up yet. Family members can still see this alert in the app.";
   }
   if (summary.note === "delivery_failed") {
-    return "Delivery: the notice step failed. The in-app alert was still saved.";
+    return "This alert was saved in the app. The text notice could not be completed.";
   }
   if (summary.mode === "dry_run") {
-    return [
-      "Delivery: dry run. Sending is off.",
-      `${summary.sms_would_send} text${summary.sms_would_send === 1 ? "" : "s"} would be sent.`,
-      `${summary.skipped_viewer} viewer${summary.skipped_viewer === 1 ? "" : "s"} skipped.`,
-      `${summary.skipped_not_opted_in} not opted in.`,
-      `${summary.skipped_opt_out} opted out.`,
-      `${summary.skipped_rate_limit} held by the repeat limit.`,
-    ].join(" ");
+    const parts = [
+      `Text alerts are not turned on yet. When they are, this alert would text ${familyMemberCount(summary.sms_would_send)}.`,
+    ];
+    if (summary.skipped_viewer > 0) {
+      parts.push(`${familyMemberCount(summary.skipped_viewer)} can view the alert and would not get a text.`);
+    }
+    if (summary.skipped_not_opted_in > 0) {
+      parts.push(`${familyMemberCount(summary.skipped_not_opted_in)} ${summary.skipped_not_opted_in === 1 ? "has" : "have"} not asked for texts.`);
+    }
+    if (summary.skipped_opt_out > 0) {
+      parts.push(`${familyMemberCount(summary.skipped_opt_out)} asked to stop texts.`);
+    }
+    if (summary.skipped_rate_limit > 0) {
+      parts.push(`${familyMemberCount(summary.skipped_rate_limit)} already got a recent text.`);
+    }
+    return parts.join(" ");
   }
-  return [
-    "Delivery: live.",
-    `${summary.sms_sent} text${summary.sms_sent === 1 ? "" : "s"} sent.`,
-    `${summary.sms_failed} text${summary.sms_failed === 1 ? "" : "s"} failed.`,
-    `${summary.email_sent} email${summary.email_sent === 1 ? "" : "s"} sent.`,
-  ].join(" ");
+  const sent = `This alert texted ${familyMemberCount(summary.sms_sent)}.`;
+  if (summary.sms_failed > 0) {
+    return `${sent} ${familyMemberCount(summary.sms_failed)} could not be reached.`;
+  }
+  return sent;
 }
 
 export class MemoryCircleMemberDirectory implements CircleMemberDirectory {
   members: Array<CircleMemberContact & { patient_id: string }> = [];
+  schemaReady = true;
 
   async listMembers(patientId: string): Promise<CircleMemberContact[]> {
     return this.members.filter((row) => row.patient_id === patientId).map((row) => ({ ...row }));

@@ -108,8 +108,9 @@ test("demo data loads, measures compute, and the banner renders", async () => {
     assert.ok(html.includes("SYN-1001"));
     assert.ok(html.includes("Fictional Ada North"));
     assert.ok(snapshot.family_delivery.length > 0);
-    assert.match(snapshot.family_delivery[0].delivery_status, /dry run/);
-    assert.ok(html.includes("Family alert delivery"));
+    assert.match(snapshot.family_delivery[0].delivery_status, /Text alerts are not turned on yet/);
+    assert.match(snapshot.family_delivery[0].delivery_status, /would text 1 family member/);
+    assert.ok(html.includes("Family texts"));
     assert.doesNotMatch(JSON.stringify(snapshot.family_delivery), /5555550|\+1555/);
     assert.equal(html.includes("\u2014"), false);
     assert.equal(html.includes("\u2013"), false);

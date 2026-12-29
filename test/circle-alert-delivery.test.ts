@@ -92,7 +92,8 @@ test("flag off sends nothing and records a dry run", async () => {
   assert.equal(summary?.sms_would_send, 1);
   assert.equal(summary?.sms_sent, 0);
   assert.equal(sink.rows[0].delivery_count, 0);
-  assert.match(deliveryStatusText(summary), /dry run/);
+  assert.match(deliveryStatusText(summary), /Text alerts are not turned on yet/);
+  assert.match(deliveryStatusText(summary), /would text 1 family member/);
   assert.doesNotMatch(JSON.stringify(sink.rows[0]), /5555550/);
 });
 
@@ -198,8 +199,29 @@ test("public alert status strips member ids and phones", () => {
     },
   });
   assert.ok(pub);
-  assert.match(pub!.delivery_status, /dry run/);
+  assert.match(pub!.delivery_status, /Text alerts are not turned on yet/);
+  assert.match(pub!.delivery_status, /would text 1 family member/);
   assert.doesNotMatch(JSON.stringify(pub), /aaaaaaaa|5555550|member_id/);
+});
+
+test("missing opt-in schema still writes the in-app alert and does not report a failure", async () => {
+  const directory = new MemoryCircleMemberDirectory();
+  directory.schemaReady = false;
+  directory.members = [member({ id: "aaaaaaaa-bbbb-4ccc-8ddd-000000000001" })];
+  const delivery = circleDeliveryFromDeps({
+    directory,
+    ledger: new MemoryCircleSendLedger(),
+    env: { sendingFlag: "", emailFlag: "" },
+  });
+  const sink = new MemoryCircleAlertSink();
+  const ok = await notifyCircle(sink, {
+    patientId: PATIENT, kind: "reading_out_of_range", severity: "critical", firedAt: "2026-11-02T09:00:00Z",
+  }, delivery);
+  assert.equal(ok, true);
+  assert.equal(sink.rows.length, 1);
+  assert.equal(sink.rows[0].delivery_summary?.note, "schema_not_ready");
+  assert.match(deliveryStatusText(sink.rows[0].delivery_summary), /not set up yet/);
+  assert.doesNotMatch(deliveryStatusText(sink.rows[0].delivery_summary), /failed|could not be completed/i);
 });
 
 test("STOP inbound marks the member opted out", async () => {
