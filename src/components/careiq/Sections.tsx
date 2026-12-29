@@ -1210,6 +1210,7 @@ function memberAvatarColor(idx: number): string {
 export function FamilyTab() {
   const [members, setMembers] = useState<CircleMember[]>([]);
   const [messages, setMessages] = useState<FamilyMessage[]>([]);
+  const [alerts, setAlerts] = useState<Array<{ id: string; metric: string; fired_at: string; delivery_status: string }>>([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
@@ -1229,9 +1230,10 @@ export function FamilyTab() {
     let cancelled = false;
     (async () => {
       try {
-        const [mr, msgr] = await Promise.all([
+        const [mr, msgr, ar] = await Promise.all([
           fetch('/api/circle/list', { cache: 'no-store', credentials: 'same-origin' }),
           fetch('/api/messages/list', { cache: 'no-store', credentials: 'same-origin' }),
+          fetch('/api/circle/alerts', { cache: 'no-store', credentials: 'same-origin' }),
         ]);
         if (!cancelled) {
           if (mr.ok) {
@@ -1241,6 +1243,10 @@ export function FamilyTab() {
           if (msgr.ok) {
             const d = (await msgr.json()) as { messages: FamilyMessage[] };
             setMessages(d.messages || []);
+          }
+          if (ar.ok) {
+            const d = (await ar.json()) as { alerts: Array<{ id: string; metric: string; fired_at: string; delivery_status: string }> };
+            setAlerts(d.alerts || []);
           }
         }
       } catch (e) {
@@ -1368,6 +1374,18 @@ export function FamilyTab() {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {alerts.length > 0 && (
+        <div style={{ marginBottom: 12 }}>
+          <div style={{ fontFamily: P, fontSize: 13, color: INK, marginBottom: 6 }}>Family alerts</div>
+          {alerts.slice(0, 5).map((alert) => (
+            <div key={alert.id} style={{ fontSize: 11, color: MUTED, marginBottom: 6 }}>
+              <div style={{ color: INK, fontWeight: 600 }}>{alert.metric}</div>
+              <div>{alert.delivery_status}</div>
+            </div>
+          ))}
         </div>
       )}
 

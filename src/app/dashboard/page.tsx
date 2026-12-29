@@ -10,6 +10,7 @@ import HealthChart from "./HealthChart";
 import InsightButton from "./InsightButton";
 import InviteFamilyModal from "@/components/InviteFamilyModal";
 import LabFilesCard from "./LabFilesCard";
+import FamilyAlertsCard from "./FamilyAlertsCard";
 import { SafetyDisclaimer, SyncSourceList } from "@/components/SyncStatus";
 import { loadSyncSources } from "@/lib/sync-sources-server";
 import type { SyncSource } from "@/lib/sync-status";
@@ -297,6 +298,8 @@ export default async function DashboardPage() {
         </div>
 
         <LabFilesCard files={labFiles} />
+
+        <FamilyAlertsCard patientId={session.patientId} />
 
         <div className="card md:col-span-2">
           <h2 className="mb-3 text-base font-bold">Local health note</h2>

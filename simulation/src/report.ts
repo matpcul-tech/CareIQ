@@ -36,6 +36,15 @@ export interface DailyReport {
   falseAlarms: ScoreItem[];
   appIssues: AppIssue[];
   probeNotes: ProbeNote[];
+  familyDelivery: {
+    dryRunAlerts: number;
+    smsWouldSend: number;
+    skippedViewer: number;
+    skippedNotOptedIn: number;
+    skippedOptOut: number;
+    skippedRateLimit: number;
+    liveSends: number;
+  };
   wearables: {
     devices: number;
     formats: string[];
@@ -65,6 +74,7 @@ export function buildReport(input: {
   familyAlerts: Map<string, FamilyAlert[]>;
   wearableResults?: WearableDayResult[];
   wearableFindings?: WearableFinding[];
+  familyDelivery?: DailyReport["familyDelivery"];
 }): DailyReport {
   const readingBy = new Map(input.readings.map((r) => [r.familyId, r]));
   const clinicBy = new Map(input.clinics.map((c) => [c.clinicKey, c]));
@@ -115,6 +125,15 @@ export function buildReport(input: {
       rows: input.wearableResults || [],
       findings: input.wearableFindings || [],
     },
+    familyDelivery: input.familyDelivery || {
+      dryRunAlerts: 0,
+      smsWouldSend: 0,
+      skippedViewer: 0,
+      skippedNotOptedIn: 0,
+      skippedOptOut: 0,
+      skippedRateLimit: 0,
+      liveSends: 0,
+    },
     sources: SOURCES,
   };
 }
@@ -162,6 +181,13 @@ export function renderMarkdown(report: DailyReport): string {
   section("Catches", report.catches);
   section("Misses", report.misses);
   section("False alarms", report.falseAlarms);
+  lines.push("");
+  lines.push("## Family alert delivery");
+  lines.push("SIMULATION ONLY. CAREIQ_CIRCLE_ALERT_SENDING stays off. No SMS or email is sent.");
+  lines.push(`Critical alerts with a dry run: ${report.familyDelivery.dryRunAlerts}.`);
+  lines.push(`Texts that would have been sent: ${report.familyDelivery.smsWouldSend}.`);
+  lines.push(`Viewers skipped: ${report.familyDelivery.skippedViewer}. Not opted in: ${report.familyDelivery.skippedNotOptedIn}. Opted out: ${report.familyDelivery.skippedOptOut}. Held by the repeat limit: ${report.familyDelivery.skippedRateLimit}.`);
+  lines.push(`Live sends recorded: ${report.familyDelivery.liveSends}. This must stay 0.`);
   lines.push("");
   lines.push("## Wearables");
   lines.push("Exports are simplified files in formats CareIQ's importer accepts. They are not full vendor archives.");

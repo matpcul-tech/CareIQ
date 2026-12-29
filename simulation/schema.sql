@@ -33,8 +33,15 @@ create table if not exists public.care_circle (
   created_at timestamptz not null default now(),
   member_user_id uuid,
   member_phone text,
-  care_role text not null default 'caregiver'
+  care_role text not null default 'caregiver',
+  sms_opt_in boolean not null default false,
+  email_opt_in boolean not null default false,
+  sms_stopped_at timestamptz
 );
+
+alter table public.care_circle add column if not exists sms_opt_in boolean not null default false;
+alter table public.care_circle add column if not exists email_opt_in boolean not null default false;
+alter table public.care_circle add column if not exists sms_stopped_at timestamptz;
 
 create unique index if not exists care_circle_patient_member_uidx
   on public.care_circle (patient_id, member_user_id);
@@ -48,6 +55,15 @@ create table if not exists public.care_circle_alerts (
   fired_at timestamptz not null default now(),
   delivery_count int not null default 0,
   delivery_summary jsonb
+);
+
+create table if not exists public.care_circle_alert_sends (
+  id uuid primary key default gen_random_uuid(),
+  member_id uuid not null,
+  patient_id uuid not null,
+  channel text not null,
+  status text not null,
+  created_at timestamptz not null default now()
 );
 
 create table if not exists public.phi_access_log (
