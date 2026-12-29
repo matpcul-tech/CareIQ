@@ -63,6 +63,9 @@ export function applySafeEnv(databaseUrl: string): void {
   process.env.TWILIO_ACCOUNT_SID = "";
   process.env.TWILIO_AUTH_TOKEN = "";
   process.env.TWILIO_FROM_NUMBER = "";
+  process.env.TWILIO_FROM = "";
+  process.env.CAREIQ_CIRCLE_ALERT_SENDING = "";
+  process.env.CAREIQ_CIRCLE_ALERT_EMAIL = "";
   process.env.ANTHROPIC_API_KEY = "";
   process.env.EMAIL_PROVIDER = "http";
   process.env.SMS_PROVIDER = "http";

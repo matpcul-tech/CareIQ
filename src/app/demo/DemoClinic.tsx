@@ -66,6 +66,7 @@ const JUMPS = [
   ["walkthrough", "Walkthrough"],
   ["worklist", "Worklist"],
   ["alerts", "Alerts"],
+  ["family-delivery", "Family texts"],
   ["readings", "Home readings"],
   ["gaps", "Care gaps"],
   ["scorecard", "Scorecard"],
@@ -171,6 +172,23 @@ export default function DemoClinic({ snapshot }: { snapshot: DemoSnapshot }) {
                 <a href={`#${alert.external_id}`} className="font-semibold">{alert.name}</a>
                 <span> ({alert.external_id})</span>
                 <p>{alert.created_on}: {alert.metric} {alert.value_text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section id="family-delivery" className="scroll-mt-16">
+          <h2 className="text-xl font-semibold">Family texts</h2>
+          <p className="mt-2 text-sm text-ink-soft">
+            These sample alerts show what would happen if text alerts were turned on. Each text would only ask the family member to open the app. People who can only view the circle, or who have not asked for texts, would not get a message.
+          </p>
+          <ul className="mt-3 flex flex-col gap-2">
+            {snapshot.family_delivery.map((row) => (
+              <li key={row.external_id} className="rounded-xl border border-sov-border p-3 text-sm break-words">
+                <a href={`#${row.external_id}`} className="font-semibold">{row.name}</a>
+                <span> ({row.external_id})</span>
+                <p>{row.metric}</p>
+                <p className="text-ink-soft">{row.delivery_status}</p>
               </li>
             ))}
           </ul>

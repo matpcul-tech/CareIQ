@@ -137,3 +137,13 @@ test("in-app alert module makes no SMS, email, or model call", () => {
   const src = readFileSync("src/lib/circle-alerts/notify.ts", "utf8") + readFileSync("src/lib/circle-alerts/supabase-sink.ts", "utf8");
   assert.doesNotMatch(src, /twilio|resend|anthropic|sendSms|sendEmail|deliverSms|fetch\(/i);
 });
+
+test("notifyCircle still writes the in-app alert when delivery throws", async () => {
+  const sink = new MemoryCircleAlertSink();
+  const ok = await notifyCircle(sink, {
+    patientId: PATIENT, kind: "reading_out_of_range", severity: "critical", firedAt: "2026-11-02T09:00:00Z",
+  }, { run: async () => { throw new Error("provider down"); } });
+  assert.equal(ok, true);
+  assert.equal(sink.rows.length, 1);
+  assert.equal(sink.rows[0].delivery_summary?.note, "delivery_failed");
+});

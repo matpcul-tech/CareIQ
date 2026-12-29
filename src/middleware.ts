@@ -34,6 +34,7 @@ const STAFF_COOKIE = "sov_clinic";
 const STAFF_ONLY_CLINIC_APIS = new Set<string>([
   "/api/clinic/uds",
   "/api/clinic/alerts",
+  "/api/clinic/circle-alerts",
   "/api/clinic/appointments",
   "/api/clinic/invites",
   "/api/clinic/followups",
@@ -49,6 +50,7 @@ const CSRF_EXEMPT_API_PATHS = new Set<string>([
   // Twilio cannot send the app CSRF cookie. The route checks X-Twilio-Signature.
   "/api/clinic/wellness/inbound",
   "/api/clinic/reminders/inbound",
+  "/api/circle/alerts/inbound",
   // Fictional clinic snapshot. The route itself rejects every write.
   "/api/demo",
 ]);

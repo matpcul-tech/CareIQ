@@ -12,6 +12,7 @@ It is not clinical validation.
 - Does not write to live Neon or live Vercel.
 - Leaves `CAREIQ_AI_ENABLED` unset so model calls stay off.
 - Leaves email and SMS providers unconfigured.
+- Leaves CAREIQ_CIRCLE_ALERT_SENDING unset so family alert delivery stays in dry run.
 - Blocks outbound calls to production hosts and device vendors.
 - Uses a throwaway simulation-only encryption key for wearable summaries.
 

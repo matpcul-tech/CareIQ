@@ -13,6 +13,7 @@ import {
   type ParseResult,
 } from "@/lib/clinic/uds/csv";
 import AlertQueue from "./AlertQueue";
+import FamilyDelivery from "./FamilyDelivery";
 import ClinicSettings from "./ClinicSettings";
 import Appointments from "./Appointments";
 import type { CareGapRow } from "@/lib/clinic/uds/care-gaps";
@@ -137,6 +138,7 @@ export default function UdsPanel() {
     <section className="mt-6 space-y-6">
       <ClinicSettings />
       <AlertQueue />
+      <FamilyDelivery />
       <Appointments />
       <div className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 p-4">
         <label className="text-sm">

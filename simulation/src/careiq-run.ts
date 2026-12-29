@@ -11,6 +11,12 @@ import { viewUdsPanel } from "../../src/lib/clinic/uds/actions";
 import { calendarYearPeriod } from "../../src/lib/clinic/uds/measures";
 import { buildFollowUpList } from "../../src/lib/clinic/followups/logic";
 import { MemoryCircleAlertSink, type CircleAlertRow } from "../../src/lib/circle-alerts/notify";
+import {
+  circleDeliveryFromDeps,
+  MemoryCircleMemberDirectory,
+  MemoryCircleSendLedger,
+  type CircleDelivery,
+} from "../../src/lib/circle-alerts/deliver";
 import { uspstfList } from "../../src/lib/uspstf";
 import type { Actor } from "../../src/lib/clinic/logic";
 import type { Family } from "./population";
@@ -24,6 +30,9 @@ export interface ClinicRuntime {
   queue: MemoryAlertQueueStore;
   panel: MemoryUdsPanelStore;
   circle: MemoryCircleAlertSink;
+  circleDelivery: CircleDelivery;
+  circleDirectory: MemoryCircleMemberDirectory;
+  circleLedger: MemoryCircleSendLedger;
   clinicId: string;
   staffActor: Actor;
   patients: Map<string, { clinicPatientId: string; family: Family }>;
@@ -111,6 +120,11 @@ export async function openClinicRuntime(key: string, name: string, families: Fam
 
   const panel = new MemoryUdsPanelStore();
   await panel.replacePanel(clinic.id, panelPatients);
+  const circleDirectory = new MemoryCircleMemberDirectory();
+  const circleLedger = new MemoryCircleSendLedger();
+  for (const family of families) {
+    seedFamilyCircle(circleDirectory, family);
+  }
   return {
     key,
     name,
@@ -118,10 +132,67 @@ export async function openClinicRuntime(key: string, name: string, families: Fam
     queue: new MemoryAlertQueueStore(),
     panel,
     circle: new MemoryCircleAlertSink(),
+    circleDirectory,
+    circleLedger,
+    circleDelivery: circleDeliveryFromDeps({
+      directory: circleDirectory,
+      ledger: circleLedger,
+      env: { sendingFlag: "", emailFlag: "" },
+    }),
     clinicId: clinic.id,
     staffActor,
     patients,
   };
+}
+
+function seedFamilyCircle(directory: MemoryCircleMemberDirectory, family: Family): void {
+  const n = family.familyId.replace(/\D/g, "").padStart(2, "0");
+  directory.members.push(
+    {
+      patient_id: family.patientUserId,
+      id: `aaaaaaaa-0001-4000-8000-0000000000${n}`,
+      member_email: family.members[0].email,
+      member_phone: `+15555551${n}01`,
+      care_role: "caregiver",
+      alert_level: "informational",
+      sms_opt_in: true,
+      email_opt_in: true,
+      sms_stopped_at: null,
+    },
+    {
+      patient_id: family.patientUserId,
+      id: `aaaaaaaa-0002-4000-8000-0000000000${n}`,
+      member_email: `viewer-${family.familyId.toLowerCase()}@example.test`,
+      member_phone: `+15555551${n}02`,
+      care_role: "viewer",
+      alert_level: "informational",
+      sms_opt_in: true,
+      email_opt_in: true,
+      sms_stopped_at: null,
+    },
+    {
+      patient_id: family.patientUserId,
+      id: `aaaaaaaa-0003-4000-8000-0000000000${n}`,
+      member_email: `pending-${family.familyId.toLowerCase()}@example.test`,
+      member_phone: `+15555551${n}03`,
+      care_role: "caregiver",
+      alert_level: "critical",
+      sms_opt_in: false,
+      email_opt_in: false,
+      sms_stopped_at: null,
+    },
+    {
+      patient_id: family.patientUserId,
+      id: `aaaaaaaa-0004-4000-8000-0000000000${n}`,
+      member_email: `stopped-${family.familyId.toLowerCase()}@example.test`,
+      member_phone: `+15555551${n}04`,
+      care_role: "caregiver",
+      alert_level: "informational",
+      sms_opt_in: true,
+      email_opt_in: false,
+      sms_stopped_at: "2026-01-01T00:00:00.000Z",
+    },
+  );
 }
 
 async function probeIgnoredKinds(asOf: string): Promise<CareIqDayResult["ignoredKinds"]> {
@@ -179,6 +250,7 @@ export async function runCareIqDay(runtime: ClinicRuntime, readings: DayReading[
       asOf,
       alertQueue: runtime.queue,
       circleAlerts: runtime.circle,
+      circleDelivery: runtime.circleDelivery,
       nowIso: () => `${asOf}T12:00:00.000Z`,
     };
 

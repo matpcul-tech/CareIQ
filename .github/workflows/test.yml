@@ -66,3 +66,7 @@ jobs:
           grep -q "Named fake devices: 20 of 20." simulation/reports/latest.md
           grep -q "Missed wear days:" simulation/reports/latest.md
           grep -q "no alert for wearable" simulation/reports/latest.md
+          grep -q "## Family alert delivery" simulation/reports/latest.md
+          grep -q "Live sends recorded: 0" simulation/reports/latest.md
+          grep -E -q "Texts that would have been sent: [1-9]" simulation/reports/latest.md
+          grep -q "CAREIQ_CIRCLE_ALERT_SENDING stays off" simulation/reports/latest.md

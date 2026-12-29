@@ -22,6 +22,12 @@ import {
   type CancerEvent,
 } from "./safety";
 import { MemoryClinicStore, type PatientRecord } from "./store";
+import {
+  circleDeliveryFromDeps,
+  deliveryStatusText,
+  MemoryCircleMemberDirectory,
+  MemoryCircleSendLedger,
+} from "../circle-alerts/deliver";
 
 export const DEMO_BANNER = "Demo clinic. All patients and data are fictional.";
 export const DEMO_CLINIC_NAME = "Demo Rural Health Center (Sample Data)";
@@ -191,6 +197,12 @@ export interface DemoSnapshot {
   };
   scorecard: ReturnType<typeof buildScorecard>;
   alerts: Array<{ external_id: string; name: string; metric: string; value_text: string; created_on: string }>;
+  family_delivery: Array<{
+    external_id: string;
+    name: string;
+    metric: string;
+    delivery_status: string;
+  }>;
   outreach: Array<{ external_id: string; name: string; staff_role: string; outcome: string; created_on: string }>;
 }
 
@@ -986,6 +998,65 @@ export async function buildDemoSnapshot(): Promise<DemoSnapshot> {
     ...item,
   }))).sort((a, b) => b.created_on.localeCompare(a.created_on) || a.external_id.localeCompare(b.external_id));
 
+  const directory = new MemoryCircleMemberDirectory();
+  const ledger = new MemoryCircleSendLedger();
+  const storyAlerts = patients.filter((patient) => patient.note && patient.alerts.length > 0).slice(0, 4);
+  for (const [index, patient] of storyAlerts.entries()) {
+    const patientId = `11111111-2222-4333-8444-${String(1000 + index).padStart(12, "0")}`;
+    directory.members.push(
+      {
+        patient_id: patientId,
+        id: `aaaaaaaa-bbbb-4ccc-8ddd-${String(2000 + index).padStart(12, "0")}`,
+        member_email: `caregiver-${patient.external_id.toLowerCase()}@example.test`,
+        member_phone: "+15555550101",
+        care_role: "caregiver",
+        alert_level: "informational",
+        sms_opt_in: true,
+        email_opt_in: true,
+        sms_stopped_at: null,
+      },
+      {
+        patient_id: patientId,
+        id: `aaaaaaaa-bbbb-4ccc-8ddd-${String(3000 + index).padStart(12, "0")}`,
+        member_email: `viewer-${patient.external_id.toLowerCase()}@example.test`,
+        member_phone: "+15555550102",
+        care_role: "viewer",
+        alert_level: "informational",
+        sms_opt_in: true,
+        email_opt_in: true,
+        sms_stopped_at: null,
+      },
+      {
+        patient_id: patientId,
+        id: `aaaaaaaa-bbbb-4ccc-8ddd-${String(4000 + index).padStart(12, "0")}`,
+        member_email: `pending-${patient.external_id.toLowerCase()}@example.test`,
+        member_phone: "+15555550103",
+        care_role: "caregiver",
+        alert_level: "critical",
+        sms_opt_in: false,
+        email_opt_in: false,
+        sms_stopped_at: null,
+      },
+    );
+  }
+  const delivery = circleDeliveryFromDeps({
+    directory,
+    ledger,
+    env: { sendingFlag: "", emailFlag: "" },
+    nowIso: () => DEMO_NOW,
+  });
+  const family_delivery = [];
+  for (const [index, patient] of storyAlerts.entries()) {
+    const patientId = `11111111-2222-4333-8444-${String(1000 + index).padStart(12, "0")}`;
+    const outcome = await delivery.run({ patientId, severity: "critical", firedAt: DEMO_NOW });
+    family_delivery.push({
+      external_id: patient.external_id,
+      name: patient.name,
+      metric: "Home reading out of range",
+      delivery_status: deliveryStatusText(outcome.delivery_summary),
+    });
+  }
+
   return {
     banner: DEMO_BANNER,
     clinic_name: DEMO_CLINIC_NAME,
@@ -1001,6 +1072,7 @@ export async function buildDemoSnapshot(): Promise<DemoSnapshot> {
     measures: measured.data,
     scorecard: card.data,
     alerts,
+    family_delivery,
     outreach,
   };
 }

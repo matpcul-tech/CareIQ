@@ -39,6 +39,7 @@ import type { SmsEnv } from "./sms";
 import type { ClinicStore } from "./store";
 import { raiseAlertForReading, type AlertAudit, type AlertQueueStore } from "./alerts/queue";
 import { circleSeverity, kindForRule, notifyCircle, type CircleAlertSink } from "../circle-alerts/notify";
+import type { CircleDelivery } from "../circle-alerts/deliver";
 
 export interface ClinicHttpDeps {
   store: ClinicStore;
@@ -52,6 +53,8 @@ export interface ClinicHttpDeps {
   nowIso?: () => string;
   /** In-app CareCircle alerts. Optional so tests and demo stores can leave it out. */
   circleAlerts?: CircleAlertSink;
+  /** Family SMS and email delivery. Optional. Sending stays off unless the flag is on. */
+  circleDelivery?: CircleDelivery;
   sendStaffInvite?: (email: string) => Promise<{ ok: true; delivery: StaffInviteDelivery } | { ok: false; error: string }>;
 }
 
@@ -209,7 +212,7 @@ async function dispatch(
             kind: kindForRule(queued.payload.rule),
             severity: circleSeverity(queued.severity),
             firedAt: queued.createdAt,
-          });
+          }, deps.circleDelivery);
         }
         return { ok: true as const, data: { ...saved.data, queue_alert_id: queued?.id || null, queue_severity: queued?.severity || null } };
       }
@@ -295,7 +298,7 @@ async function dispatch(
     return markWellnessOk(deps.store, actor, { clinicPatientId: id, at: String(body.at || `${deps.asOf}T12:00:00Z`) });
   }
   if (action === "wellness_tick") {
-    return tickWellness(deps.store, actor, { nowIso: String(body.at || `${deps.asOf}T12:00:00Z`), env: deps.smsEnv, fetchImpl: deps.fetchImpl, circleAlerts: deps.circleAlerts });
+    return tickWellness(deps.store, actor, { nowIso: String(body.at || `${deps.asOf}T12:00:00Z`), env: deps.smsEnv, fetchImpl: deps.fetchImpl, circleAlerts: deps.circleAlerts, circleDelivery: deps.circleDelivery });
   }
   if (action === "cognitive") {
     return recordCognitive(deps.store, actor, { clinicPatientId: id, score: num(body.score) || 0, on: String(body.on || deps.asOf) });
