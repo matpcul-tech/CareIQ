@@ -6,3 +6,9 @@ out
 .DS_Store
 next-env.d.ts
 tsconfig.tsbuildinfo
+simulation/.cache
+simulation/reports/*.json
+simulation/reports/*.md
+!simulation/reports/latest.json
+!simulation/reports/latest.md
+!simulation/reports/sample.md

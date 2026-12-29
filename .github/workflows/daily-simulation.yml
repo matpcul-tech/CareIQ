@@ -1,0 +1,61 @@
+name: daily simulation
+
+on:
+  schedule:
+    - cron: "0 12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: sim
+          POSTGRES_PASSWORD: sim
+          POSTGRES_DB: careiq_sim
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sim -d careiq_sim"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --ignore-scripts
+      - name: Restore persisted simulation database
+        run: |
+          if [ -f simulation/state/careiq_sim.sql ]; then
+            PGPASSWORD=sim psql -h 127.0.0.1 -U sim -d careiq_sim -f simulation/state/careiq_sim.sql
+          fi
+      - name: Run one simulated day
+        env:
+          SIM_DATABASE_URL: postgres://sim:sim@127.0.0.1:5432/careiq_sim
+          CAREIQ_AI_ENABLED: ""
+        run: npm run sim:day
+      - name: Persist state and latest report
+        run: |
+          mkdir -p simulation/state simulation/reports
+          PGPASSWORD=sim pg_dump -h 127.0.0.1 -U sim -d careiq_sim --no-owner --no-acl > simulation/state/careiq_sim.sql
+          git config user.name "careiq-simulation"
+          git config user.email "simulation@example.test"
+          git add simulation/state/careiq_sim.sql simulation/reports/latest.md simulation/reports/latest.json
+          if git diff --cached --quiet; then
+            echo "No state change to commit"
+          else
+            git commit -m "Update fictional daily simulation state and report"
+            git push
+          fi
+      - name: Upload daily report
+        uses: actions/upload-artifact@v4
+        with:
+          name: simulation-report-${{ github.run_id }}
+          path: simulation/reports/latest.*
