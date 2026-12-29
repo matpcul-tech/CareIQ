@@ -10,6 +10,8 @@ import { getServiceClient } from "@/lib/supabase-server";
 import { decryptJson } from "@/lib/crypto";
 import { logAudit } from "@/lib/audit";
 import { loadSyncSources } from "@/lib/sync-sources-server";
+import { loadRecentBpForPatient, type RecentBpContext } from "@/lib/local-health/recent-bp-load";
+import { wearableBpReadings } from "@/lib/local-health/weekly-plan";
 import type { SyncSource } from "@/lib/sync-status";
 import CareIQHealthOS, {
   type ClinicalData,
@@ -60,6 +62,8 @@ interface DailyMetric {
   spo2?: number;
   calories?: number;
   weightLb?: number;
+  bpSystolic?: number;
+  bpDiastolic?: number;
 }
 
 const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -70,11 +74,13 @@ export default async function ClinicalPage() {
 
   const sb = getServiceClient();
 
-  const [patRes, hhRes, labRes, wdRes] = await Promise.all([
+  const asOfDate = new Date().toISOString().slice(0, 10);
+  const [patRes, hhRes, labRes, wdRes, recentBp] = await Promise.all([
     sb.from("patients").select("profile_encrypted, created_at").eq("id", session.patientId).maybeSingle(),
     sb.from("health_history").select("data_encrypted, updated_at").eq("patient_id", session.patientId).maybeSingle(),
     sb.from("lab_files").select("id, file_type, uploaded_at").eq("patient_id", session.patientId).order("uploaded_at", { ascending: false }),
     sb.from("wearable_data").select("data_encrypted, device_type, uploaded_at").eq("patient_id", session.patientId).order("uploaded_at", { ascending: false }).limit(1).maybeSingle(),
+    loadRecentBpForPatient(sb, session.patientId, asOfDate),
   ]);
 
   let profile: ProfilePlaintext | null = null;
@@ -95,6 +101,7 @@ export default async function ClinicalPage() {
 
   let metrics: DailyMetric[] = [];
   let deviceType = "";
+  let wearableUnreadable = false;
   if (wdRes.data?.data_encrypted) {
     try {
       const parsed = decryptJson<{ device: string; metrics: DailyMetric[] }>(
@@ -103,10 +110,18 @@ export default async function ClinicalPage() {
       );
       deviceType = parsed.device || "";
       metrics = parsed.metrics ?? [];
-    } catch { /* leave empty */ }
+    } catch {
+      // Wearable blood pressure is a stored source. If it cannot be read,
+      // the weekly plan fails safe instead of assuming the readings were normal.
+      wearableUnreadable = true;
+    }
   }
 
-  const hasAnyData = !!profile || !!history || metrics.length > 0 || labFiles.length > 0;
+  recentBp.readings.push(...wearableBpReadings(metrics));
+  if (wearableUnreadable) recentBp.unavailable = true;
+
+  const hasAnyData = !!profile || !!history || metrics.length > 0 || labFiles.length > 0
+    || recentBp.readings.length > 0 || recentBp.alerts.length > 0 || recentBp.unavailable;
 
   await logAudit({
     sessionId: session.sessionId,
@@ -130,6 +145,7 @@ export default async function ClinicalPage() {
     deviceType,
     enrolledAt: patRes.data?.created_at ?? null,
     sex: profile?.sex === "male" || profile?.sex === "female" ? profile.sex : "unknown",
+    recentBp,
   });
 
   let syncSources: SyncSource[] = [];
@@ -160,8 +176,9 @@ function buildClinicalData(args: {
   deviceType: string;
   enrolledAt: string | null;
   sex: "male" | "female" | "unknown";
+  recentBp: RecentBpContext;
 }): ClinicalData {
-  const { patientId, profile, history, labFileCount, metrics, deviceType, enrolledAt, sex } = args;
+  const { patientId, profile, history, labFileCount, metrics, deviceType, enrolledAt, sex, recentBp } = args;
 
   const fullName = [profile?.firstName, profile?.lastName]
     .map((s) => (s || "").trim())
@@ -389,6 +406,7 @@ function buildClinicalData(args: {
     labs: manual,
     sex,
     recordedConditions: (history?.chronicConditions ?? []).map((c) => c.trim()).filter(Boolean),
+    recentBp,
     heartHealth,
     activity,
     glucoseNote: glucoseLabel ? glucoseRangeSentence(glucoseLabel) : null,
