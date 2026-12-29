@@ -94,8 +94,8 @@ export function buildReport(input: {
             careGaps: udsRows.find((r) => r.patientId === family.familyId)?.gapsDue || [],
             followUp: follow.some((f) => f.patientId === family.familyId && !f.done),
             familyAlerts: (input.familyAlerts.get(family.familyId) || [])
-              .filter((alert) => alert.fired_at.slice(0, 10) === input.day)
-              .map((alert) => alert.metric),
+              .slice(0, 3)
+              .map((alert) => `${alert.fired_at.slice(0, 10)} ${alert.metric}${alert.severity ? ` (${alert.severity})` : ""}${alert.recommendation ? `. ${alert.recommendation.replace(/\.$/, "")}` : ""}`),
           };
         }),
       };
@@ -143,11 +143,11 @@ export function renderMarkdown(report: DailyReport): string {
       lines.push(`#### ${family.familyId} ${family.patientName}`);
       lines.push(`Readings: BP ${r.systolic}/${r.diastolic}, glucose ${r.glucose} mg/dL, heart rate ${r.heartRate}, steps ${r.steps}, sleep ${r.sleepHours} h, weight ${r.weightLb} lb${r.a1c != null ? `, A1C ${r.a1c}` : ""}${r.ldl != null ? `, LDL ${r.ldl}` : ""}.`);
       lines.push(`Ground truth: ${r.groundTruth.problems.join(", ") || "no flagged problem today"}.`);
-      lines.push(`CareIQ alerts: ${family.careiqAlerts.join("; ") || "none"}.`);
+      lines.push(`CareIQ clinic alerts from /api/clinic home readings: ${family.careiqAlerts.join("; ") || "none"}. These alerts are not produced by the wearable export.`);
       lines.push(`Care gaps: ${family.careGaps.join("; ") || "none"}.`);
       lines.push(`Follow-up list: ${family.followUp ? "yes" : "no"}.`);
       const uniqueFamily = [...new Set(family.familyAlerts)];
-      lines.push(`CareCircle family alerts fired today: ${uniqueFamily.join("; ") || "none"}.`);
+      lines.push(`Family alerts the caregiver sees from GET /api/circle/alerts: ${uniqueFamily.join(" | ") || "none"}.`);
     }
   }
   const section = (title: string, rows: ScoreItem[]) => {
@@ -164,6 +164,9 @@ export function renderMarkdown(report: DailyReport): string {
   section("False alarms", report.falseAlarms);
   lines.push("");
   lines.push("## Wearables");
+  lines.push("Exports are simplified files in formats CareIQ's importer accepts. They are not full vendor archives.");
+  lines.push("Storage uses the encrypted summary shape and production wearable_data columns. The /api/onboard/upload route was not called because it needs a Next.js request scope and cookie session, and Next request storage is not available in this isolated simulation runtime.");
+  lines.push("Live wearable_data still allows only fitbit, apple_watch, garmin, samsung, google_fit, and generic. Other device names stay in the encrypted summary, and the column stores generic when the live check rejects the label.");
   lines.push(`Named fake devices: ${report.wearables.devices} of ${report.population.families}.`);
   lines.push(`Export formats used: ${report.wearables.formats.join(", ") || "none"}.`);
   lines.push(`Device types used: ${report.wearables.types.join(", ") || "none"}.`);
@@ -199,7 +202,7 @@ export function renderMarkdown(report: DailyReport): string {
   if (stories.length === 0) lines.push("No wearable trend story crossed its cited line today.");
   for (const finding of stories) {
     const cites = finding.sourceIds.map((id) => SOURCES[id]?.url).filter(Boolean).join(" ");
-    lines.push(`- ${finding.familyId} ${finding.story}: ${finding.detail} CareIQ surfaced: ${finding.surfacedByCareIq ? "yes" : "no"}. CareCircle surfaced: ${finding.surfacedByCareCircle ? "yes" : "no"}. Sources: ${cites || "none"}`);
+    lines.push(`- ${finding.familyId} ${finding.story}: ${finding.detail} There is no CareIQ or CareCircle alert for this wearable metric. Sources: ${cites || "none"}`);
   }
   lines.push("");
   lines.push("## App issues");

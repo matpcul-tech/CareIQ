@@ -202,15 +202,13 @@ test("wearable trend stories cite public sources and unsupported alerts are gaps
     families,
     results,
     history,
-    careIqAlertText: new Map(),
-    careCircleMetrics: new Map(),
   });
   const rising = evaluated.findings.find((row) => row.story === "rising_hr");
   const sleep = evaluated.findings.find((row) => row.story === "poor_sleep");
   const spo2 = evaluated.findings.find((row) => row.story === "low_spo2");
   assert.ok(rising);
   assert.ok(rising?.sourceIds.includes("aha_hr"));
-  assert.equal(rising?.surfacedByCareIq, false);
+  assert.equal(rising?.hasAlert, false);
   assert.ok(sleep);
   assert.ok(sleep?.sourceIds.includes("cdc_sleep"));
   assert.ok(spo2);
@@ -241,6 +239,8 @@ test("wearable trend stories cite public sources and unsupported alerts are gaps
   assert.match(md, /## Wearables/);
   assert.match(md, /https:\/\/www.heart.org\/en\/health-topics\/high-blood-pressure\/the-facts-about-high-blood-pressure\/all-about-heart-rate-pulse/);
   assert.match(md, /no alert for wearable/);
+  assert.match(md, /do not reach CareIQ clinic alerts/);
+  assert.equal(deviceFor("FAM-17").metrics.includes("spo2"), false);
   assert.doesNotMatch(md, /\u2014/);
   assert.doesNotMatch(md, /\u2013/);
 });

@@ -32,6 +32,7 @@ export interface DeviceAssignment {
 }
 
 const WATCH: WearableMetricKey[] = ["heartRate", "steps", "sleepHours", "spo2", "calories", "hrv", "weightLb"];
+const WATCH_NO_SPO2: WearableMetricKey[] = ["heartRate", "steps", "sleepHours", "calories", "hrv", "weightLb"];
 const RING: WearableMetricKey[] = ["heartRate", "sleepHours", "spo2", "hrv"];
 const CUFF: WearableMetricKey[] = ["bpSystolic", "bpDiastolic", "heartRate"];
 const METER: WearableMetricKey[] = ["glucose"];
@@ -54,7 +55,7 @@ export const DEVICES: DeviceAssignment[] = [
   { familyId: "FAM-14", deviceName: "Fictional FreeStyle Libre 3 export", deviceType: "libre", sourceFormat: "csv", fileName: "libre-FAM-14.csv", metrics: METER },
   { familyId: "FAM-15", deviceName: "Fictional Fitbit Inspire 3", deviceType: "fitbit", sourceFormat: "json", fileName: "fitbit-FAM-15.json", metrics: WATCH, trend: "falling_steps" },
   { familyId: "FAM-16", deviceName: "Fictional Garmin Instinct 2", deviceType: "garmin", sourceFormat: "csv", fileName: "garmin-FAM-16.csv", metrics: WATCH },
-  { familyId: "FAM-17", deviceName: "Fictional Apple Watch SE", deviceType: "apple_watch", sourceFormat: "zip", fileName: "apple-health-FAM-17.zip", metrics: WATCH, trend: "poor_sleep" },
+  { familyId: "FAM-17", deviceName: "Fictional Apple Watch SE", deviceType: "apple_watch", sourceFormat: "zip", fileName: "apple-health-FAM-17.zip", metrics: WATCH_NO_SPO2, trend: "poor_sleep" },
   { familyId: "FAM-18", deviceName: "Fictional Samsung Galaxy Ring", deviceType: "samsung", sourceFormat: "csv", fileName: "com.samsung.health.FAM-18.csv", metrics: RING, missMod: 7, missRem: 1 },
   { familyId: "FAM-19", deviceName: "Fictional Oura Ring Gen 3", deviceType: "oura", sourceFormat: "csv", fileName: "oura-FAM-19.csv", metrics: RING },
   { familyId: "FAM-20", deviceName: "Fictional Polar Vantage V3", deviceType: "polar", sourceFormat: "csv", fileName: "polar-FAM-20.csv", metrics: WATCH },

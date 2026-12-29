@@ -6,7 +6,11 @@ import { glucoseSourceIds, SOURCES } from "./sources";
 export interface FamilyAlert {
   metric: string;
   fired_at: string;
+  severity?: string;
+  recommendation?: string;
 }
+
+export const CAREIQ_FAMILY_METRICS = ["Home reading out of range", "Clinic alert", "Missed wellness check-in"];
 
 export interface ScoreItem {
   familyId: string;
@@ -105,23 +109,24 @@ export function scoreDay(
     }
 
     if (expectBp) {
-      const matched = currentFamilyMatch(currentFamily, reading.day, ["Home reading out of range", "Clinic alert", "Blood Pressure"]);
+      const matched = currentFamilyMatch(currentFamily, reading.day, CAREIQ_FAMILY_METRICS);
       if (matched.length === 0) {
         out.push({
           familyId: family.familyId,
           clinicKey: family.clinicKey,
           kind: "miss",
           problem: "family_alert",
-          detail: "No CareCircle alert fired today for this high BP reading.",
+          detail: "GET /api/circle/alerts returned no new CareIQ family alert today for this high BP reading. The family page may still show an earlier Home reading out of range or Clinic alert.",
           sourceIds: ["aha_bp"],
         });
       } else {
+        const shown = matched.map((alert) => `${alert.metric}${alert.recommendation ? `: ${alert.recommendation}` : ""}`);
         out.push({
           familyId: family.familyId,
           clinicKey: family.clinicKey,
           kind: "catch",
           problem: "family_alert",
-          detail: `CareCircle fired today: ${[...new Set(matched.map((a) => a.metric))].join(", ")}.`,
+          detail: `The family page shows ${[...new Set(shown)].join(" ")}`,
           sourceIds: ["aha_bp"],
         });
       }

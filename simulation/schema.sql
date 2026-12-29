@@ -121,15 +121,47 @@ create table if not exists public.sim_reading (
   payload jsonb not null
 );
 
+create table if not exists public.patients (
+  id uuid primary key,
+  email_hash text not null unique,
+  profile_encrypted text,
+  created_at timestamptz not null default now()
+);
+
+do $$
+begin
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'wearable_data' and column_name = 'family_id'
+  ) then
+    drop table public.wearable_data;
+  end if;
+end $$;
+
 create table if not exists public.wearable_data (
   id uuid primary key default gen_random_uuid(),
-  patient_id text not null,
+  patient_id uuid not null references public.patients(id) on delete cascade,
+  data_encrypted text not null,
+  device_type text not null check (device_type in
+    ('fitbit','apple_watch','garmin','samsung','google_fit','generic')),
+  uploaded_at timestamptz not null default now()
+);
+
+create table if not exists public.audit_log (
+  id bigserial primary key,
+  session_id text not null,
+  action text not null,
+  data_type text not null,
+  success boolean not null,
+  metadata jsonb,
+  ts timestamptz not null default now()
+);
+
+create table if not exists public.sim_wearable_day (
   family_id text not null,
   day date not null,
-  data_encrypted text not null,
-  device_type text not null,
-  source_format text not null,
-  file_name text not null,
-  uploaded_at timestamptz not null default now(),
-  unique (family_id, day)
+  wearable_id uuid,
+  missed boolean not null default false,
+  stored_device_type text,
+  primary key (family_id, day)
 );

@@ -71,5 +71,5 @@ export function applySafeEnv(databaseUrl: string): void {
   process.env.CAREIQ_ALERT_SIGNING_KEY = process.env.CAREIQ_ALERT_SIGNING_KEY || "sim-only-signing-key-not-for-production";
   process.env.AUTH_SECRET = process.env.AUTH_SECRET || "sim-only-auth-secret-not-for-production";
   process.env.CSRF_SECRET = process.env.CSRF_SECRET || "sim-only-csrf-secret-not-for-production";
-  process.env.ENCRYPTION_KEY = process.env.ENCRYPTION_KEY || "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+  process.env.ENCRYPTION_KEY = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 }

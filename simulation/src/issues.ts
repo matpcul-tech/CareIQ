@@ -36,6 +36,12 @@ export function collectIssues(input: {
 }): { issues: AppIssue[]; probes: ProbeNote[] } {
   const issues: AppIssue[] = [];
   const probes: ProbeNote[] = [];
+  probes.push({
+    id: "probe-alerts-route-writes-family-table",
+    title: "Simulation probe: CareCircle /api/alerts writes Blood Pressure and A1C rows into care_circle_alerts",
+    detail: "CareIQ home readings do not call /api/alerts. The family page reads GET /api/circle/alerts. The simulation reads that route before the probe post so probe rows do not hide the CareIQ family alerts.",
+    evidence: "Probe posts run after the family alert read.",
+  });
   const ignored = input.clinics.flatMap((c) => c.ignoredKinds);
   const coerced = ignored.filter((row) => row.requested !== "bp" && row.storedKind === "bp");
   if (coerced.length > 0) {
@@ -63,38 +69,32 @@ export function collectIssues(input: {
     if (reading.systolic === 140 || reading.diastolic === 90) {
       const post = input.circlePost.get(reading.familyId);
       if (post && !post.metrics.includes("Blood Pressure")) {
-        issues.push({
-          id: `carecircle-bp-boundary-${reading.familyId}`,
-          app: "CareCircle",
-          severity: "gap",
-          title: "CareCircle alert intake uses strict greater-than 140/90",
-          detail: "CareIQ clinic thresholds flag BP at or above 140/90. CareCircle /api/alerts flags only values over 140 systolic or over 90 diastolic.",
-          evidence: `${reading.familyId} BP ${reading.systolic}/${reading.diastolic}. CareCircle flagged=${post.flagged}.`,
+        probes.push({
+          id: `probe-carecircle-bp-boundary-${reading.familyId}`,
+          title: "Simulation probe: CareCircle /api/alerts uses strict greater-than 140/90",
+          detail: "CareIQ does not post home vitals to CareCircle /api/alerts. The simulation posted this reading only as a probe. Family alerts come from care_circle_alerts rows written by notifyCircle and read by GET /api/circle/alerts.",
+          evidence: `${reading.familyId} BP ${reading.systolic}/${reading.diastolic}. Probe flagged=${post.flagged}.`,
         });
       }
     }
     if (reading.glucose < 70 || reading.glucose >= 180) {
       const post = input.circlePost.get(reading.familyId);
       if (post && post.status === 200 && post.metrics.every((m) => m !== "Glucose" && m !== "Blood Glucose")) {
-        issues.push({
-          id: `carecircle-glucose-ignored-${reading.familyId}`,
-          app: "CareCircle",
-          severity: "gap",
-          title: "CareCircle /api/alerts does not evaluate home glucose",
-          detail: "The simulation posted glucose to CareCircle /api/alerts. The signed intake evaluates A1C, LDL, and blood pressure only, so the glucose value was ignored.",
-          evidence: `${reading.familyId} glucose ${reading.glucose} mg/dL. CareCircle metrics: ${(post.metrics || []).join(", ") || "none"}.`,
+        probes.push({
+          id: `probe-carecircle-glucose-ignored-${reading.familyId}`,
+          title: "Simulation probe: CareCircle /api/alerts does not evaluate home glucose",
+          detail: "The simulation posted glucose to CareCircle /api/alerts. CareIQ home readings do not use that route. The family page reads GET /api/circle/alerts.",
+          evidence: `${reading.familyId} glucose ${reading.glucose} mg/dL. Probe metrics: ${(post.metrics || []).join(", ") || "none"}.`,
         });
       }
     }
     if (reading.a1c != null && reading.a1c > 6.4 && reading.a1c <= 9) {
       const post = input.circlePost.get(reading.familyId);
       if (post?.metrics.includes("A1C")) {
-        issues.push({
-          id: `threshold-mismatch-a1c-${reading.familyId}`,
-          app: "CareIQ to CareCircle",
-          severity: "gap",
-          title: "CareCircle flags A1C over 6.4 while CareIQ clinic poor control uses over 9",
-          detail: "CareCircle uses its own A1C default of over 6.4. ADA diagnosis uses 6.5 percent or higher. CMS122 poor control uses over 9 percent.",
+        probes.push({
+          id: `probe-threshold-mismatch-a1c-${reading.familyId}`,
+          title: "Simulation probe: CareCircle /api/alerts flags A1C over 6.4",
+          detail: "This A1C flag came from the simulation posting vitals to CareCircle /api/alerts. It is not the family alert path CareIQ uses.",
           evidence: `${reading.familyId} A1C ${reading.a1c}.`,
         });
       }

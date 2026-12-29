@@ -48,23 +48,32 @@ export function missedWear(device: DeviceAssignment, dayIndex: number): boolean 
   return dayIndex % device.missMod === device.missRem;
 }
 
+/** Episode day 0 to 7, then recovery back to the family's regular reading. */
+export function trendOffset(dayIndex: number): number {
+  const cycle = ((dayIndex % 12) + 12) % 12;
+  return cycle >= 8 ? 0 : cycle;
+}
+
 export function generateWearableMetrics(family: Family, reading: DayReading, device: DeviceAssignment): DailyMetric {
   const metric: DailyMetric = { date: reading.day };
+  const offset = trendOffset(reading.dayIndex);
   let heartRate = reading.heartRate;
   let steps = reading.steps;
   let sleepHours = reading.sleepHours;
   let spo2 = 97;
-  if (device.trend === "rising_hr") {
-    heartRate = clamp(Math.round(family.baselineHr + reading.dayIndex * 1.4), 48, 130);
+  if (device.trend === "rising_hr" && offset > 0) {
+    heartRate = clamp(Math.round(reading.heartRate + offset * 8), 48, 130);
   }
-  if (device.trend === "falling_steps") {
-    steps = clamp(Math.round(family.baselineSteps - reading.dayIndex * 180), 600, 16000);
+  if (device.trend === "falling_steps" && offset > 0) {
+    steps = clamp(Math.round(reading.steps * (1 - offset * 0.08)), 600, 16000);
   }
-  if (device.trend === "poor_sleep") {
-    sleepHours = round1(clamp(family.baselineSleep - reading.dayIndex * 0.08, 4.2, 9));
+  if (device.trend === "poor_sleep" && offset > 0) {
+    sleepHours = round1(clamp(reading.sleepHours - offset * 0.35, 4.2, 9));
   }
-  if (device.trend === "low_spo2") {
-    spo2 = reading.dayIndex >= 8 ? 91 : reading.dayIndex >= 4 ? 94 : 97;
+  if (device.trend === "low_spo2" && offset >= 3) {
+    spo2 = 91;
+  } else if (device.trend === "low_spo2" && offset >= 1) {
+    spo2 = 94;
   }
   const values: Record<WearableMetricKey, number> = {
     heartRate,
@@ -211,6 +220,10 @@ export async function storeWearableSummary(
   fileName: string,
   summary: WearableSummary,
 ): Promise<DailyMetric> {
+  await pool.query(
+    `insert into public.patients(id, email_hash) values ($1, $2) on conflict (id) do nothing`,
+    [family.patientUserId, `sim-${family.familyId}`],
+  );
   const encrypted = encryptJson(
     {
       device: summary.deviceType,
@@ -220,25 +233,46 @@ export async function storeWearableSummary(
     },
     `wearable:${family.patientUserId}`,
   );
+  const inserted = await insertProductionWearableRow(pool, family.patientUserId, encrypted, summary.deviceType);
   await pool.query(
-    `insert into public.wearable_data(patient_id, family_id, day, data_encrypted, device_type, source_format, file_name)
-     values ($1, $2, $3, $4, $5, $6, $7)
-     on conflict (family_id, day) do update set
-       data_encrypted = excluded.data_encrypted,
-       device_type = excluded.device_type,
-       source_format = excluded.source_format,
-       file_name = excluded.file_name,
-       uploaded_at = now()`,
-    [family.patientUserId, family.familyId, day, encrypted, summary.deviceType, summary.sourceFormat, fileName],
+    `insert into public.audit_log(session_id, action, data_type, success, metadata)
+     values ($1, 'patient.wearable.uploaded', 'wearable', true, $2::jsonb)`,
+    [`sim-${family.familyId}`, JSON.stringify({ device_type: inserted.deviceType, file_type: "json", metric_count: summary.metrics.length, file_name: fileName })],
   );
-  const saved = await pool.query(
-    "select data_encrypted from public.wearable_data where family_id = $1 and day = $2",
-    [family.familyId, day],
+  await pool.query(
+    `insert into public.sim_wearable_day(family_id, day, wearable_id, missed, stored_device_type)
+     values ($1, $2, $3, false, $4)
+     on conflict (family_id, day) do update set wearable_id = excluded.wearable_id, missed = false, stored_device_type = excluded.stored_device_type`,
+    [family.familyId, day, inserted.id, inserted.deviceType],
   );
-  const plain = decryptJson<{ metrics: DailyMetric[] }>(saved.rows[0].data_encrypted, `wearable:${family.patientUserId}`);
+  const saved = await pool.query("select data_encrypted from public.wearable_data where id = $1", [inserted.id]);
+  const plain = decryptJson<{ device: string; metrics: DailyMetric[] }>(saved.rows[0].data_encrypted, `wearable:${family.patientUserId}`);
   const stored = plain.metrics.find((row) => row.date === day);
   if (!stored) throw new Error(`Stored wearable summary for ${family.familyId} on ${day} had no matching day`);
   return stored;
+}
+
+async function insertProductionWearableRow(
+  pool: pg.Pool,
+  patientId: string,
+  encrypted: string,
+  deviceType: string,
+): Promise<{ id: string; deviceType: string }> {
+  try {
+    const first = await pool.query(
+      `insert into public.wearable_data(patient_id, data_encrypted, device_type) values ($1, $2, $3) returning id`,
+      [patientId, encrypted, deviceType],
+    );
+    return { id: first.rows[0].id, deviceType };
+  } catch (err) {
+    const code = (err as { code?: string }).code;
+    if (code !== "23514" || deviceType === "generic") throw err;
+    const second = await pool.query(
+      `insert into public.wearable_data(patient_id, data_encrypted, device_type) values ($1, $2, 'generic') returning id`,
+      [patientId, encrypted],
+    );
+    return { id: second.rows[0].id, deviceType: "generic" };
+  }
 }
 
 export async function ingestFamilyDay(
@@ -264,6 +298,12 @@ export async function ingestFamilyDay(
     error: null,
   };
   if (missedWear(device, reading.dayIndex)) {
+    await pool.query(
+      `insert into public.sim_wearable_day(family_id, day, wearable_id, missed, stored_device_type)
+       values ($1, $2, null, true, null)
+       on conflict (family_id, day) do update set missed = true, wearable_id = null`,
+      [family.familyId, reading.day],
+    );
     return { ...base, missed: true };
   }
   try {
@@ -290,11 +330,17 @@ export async function ingestFamilyDay(
 }
 
 export async function loadWearableHistory(pool: pg.Pool, families: Family[]): Promise<StoredWearableDay[]> {
-  const byId = new Map(families.map((family) => [family.patientUserId, family]));
-  const rows = await pool.query("select patient_id, family_id, day::text as day, data_encrypted from public.wearable_data order by day");
+  const byFamily = new Map(families.map((family) => [family.familyId, family]));
+  const rows = await pool.query(
+    `select d.family_id, d.day::text as day, w.patient_id, w.data_encrypted
+     from public.sim_wearable_day d
+     join public.wearable_data w on w.id = d.wearable_id
+     where d.missed = false
+     order by d.day`,
+  );
   const out: StoredWearableDay[] = [];
   for (const row of rows.rows) {
-    const family = byId.get(row.patient_id);
+    const family = byFamily.get(row.family_id);
     if (!family) continue;
     const plain = decryptJson<{ metrics: DailyMetric[] }>(row.data_encrypted, `wearable:${family.patientUserId}`);
     const day = String(row.day).slice(0, 10);
@@ -302,4 +348,9 @@ export async function loadWearableHistory(pool: pg.Pool, families: Family[]): Pr
     if (metrics) out.push({ familyId: row.family_id, day, metrics });
   }
   return out;
+}
+
+export async function wearableDayDone(pool: pg.Pool, familyId: string, day: string): Promise<boolean> {
+  const row = await pool.query("select 1 from public.sim_wearable_day where family_id = $1 and day = $2", [familyId, day]);
+  return (row.rowCount || 0) > 0;
 }

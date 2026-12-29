@@ -15,7 +15,8 @@ import { openClinicRuntime, runCareIqDay, type ClinicRuntime } from "./careiq-ru
 import { scoreDay } from "./compare";
 import { collectIssues } from "./issues";
 import { buildReport, renderMarkdown } from "./report";
-import { ingestFamilyDay, loadWearableHistory, type WearableDayResult } from "./wearable-day";
+import { ingestFamilyDay, loadWearableHistory, wearableDayDone, type WearableDayResult } from "./wearable-day";
+import { CAREIQ_FAMILY_METRICS } from "./compare";
 import { evaluateWearableDay } from "./wearable-trends";
 import type pg from "pg";
 
@@ -274,6 +275,24 @@ async function runOneDay(opts: {
   for (const family of opts.families) {
     const reading = readings.find((r) => r.familyId === family.familyId)!;
     try {
+      const got = await getCircleAlerts(family.memberUserId, family.members[0].email, family.patientUserId);
+      if (got?.error) workerErrors.push(String(got.error));
+      if (got.error) workerErrors.push(String(got.error));
+      const alerts = Array.isArray(got.body?.alerts) ? got.body.alerts : [];
+      const parsed = alerts
+        .map((a: { metric: string; fired_at: string; severity?: string; recommendation?: string }) => ({
+          metric: a.metric,
+          fired_at: a.fired_at,
+          severity: a.severity,
+          recommendation: a.recommendation,
+        }))
+        .filter((a: { metric: string }) => CAREIQ_FAMILY_METRICS.includes(a.metric));
+      circleGet.set(family.familyId, { status: got.status || 0, metrics: parsed.map((a: { metric: string }) => a.metric) });
+      familyAlerts.set(family.familyId, parsed);
+    } catch (err) {
+      workerErrors.push((err as Error).message);
+    }
+    try {
       const posted = await postCircleAlerts(family.patientUserId, {
         a1c: reading.a1c,
         ldl: reading.ldl,
@@ -292,39 +311,17 @@ async function runOneDay(opts: {
     } catch (err) {
       workerErrors.push((err as Error).message);
     }
-    try {
-      const got = await getCircleAlerts(family.memberUserId, family.members[0].email, family.patientUserId);
-      if (got?.error) workerErrors.push(String(got.error));
-      if (got.error) workerErrors.push(String(got.error));
-      const alerts = Array.isArray(got.body?.alerts) ? got.body.alerts : [];
-      const parsed = alerts.map((a: { metric: string; fired_at: string }) => ({ metric: a.metric, fired_at: a.fired_at }));
-      circleGet.set(family.familyId, { status: got.status || 0, metrics: parsed.map((a: { metric: string }) => a.metric) });
-      familyAlerts.set(family.familyId, parsed);
-    } catch (err) {
-      workerErrors.push((err as Error).message);
-    }
   }
 
   if (!opts.writeReport) return;
 
   const history = await opts.pool.query("select count(*)::int as n from public.sim_day");
   const scores = scoreDay(opts.families, readings, clinicResults, familyAlerts);
-  const careIqAlertText = new Map<string, string[]>();
-  for (const clinic of clinicResults) {
-    const items = ((clinic.alerts as { items?: Array<{ patientId: string; rule: string; reading: string }> }).items) || [];
-    for (const item of items) {
-      const list = careIqAlertText.get(item.patientId) || [];
-      list.push(`${item.rule} ${item.reading}`);
-      careIqAlertText.set(item.patientId, list);
-    }
-  }
   const wearableEval = evaluateWearableDay({
     day: opts.day,
     families: opts.families,
     results: wearableResults,
     history: await loadWearableHistory(opts.pool, opts.families),
-    careIqAlertText,
-    careCircleMetrics: new Map([...circleGet.entries()].map(([familyId, row]) => [familyId, row.metrics])),
   });
   const collected = collectIssues({
     families: opts.families,
@@ -365,12 +362,11 @@ async function runOneDay(opts: {
 
 async function backfillWearables(pool: pg.Pool, families: Family[], startDay: string, lastDay: string | null): Promise<void> {
   if (!lastDay) return;
-  const existing = await pool.query("select count(*)::int as n from public.wearable_data");
-  if (existing.rows[0].n > 0) return;
   let cursor = startDay;
   let index = 0;
   while (cursor <= lastDay) {
     for (const family of families) {
+      if (await wearableDayDone(pool, family.familyId, cursor)) continue;
       const reading = generateDay(family, cursor, index);
       await ingestFamilyDay(pool, family, reading);
     }
@@ -431,7 +427,14 @@ async function main() {
     await pool.query("delete from public.sim_reading where day < $1", [cutoff]);
     await pool.query("delete from public.care_circle_alerts where fired_at < $1::date", [cutoff]);
     await pool.query("delete from public.phi_access_log where created_at < $1::date", [cutoff]);
-    await pool.query("delete from public.wearable_data where day < $1", [cutoff]);
+    await pool.query(
+      `delete from public.wearable_data where id in (
+         select wearable_id from public.sim_wearable_day where day < $1 and wearable_id is not null
+       )`,
+      [cutoff],
+    );
+    await pool.query("delete from public.sim_wearable_day where day < $1", [cutoff]);
+    await pool.query("delete from public.audit_log where ts < $1::date", [cutoff]);
   });
   } finally {
     stopWorker();
