@@ -107,6 +107,48 @@ test("open alert for the same rule is not duplicated unless critical", async () 
   assert.equal(queue.rows.filter((r) => r.severity === "critical").length, 2);
 });
 
+test("an open BP clinic_threshold alert does not hide a glucose threshold alert, and the reverse", async () => {
+  const { store, queue, patient } = await setup();
+  const bpReading = await store.addReading({ ...bp(145, 85), clinic_patient_id: patient.id });
+  const bpAlert = await raiseAlertForReading(store, queue, noAudit, { patient, reading: bpReading, thresholds: T, nowIso: "2026-11-02T10:00:00Z" });
+  assert.equal(bpAlert?.payload.rule, "clinic_threshold");
+  assert.equal(bpAlert?.payload.readingKind, "bp");
+  const gluReading = await store.addReading({ ...glu(200), clinic_patient_id: patient.id });
+  const gluAlert = await raiseAlertForReading(store, queue, noAudit, { patient, reading: gluReading, thresholds: T, nowIso: "2026-11-02T11:00:00Z" });
+  assert.equal(gluAlert?.payload.rule, "clinic_threshold");
+  assert.equal(gluAlert?.payload.readingKind, "glucose");
+  assert.equal(gluAlert?.payload.glucose, 200);
+  assert.equal(queue.rows.filter((r) => r.status !== "resolved").length, 2);
+
+  const { store: store2, queue: queue2, patient: patient2 } = await setup();
+  const firstGlu = await store2.addReading({ ...glu(198), clinic_patient_id: patient2.id });
+  const firstGluAlert = await raiseAlertForReading(store2, queue2, noAudit, { patient: patient2, reading: firstGlu, thresholds: T, nowIso: "2026-11-02T10:00:00Z" });
+  assert.equal(firstGluAlert?.payload.rule, "clinic_threshold");
+  assert.equal(firstGluAlert?.payload.readingKind, "glucose");
+  const laterBp = await store2.addReading({ ...bp(142, 88), clinic_patient_id: patient2.id });
+  const laterBpAlert = await raiseAlertForReading(store2, queue2, noAudit, { patient: patient2, reading: laterBp, thresholds: T, nowIso: "2026-11-02T11:00:00Z" });
+  assert.equal(laterBpAlert?.payload.rule, "clinic_threshold");
+  assert.equal(laterBpAlert?.payload.readingKind, "bp");
+  assert.equal(queue2.rows.filter((r) => r.status !== "resolved").length, 2);
+});
+
+test("a second out of range reading of the same metric does not create a duplicate noncritical alert", async () => {
+  const { store, queue, patient } = await setup();
+  for (const g of [200, 198]) {
+    const r = await store.addReading({ ...glu(g), clinic_patient_id: patient.id });
+    await raiseAlertForReading(store, queue, noAudit, { patient, reading: r, thresholds: T, nowIso: "2026-11-02T10:00:00Z" });
+  }
+  assert.equal(queue.rows.length, 1);
+  assert.equal(queue.rows[0].payload.readingKind, "glucose");
+  // Dates 8 days apart keep both readings on clinic_threshold instead of bp_stage2_repeated.
+  for (const [sys, dia, on] of [[145, 85, "2026-11-02"], [142, 88, "2026-11-10"]] as const) {
+    const r = await store.addReading({ ...bp(sys, dia, on), clinic_patient_id: patient.id });
+    await raiseAlertForReading(store, queue, noAudit, { patient, reading: r, thresholds: T, nowIso: `${on}T11:00:00Z` });
+  }
+  assert.equal(queue.rows.filter((r) => r.payload.rule === "clinic_threshold" && r.payload.readingKind === "glucose").length, 1);
+  assert.equal(queue.rows.filter((r) => r.payload.rule === "clinic_threshold" && r.payload.readingKind === "bp").length, 1);
+});
+
 test("queue is clinic staff only and scoped to the staff member's clinic", async () => {
   const { store, queue, patient, actor } = await setup();
   const r = await store.addReading({ ...glu(40), clinic_patient_id: patient.id });

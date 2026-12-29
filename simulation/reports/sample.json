@@ -15,7 +15,7 @@
     {
       "key": "willowbend",
       "name": "Fictional Willowbend Community Clinic",
-      "openAlerts": 15,
+      "openAlerts": 16,
       "followUps": 7,
       "families": [
         {
@@ -244,7 +244,8 @@
           },
           "careiqAlerts": [
             "bp_stage2_repeated 141/87 mmHg",
-            "clinic_threshold 140/86 mmHg"
+            "clinic_threshold 140/86 mmHg",
+            "clinic_threshold 183 mg/dL"
           ],
           "careGaps": [
             "CMS122: A1C over 9 or no A1C this period",
@@ -252,6 +253,7 @@
           ],
           "followUp": true,
           "familyAlerts": [
+            "2026-12-23 Clinic alert (informational). A home reading matched one of the clinic alert rules. The clinic care team will review it",
             "2026-12-16 Home reading out of range (critical). A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one",
             "2026-12-10 Clinic alert (informational). A home reading matched one of the clinic alert rules. The clinic care team will review it"
           ]
@@ -425,7 +427,7 @@
     {
       "key": "larkspur",
       "name": "Fictional Larkspur Rural Health",
-      "openAlerts": 14,
+      "openAlerts": 15,
       "followUps": 6,
       "families": [
         {
@@ -581,7 +583,8 @@
           },
           "careiqAlerts": [
             "bp_stage2_repeated 142/90 mmHg",
-            "clinic_threshold 142/88 mmHg"
+            "clinic_threshold 142/88 mmHg",
+            "clinic_threshold 181 mg/dL"
           ],
           "careGaps": [
             "CMS165: BP not controlled or no BP this period",
@@ -591,6 +594,7 @@
           ],
           "followUp": true,
           "familyAlerts": [
+            "2026-12-21 Clinic alert (informational). A home reading matched one of the clinic alert rules. The clinic care team will review it",
             "2026-12-01 Home reading out of range (critical). A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one",
             "2026-11-30 Clinic alert (informational). A home reading matched one of the clinic alert rules. The clinic care team will review it"
           ]
@@ -846,7 +850,7 @@
       "clinicKey": "willowbend",
       "kind": "catch",
       "problem": "family_alert",
-      "detail": "Catch: the family page shows Home reading out of range. A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one, which corresponds to the open CareIQ clinic alert.",
+      "detail": "Catch: the family page shows Home reading out of range. A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one, which corresponds to the open CareIQ blood pressure clinic alert.",
       "sourceIds": [
         "aha_bp"
       ]
@@ -867,9 +871,31 @@
       "clinicKey": "willowbend",
       "kind": "catch",
       "problem": "family_alert",
-      "detail": "Catch: the family page shows Home reading out of range. A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one, which corresponds to the open CareIQ clinic alert.",
+      "detail": "Catch: the family page shows Home reading out of range. A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one, which corresponds to the open CareIQ blood pressure clinic alert.",
       "sourceIds": [
         "aha_bp"
+      ]
+    },
+    {
+      "familyId": "FAM-06",
+      "clinicKey": "willowbend",
+      "kind": "catch",
+      "problem": "glucose",
+      "detail": "CareIQ has an open glucose alert while today's reading is 200 mg/dL.",
+      "sourceIds": [
+        "ada_soc6",
+        "careiq_glucose_default"
+      ]
+    },
+    {
+      "familyId": "FAM-06",
+      "clinicKey": "willowbend",
+      "kind": "catch",
+      "problem": "family_alert",
+      "detail": "Catch: the family page shows Clinic alert. A home reading matched one of the clinic alert rules. The clinic care team will review it, which corresponds to the open CareIQ glucose clinic alert.",
+      "sourceIds": [
+        "ada_soc6",
+        "careiq_glucose_default"
       ]
     },
     {
@@ -888,7 +914,7 @@
       "clinicKey": "willowbend",
       "kind": "catch",
       "problem": "family_alert",
-      "detail": "Catch: the family page shows Home reading out of range. A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one, which corresponds to the open CareIQ clinic alert.",
+      "detail": "Catch: the family page shows Home reading out of range. A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one, which corresponds to the open CareIQ blood pressure clinic alert.",
       "sourceIds": [
         "aha_bp"
       ]
@@ -921,7 +947,7 @@
       "clinicKey": "larkspur",
       "kind": "catch",
       "problem": "family_alert",
-      "detail": "Catch: the family page shows Home reading out of range. A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one, which corresponds to the open CareIQ clinic alert.",
+      "detail": "Catch: the family page shows Home reading out of range. A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one, which corresponds to the open CareIQ blood pressure clinic alert.",
       "sourceIds": [
         "aha_bp"
       ]
@@ -942,7 +968,7 @@
       "clinicKey": "larkspur",
       "kind": "catch",
       "problem": "family_alert",
-      "detail": "Catch: the family page shows Home reading out of range. A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one, which corresponds to the open CareIQ clinic alert.",
+      "detail": "Catch: the family page shows Home reading out of range. A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one, which corresponds to the open CareIQ blood pressure clinic alert.",
       "sourceIds": [
         "aha_bp"
       ]
@@ -962,10 +988,32 @@
       "familyId": "FAM-14",
       "clinicKey": "larkspur",
       "kind": "catch",
+      "problem": "glucose",
+      "detail": "CareIQ has an open glucose alert while today's reading is 198 mg/dL.",
+      "sourceIds": [
+        "ada_soc6",
+        "careiq_glucose_default"
+      ]
+    },
+    {
+      "familyId": "FAM-14",
+      "clinicKey": "larkspur",
+      "kind": "catch",
       "problem": "family_alert",
-      "detail": "Catch: the family page shows Home reading out of range. A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one, which corresponds to the open CareIQ clinic alert.",
+      "detail": "Catch: the family page shows Clinic alert. A home reading matched one of the clinic alert rules. The clinic care team will review it, which corresponds to the open CareIQ blood pressure clinic alert.",
       "sourceIds": [
         "aha_bp"
+      ]
+    },
+    {
+      "familyId": "FAM-14",
+      "clinicKey": "larkspur",
+      "kind": "catch",
+      "problem": "family_alert",
+      "detail": "Catch: the family page shows Clinic alert. A home reading matched one of the clinic alert rules. The clinic care team will review it, which corresponds to the open CareIQ glucose clinic alert.",
+      "sourceIds": [
+        "ada_soc6",
+        "careiq_glucose_default"
       ]
     },
     {
@@ -984,7 +1032,7 @@
       "clinicKey": "larkspur",
       "kind": "catch",
       "problem": "family_alert",
-      "detail": "Catch: the family page shows Home reading out of range. A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one, which corresponds to the open CareIQ clinic alert.",
+      "detail": "Catch: the family page shows Home reading out of range. A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one, which corresponds to the open CareIQ blood pressure clinic alert.",
       "sourceIds": [
         "aha_bp"
       ]
@@ -1002,40 +1050,9 @@
       ]
     }
   ],
-  "misses": [
-    {
-      "familyId": "FAM-06",
-      "clinicKey": "willowbend",
-      "kind": "miss",
-      "problem": "glucose",
-      "detail": "Ground truth glucose 200 mg/dL crossed CareIQ clinic default high glucose line of 180 mg/dL, which matches the ADA postprandial goal of under 180 mg/dL and CareIQ has no open glucose alert.",
-      "sourceIds": [
-        "ada_soc6",
-        "careiq_glucose_default"
-      ]
-    },
-    {
-      "familyId": "FAM-14",
-      "clinicKey": "larkspur",
-      "kind": "miss",
-      "problem": "glucose",
-      "detail": "Ground truth glucose 198 mg/dL crossed CareIQ clinic default high glucose line of 180 mg/dL, which matches the ADA postprandial goal of under 180 mg/dL and CareIQ has no open glucose alert.",
-      "sourceIds": [
-        "ada_soc6",
-        "careiq_glucose_default"
-      ]
-    }
-  ],
+  "misses": [],
   "falseAlarms": [],
   "appIssues": [
-    {
-      "id": "careiq-clinic-threshold-shared-rule",
-      "app": "CareIQ",
-      "severity": "gap",
-      "title": "An open clinic_threshold alert can hide a later glucose or BP threshold alert",
-      "detail": "raiseAlertForReading skips a new noncritical alert when the same rule is already open for that patient. BP and glucose both use clinic_threshold.",
-      "evidence": "A high or low glucose reading had no open CareIQ glucose alert while a clinic_threshold alert could already be open."
-    },
     {
       "id": "gap-wearable-no-alert",
       "app": "CareIQ",

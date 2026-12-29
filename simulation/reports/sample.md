@@ -12,7 +12,7 @@ Diabetes flags in this fictional panel: 5 of 20 (25 percent).
 ## Per clinic and family
 
 ### Fictional Willowbend Community Clinic
-Open CareIQ alerts: 15. Open follow-up rows: 7.
+Open CareIQ alerts: 16. Open follow-up rows: 7.
 
 #### FAM-01 Fictional Mira Solen
 Readings: BP 110/69, glucose 88 mg/dL, heart rate 70, steps 8603, sleep 7.6 h, weight 143 lb.
@@ -57,10 +57,10 @@ Family alerts the caregiver sees from GET /api/circle/alerts: 2026-12-27 Clinic 
 #### FAM-06 Fictional Corin Vale
 Readings: BP 139/85, glucose 200 mg/dL, heart rate 80, steps 4804, sleep 6 h, weight 200 lb.
 Ground truth: glucose_high.
-CareIQ clinic alerts from /api/clinic home readings: bp_stage2_repeated 141/87 mmHg; clinic_threshold 140/86 mmHg. These alerts are not produced by the wearable export.
+CareIQ clinic alerts from /api/clinic home readings: bp_stage2_repeated 141/87 mmHg; clinic_threshold 140/86 mmHg; clinic_threshold 183 mg/dL. These alerts are not produced by the wearable export.
 Care gaps: CMS122: A1C over 9 or no A1C this period; CMS951: Kidney tests due (eGFR and urine albumin-creatinine ratio).
 Follow-up list: yes.
-Family alerts the caregiver sees from GET /api/circle/alerts: 2026-12-16 Home reading out of range (critical). A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one | 2026-12-10 Clinic alert (informational). A home reading matched one of the clinic alert rules. The clinic care team will review it.
+Family alerts the caregiver sees from GET /api/circle/alerts: 2026-12-23 Clinic alert (informational). A home reading matched one of the clinic alert rules. The clinic care team will review it | 2026-12-16 Home reading out of range (critical). A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one | 2026-12-10 Clinic alert (informational). A home reading matched one of the clinic alert rules. The clinic care team will review it.
 
 #### FAM-07 Fictional Nia Calder
 Readings: BP 118/73, glucose 106 mg/dL, heart rate 72, steps 6670, sleep 7.2 h, weight 149 lb.
@@ -95,7 +95,7 @@ Follow-up list: no.
 Family alerts the caregiver sees from GET /api/circle/alerts: none.
 
 ### Fictional Larkspur Rural Health
-Open CareIQ alerts: 14. Open follow-up rows: 6.
+Open CareIQ alerts: 15. Open follow-up rows: 6.
 
 #### FAM-11 Fictional Rhea Colm
 Readings: BP 115/71, glucose 89 mg/dL, heart rate 64, steps 8766, sleep 7.1 h, weight 146 lb.
@@ -124,10 +124,10 @@ Family alerts the caregiver sees from GET /api/circle/alerts: 2026-12-10 Home re
 #### FAM-14 Fictional Yorick Ames
 Readings: BP 140/87, glucose 198 mg/dL, heart rate 84, steps 3324, sleep 6.1 h, weight 211 lb.
 Ground truth: bp_stage2, glucose_high.
-CareIQ clinic alerts from /api/clinic home readings: bp_stage2_repeated 142/90 mmHg; clinic_threshold 142/88 mmHg. These alerts are not produced by the wearable export.
+CareIQ clinic alerts from /api/clinic home readings: bp_stage2_repeated 142/90 mmHg; clinic_threshold 142/88 mmHg; clinic_threshold 181 mg/dL. These alerts are not produced by the wearable export.
 Care gaps: CMS165: BP not controlled or no BP this period; CMS122: A1C over 9 or no A1C this period; CMS130: Colorectal screening due; CMS951: Kidney tests due (eGFR and urine albumin-creatinine ratio).
 Follow-up list: yes.
-Family alerts the caregiver sees from GET /api/circle/alerts: 2026-12-01 Home reading out of range (critical). A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one | 2026-11-30 Clinic alert (informational). A home reading matched one of the clinic alert rules. The clinic care team will review it.
+Family alerts the caregiver sees from GET /api/circle/alerts: 2026-12-21 Clinic alert (informational). A home reading matched one of the clinic alert rules. The clinic care team will review it | 2026-12-01 Home reading out of range (critical). A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one | 2026-11-30 Clinic alert (informational). A home reading matched one of the clinic alert rules. The clinic care team will review it.
 
 #### FAM-15 Fictional Soren Pike
 Readings: BP 124/77, glucose 109 mg/dL, heart rate 69, steps 5684, sleep 6.7 h, weight 176 lb.
@@ -179,25 +179,28 @@ Family alerts the caregiver sees from GET /api/circle/alerts: none.
 
 ## Catches
 - FAM-03 blood_pressure: CareIQ has an open BP alert while today's reading is 150/87. Sources: https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings https://ecqi.healthit.gov/ecqm/ec/2026/cms0165v14
-- FAM-03 family_alert: Catch: the family page shows Home reading out of range. A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one, which corresponds to the open CareIQ clinic alert. Sources: https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings
+- FAM-03 family_alert: Catch: the family page shows Home reading out of range. A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one, which corresponds to the open CareIQ blood pressure clinic alert. Sources: https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings
 - FAM-04 blood_pressure: CareIQ has an open BP alert while today's reading is 152/91. Sources: https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings https://ecqi.healthit.gov/ecqm/ec/2026/cms0165v14
-- FAM-04 family_alert: Catch: the family page shows Home reading out of range. A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one, which corresponds to the open CareIQ clinic alert. Sources: https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings
+- FAM-04 family_alert: Catch: the family page shows Home reading out of range. A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one, which corresponds to the open CareIQ blood pressure clinic alert. Sources: https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings
+- FAM-06 glucose: CareIQ has an open glucose alert while today's reading is 200 mg/dL. Sources: https://pmc.ncbi.nlm.nih.gov/articles/PMC11040020/ https://github.com/matpcul-tech/CareIQ/blob/main/src/lib/clinic/logic.ts
+- FAM-06 family_alert: Catch: the family page shows Clinic alert. A home reading matched one of the clinic alert rules. The clinic care team will review it, which corresponds to the open CareIQ glucose clinic alert. Sources: https://pmc.ncbi.nlm.nih.gov/articles/PMC11040020/ https://github.com/matpcul-tech/CareIQ/blob/main/src/lib/clinic/logic.ts
 - FAM-08 blood_pressure: CareIQ has an open BP alert while today's reading is 147/90. Sources: https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings https://ecqi.healthit.gov/ecqm/ec/2026/cms0165v14
-- FAM-08 family_alert: Catch: the family page shows Home reading out of range. A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one, which corresponds to the open CareIQ clinic alert. Sources: https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings
+- FAM-08 family_alert: Catch: the family page shows Home reading out of range. A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one, which corresponds to the open CareIQ blood pressure clinic alert. Sources: https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings
 - FAM-09 screening_gap: UDS listed gaps: CMS125: Mammogram due; CMS130: Colorectal screening due; CMS124: Cervical screening due; CMS2: Depression screening or follow-up plan due; CMS138: Tobacco screening or cessation intervention due Sources: https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/colorectal-cancer-screening https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/breast-cancer-screening https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/cervical-cancer-screening
 - FAM-12 blood_pressure: CareIQ has an open BP alert while today's reading is 149/90. Sources: https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings https://ecqi.healthit.gov/ecqm/ec/2026/cms0165v14
-- FAM-12 family_alert: Catch: the family page shows Home reading out of range. A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one, which corresponds to the open CareIQ clinic alert. Sources: https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings
+- FAM-12 family_alert: Catch: the family page shows Home reading out of range. A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one, which corresponds to the open CareIQ blood pressure clinic alert. Sources: https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings
 - FAM-13 blood_pressure: CareIQ has an open BP alert while today's reading is 155/91. Sources: https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings https://ecqi.healthit.gov/ecqm/ec/2026/cms0165v14
-- FAM-13 family_alert: Catch: the family page shows Home reading out of range. A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one, which corresponds to the open CareIQ clinic alert. Sources: https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings
+- FAM-13 family_alert: Catch: the family page shows Home reading out of range. A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one, which corresponds to the open CareIQ blood pressure clinic alert. Sources: https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings
 - FAM-14 blood_pressure: CareIQ has an open BP alert while today's reading is 140/87. Sources: https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings https://ecqi.healthit.gov/ecqm/ec/2026/cms0165v14
-- FAM-14 family_alert: Catch: the family page shows Home reading out of range. A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one, which corresponds to the open CareIQ clinic alert. Sources: https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings
+- FAM-14 glucose: CareIQ has an open glucose alert while today's reading is 198 mg/dL. Sources: https://pmc.ncbi.nlm.nih.gov/articles/PMC11040020/ https://github.com/matpcul-tech/CareIQ/blob/main/src/lib/clinic/logic.ts
+- FAM-14 family_alert: Catch: the family page shows Clinic alert. A home reading matched one of the clinic alert rules. The clinic care team will review it, which corresponds to the open CareIQ blood pressure clinic alert. Sources: https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings
+- FAM-14 family_alert: Catch: the family page shows Clinic alert. A home reading matched one of the clinic alert rules. The clinic care team will review it, which corresponds to the open CareIQ glucose clinic alert. Sources: https://pmc.ncbi.nlm.nih.gov/articles/PMC11040020/ https://github.com/matpcul-tech/CareIQ/blob/main/src/lib/clinic/logic.ts
 - FAM-16 blood_pressure: CareIQ has an open BP alert while today's reading is 150/93. Sources: https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings https://ecqi.healthit.gov/ecqm/ec/2026/cms0165v14
-- FAM-16 family_alert: Catch: the family page shows Home reading out of range. A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one, which corresponds to the open CareIQ clinic alert. Sources: https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings
+- FAM-16 family_alert: Catch: the family page shows Home reading out of range. A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one, which corresponds to the open CareIQ blood pressure clinic alert. Sources: https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings
 - FAM-17 screening_gap: UDS listed gaps: CMS125: Mammogram due; CMS130: Colorectal screening due; CMS124: Cervical screening due; CMS2: Depression screening or follow-up plan due; CMS138: Tobacco screening or cessation intervention due Sources: https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/colorectal-cancer-screening https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/breast-cancer-screening https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/cervical-cancer-screening
 
 ## Misses
-- FAM-06 glucose: Ground truth glucose 200 mg/dL crossed CareIQ clinic default high glucose line of 180 mg/dL, which matches the ADA postprandial goal of under 180 mg/dL and CareIQ has no open glucose alert. Sources: https://pmc.ncbi.nlm.nih.gov/articles/PMC11040020/ https://github.com/matpcul-tech/CareIQ/blob/main/src/lib/clinic/logic.ts
-- FAM-14 glucose: Ground truth glucose 198 mg/dL crossed CareIQ clinic default high glucose line of 180 mg/dL, which matches the ADA postprandial goal of under 180 mg/dL and CareIQ has no open glucose alert. Sources: https://pmc.ncbi.nlm.nih.gov/articles/PMC11040020/ https://github.com/matpcul-tech/CareIQ/blob/main/src/lib/clinic/logic.ts
+None today.
 
 ## False alarms
 None today.
@@ -239,7 +242,6 @@ Exports imported today: 18. Stored summaries matching generated values: 18. Miss
 
 ## App issues
 Errors, broken flows, and gaps found while running CareIQ and CareCircle. These are reported here and are not fixed in this simulation change.
-- [CareIQ] gap: An open clinic_threshold alert can hide a later glucose or BP threshold alert. raiseAlertForReading skips a new noncritical alert when the same rule is already open for that patient. BP and glucose both use clinic_threshold. Evidence: A high or low glucose reading had no open CareIQ glucose alert while a clinic_threshold alert could already be open.
 - [CareIQ] gap: CareIQ and CareCircle have no alert for wearable resting heart rate, steps, sleep, SpO2, HRV. There is no CareIQ clinic alert and no CareCircle family alert for these wearable metrics. The CareIQ clinical dashboard and the CareCircle family page can color heart rate above 100 and SpO2 below 95. Those colors are visual warnings, not alerts. Evidence: FAM-02: Stored SpO2 was 91 percent. WHO pulse oximetry guidance says a healthy person breathing air at sea level has SpO2 of 95 to 100 percent, and SpO2 under 90 percent is a clinical emergency. | FAM-10: Resting heart rate rose from 68 to 108 over 5 worn days. The latest value is over the AHA resting range of 60 to 100. | FAM-15: Steps fell from 5846 to 3410 over 5 worn days. The Physical Activity Guidelines discuss activity in minutes, not a published step cutoff, so this report treats the drop as a trend story rather than a diagnostic line. | FAM-17: Stored sleep was 5.7 hours, under the CDC adult recommendation of 7 or more hours for this age.
 - [CareIQ] gap: Wearable blood pressure and glucose do not reach CareIQ clinic alerts. Omron, Withings, Dexcom, and FreeStyle Libre exports are parsed and stored in wearable_data. Clinic alerts come only from home readings posted to /api/clinic. A matching clinic alert in this report is from that home reading path, not from the wearable export. Evidence: FAM-06 stored BP 139/85 from omron-FAM-06.csv | FAM-07 stored glucose 106 mg/dL from dexcom-FAM-07.csv | FAM-12 stored BP 149/90 from withings-FAM-12.csv | FAM-13 stored BP 155/91 from omron-FAM-13.csv | FAM-14 stored glucose 198 mg/dL from libre-FAM-14.csv
 

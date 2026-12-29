@@ -40,7 +40,7 @@ test("isolation refuses a remote database host", () => {
   assert.doesNotThrow(() => assertLocalDatabaseUrl("postgres://sim:sim@127.0.0.1:5432/careiq_sim"));
 });
 
-function clinicFixture(items: Array<{ patientId: string; rule: string; reading: string; recordedOn: string; createdAt: string }>) {
+function clinicFixture(items: Array<{ patientId: string; rule: string; reading: string; recordedOn: string; createdAt: string; readingType?: "bp" | "glucose" }>) {
   return [{
     clinicKey: "willowbend" as const,
     worklist: {},
@@ -66,20 +66,20 @@ test("family alert scoring follows the open clinic alert", () => {
   const earlierCatch = scoreDay(
     families,
     [reading],
-    clinicFixture([{ patientId: "FAM-08", rule: "clinic_threshold", reading: "150/92 mmHg", recordedOn: "2026-12-20", createdAt: "2026-12-20T12:00:00.000Z" }]),
+    clinicFixture([{ patientId: "FAM-08", rule: "clinic_threshold", reading: "150/92 mmHg", recordedOn: "2026-12-20", createdAt: "2026-12-20T12:00:00.000Z", readingType: "bp" }]),
     new Map([["FAM-08", [{ metric: "Clinic alert", fired_at: "2026-12-20T12:00:00.000Z", recommendation: "A home reading matched one of the clinic alert rules. The clinic care team will review it." }]]]),
   ).find((s) => s.problem === "family_alert");
   assert.equal(earlierCatch?.kind, "catch");
-  assert.match(earlierCatch?.detail || "", /corresponds to the open CareIQ clinic alert/);
+  assert.match(earlierCatch?.detail || "", /corresponds to the open CareIQ blood pressure clinic alert/);
 
   const newClinicMiss = scoreDay(
     families,
     [reading],
-    clinicFixture([{ patientId: "FAM-08", rule: "bp_stage2_repeated", reading: "150/92 mmHg", recordedOn: "2026-12-29", createdAt: "2026-12-29T12:00:00.000Z" }]),
+    clinicFixture([{ patientId: "FAM-08", rule: "bp_stage2_repeated", reading: "150/92 mmHg", recordedOn: "2026-12-29", createdAt: "2026-12-29T12:00:00.000Z", readingType: "bp" }]),
     new Map([["FAM-08", [{ metric: "Clinic alert", fired_at: "2026-12-20T12:00:00.000Z" }]]]),
   ).find((s) => s.problem === "family_alert");
   assert.equal(newClinicMiss?.kind, "miss");
-  assert.match(newClinicMiss?.detail || "", /new CareIQ clinic alert was created today without a matching family alert/);
+  assert.match(newClinicMiss?.detail || "", /new CareIQ blood pressure clinic alert was created today without a matching family alert/);
 
   const noneAtAll = scoreDay(
     families,
@@ -89,6 +89,60 @@ test("family alert scoring follows the open clinic alert", () => {
   ).find((s) => s.problem === "family_alert");
   assert.equal(noneAtAll?.kind, "miss");
   assert.match(noneAtAll?.detail || "", /no family alert at all/);
+});
+
+test("an open glucose clinic_threshold alert counts as a glucose catch even when the reading text contains a slash", () => {
+  const families = buildPopulation().filter((f) => f.familyId === "FAM-06");
+  const reading = generateDay(families[0], "2026-12-29", 29);
+  reading.glucose = 200;
+  reading.groundTruth.glucoseHighClinic = true;
+  reading.groundTruth.problems = ["glucose_high"];
+  const scores = scoreDay(
+    families,
+    [reading],
+    [{
+      clinicKey: "willowbend",
+      worklist: {},
+      gaps: {},
+      measures: {},
+      alerts: { items: [{ patientId: "FAM-06", rule: "clinic_threshold", reading: "200 mg/dL", recordedOn: "2026-12-29", readingType: "glucose" }] },
+      followUps: [],
+      uds: { rows: [] },
+      circleRows: [],
+      ignoredKinds: [],
+      familyNotifyMisses: [],
+    }],
+    new Map(),
+  );
+  const glucose = scores.find((s) => s.problem === "glucose");
+  assert.equal(glucose?.kind, "catch");
+});
+
+test("family scoring treats a glucose clinic_threshold alert separately from blood pressure", () => {
+  const families = buildPopulation().filter((f) => f.familyId === "FAM-06");
+  const reading = generateDay(families[0], "2026-12-29", 29);
+  reading.glucose = 200;
+  reading.systolic = 128;
+  reading.diastolic = 78;
+  reading.groundTruth.glucoseHighClinic = true;
+  reading.groundTruth.bpStage2 = false;
+  reading.groundTruth.bpSevere = false;
+  reading.groundTruth.problems = ["glucose_high"];
+  const scores = scoreDay(
+    families,
+    [reading],
+    clinicFixture([
+      { patientId: "FAM-06", rule: "clinic_threshold", reading: "142/88 mmHg", recordedOn: "2026-12-20", createdAt: "2026-12-20T12:00:00.000Z", readingType: "bp" },
+      { patientId: "FAM-06", rule: "clinic_threshold", reading: "200 mg/dL", recordedOn: "2026-12-29", createdAt: "2026-12-29T12:00:00.000Z", readingType: "glucose" },
+    ]),
+    new Map([["FAM-06", [{ metric: "Clinic alert", fired_at: "2026-12-29T12:00:00.000Z", recommendation: "A home reading matched one of the clinic alert rules. The clinic care team will review it." }]]]),
+  );
+  const glucose = scores.find((s) => s.problem === "glucose");
+  const family = scores.find((s) => s.problem === "family_alert" && (s.detail.includes("glucose")));
+  assert.equal(glucose?.kind, "catch");
+  assert.equal(family?.kind, "catch");
+  assert.match(family?.detail || "", /open CareIQ glucose clinic alert/);
+  assert.equal(scores.some((s) => s.problem === "blood_pressure"), false);
 });
 
 test("high glucose misses cite a high glucose source, not a hypoglycemia page", () => {

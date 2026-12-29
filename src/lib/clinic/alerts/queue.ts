@@ -89,7 +89,9 @@ const fail = (status: number, error: string) => ({ ok: false as const, status, e
 
 /**
  * Called after a home reading is saved for a linked patient. Creates at most one alert,
- * and skips it when the same rule already has an open alert for that patient.
+ * and skips a noncritical alert when the same rule and reading kind already have an open
+ * alert for that patient. BP and glucose both use clinic_threshold, so the reading kind
+ * keeps an open BP threshold alert from hiding a glucose threshold alert, and the reverse.
  */
 export async function raiseAlertForReading(
   clinicStore: ClinicStore,
@@ -101,7 +103,11 @@ export async function raiseAlertForReading(
   const hit = evaluateReading(input.reading, history, input.thresholds);
   if (!hit) return null;
   const open = (await queue.list(input.patient.clinic_id)).filter(
-    (a) => a.clinicPatientId === input.patient.id && a.status !== "resolved" && a.payload.rule === hit.rule,
+    (a) =>
+      a.clinicPatientId === input.patient.id &&
+      a.status !== "resolved" &&
+      a.payload.rule === hit.rule &&
+      a.payload.readingKind === input.reading.kind,
   );
   if (open.length > 0 && hit.severity !== "critical") return null;
   const alert = await queue.create({
