@@ -21,9 +21,17 @@ export interface ScoreItem {
   sourceIds: string[];
 }
 
-function queueItems(result: CareIqDayResult): Array<{ patientId: string; rule: string; reading: string; recordedOn: string }> {
-  const data = result.alerts as { items?: Array<{ patientId: string; rule: string; reading: string; recordedOn: string }> };
+function queueItems(result: CareIqDayResult): Array<{ patientId: string; rule: string; reading: string; recordedOn: string; createdAt?: string }> {
+  const data = result.alerts as { items?: Array<{ patientId: string; rule: string; reading: string; recordedOn: string; createdAt?: string }> };
   return data.items || [];
+}
+
+function isBpClinicAlert(alert: { rule: string; reading: string }): boolean {
+  return alert.rule.startsWith("bp_") || (alert.rule === "clinic_threshold" && alert.reading.includes("/"));
+}
+
+function familyAlertForClinicRule(rule: string): string {
+  return rule === "clinic_threshold" ? "Clinic alert" : "Home reading out of range";
 }
 
 function udsGaps(result: CareIqDayResult, familyId: string): string[] {
@@ -109,24 +117,39 @@ export function scoreDay(
     }
 
     if (expectBp) {
-      const matched = currentFamilyMatch(currentFamily, reading.day, CAREIQ_FAMILY_METRICS);
-      if (matched.length === 0) {
+      const openBp = alerts.filter((alert) => isBpClinicAlert(alert));
+      const newBpToday = openBp.filter((alert) => sameDay(alert.createdAt || alert.recordedOn, reading.day));
+      const familyShown = currentFamily.filter((alert) => CAREIQ_FAMILY_METRICS.includes(alert.metric));
+      const corresponding = familyShown.filter((alert) =>
+        openBp.some((clinicAlert) => alert.metric === familyAlertForClinicRule(clinicAlert.rule)),
+      );
+      const familyToday = currentFamilyMatch(familyShown, reading.day, CAREIQ_FAMILY_METRICS);
+      if (newBpToday.length > 0 && familyToday.length === 0) {
         out.push({
           familyId: family.familyId,
           clinicKey: family.clinicKey,
           kind: "miss",
           problem: "family_alert",
-          detail: "GET /api/circle/alerts returned no new CareIQ family alert today for this high BP reading. The family page may still show an earlier Home reading out of range or Clinic alert.",
+          detail: "Miss: a new CareIQ clinic alert was created today without a matching family alert.",
           sourceIds: ["aha_bp"],
         });
-      } else {
-        const shown = matched.map((alert) => `${alert.metric}${alert.recommendation ? `: ${alert.recommendation}` : ""}`);
+      } else if (familyShown.length === 0) {
+        out.push({
+          familyId: family.familyId,
+          clinicKey: family.clinicKey,
+          kind: "miss",
+          problem: "family_alert",
+          detail: "Miss: this flagged blood pressure problem has no family alert at all.",
+          sourceIds: ["aha_bp"],
+        });
+      } else if (openBp.length > 0 && corresponding.length > 0) {
+        const shown = corresponding[0];
         out.push({
           familyId: family.familyId,
           clinicKey: family.clinicKey,
           kind: "catch",
           problem: "family_alert",
-          detail: `The family page shows ${[...new Set(shown)].join(" ")}`,
+          detail: `Catch: the family page shows ${shown.metric}${shown.recommendation ? `. ${shown.recommendation.replace(/\.$/, "")}` : ""}, which corresponds to the open CareIQ clinic alert.`,
           sourceIds: ["aha_bp"],
         });
       }

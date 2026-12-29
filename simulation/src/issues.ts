@@ -160,6 +160,10 @@ export function collectIssues(input: {
       seen.add(issue.title);
       return true;
     }),
-    probes,
+    probes: probes.filter((probe) => {
+      if (seen.has(probe.title)) return false;
+      seen.add(probe.title);
+      return true;
+    }),
   };
 }

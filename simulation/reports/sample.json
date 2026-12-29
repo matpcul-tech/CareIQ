@@ -842,6 +842,16 @@
       ]
     },
     {
+      "familyId": "FAM-03",
+      "clinicKey": "willowbend",
+      "kind": "catch",
+      "problem": "family_alert",
+      "detail": "Catch: the family page shows Home reading out of range. A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one, which corresponds to the open CareIQ clinic alert.",
+      "sourceIds": [
+        "aha_bp"
+      ]
+    },
+    {
       "familyId": "FAM-04",
       "clinicKey": "willowbend",
       "kind": "catch",
@@ -853,6 +863,16 @@
       ]
     },
     {
+      "familyId": "FAM-04",
+      "clinicKey": "willowbend",
+      "kind": "catch",
+      "problem": "family_alert",
+      "detail": "Catch: the family page shows Home reading out of range. A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one, which corresponds to the open CareIQ clinic alert.",
+      "sourceIds": [
+        "aha_bp"
+      ]
+    },
+    {
       "familyId": "FAM-08",
       "clinicKey": "willowbend",
       "kind": "catch",
@@ -861,6 +881,16 @@
       "sourceIds": [
         "aha_bp",
         "cms165"
+      ]
+    },
+    {
+      "familyId": "FAM-08",
+      "clinicKey": "willowbend",
+      "kind": "catch",
+      "problem": "family_alert",
+      "detail": "Catch: the family page shows Home reading out of range. A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one, which corresponds to the open CareIQ clinic alert.",
+      "sourceIds": [
+        "aha_bp"
       ]
     },
     {
@@ -887,6 +917,16 @@
       ]
     },
     {
+      "familyId": "FAM-12",
+      "clinicKey": "larkspur",
+      "kind": "catch",
+      "problem": "family_alert",
+      "detail": "Catch: the family page shows Home reading out of range. A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one, which corresponds to the open CareIQ clinic alert.",
+      "sourceIds": [
+        "aha_bp"
+      ]
+    },
+    {
       "familyId": "FAM-13",
       "clinicKey": "larkspur",
       "kind": "catch",
@@ -895,6 +935,16 @@
       "sourceIds": [
         "aha_bp",
         "cms165"
+      ]
+    },
+    {
+      "familyId": "FAM-13",
+      "clinicKey": "larkspur",
+      "kind": "catch",
+      "problem": "family_alert",
+      "detail": "Catch: the family page shows Home reading out of range. A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one, which corresponds to the open CareIQ clinic alert.",
+      "sourceIds": [
+        "aha_bp"
       ]
     },
     {
@@ -909,6 +959,16 @@
       ]
     },
     {
+      "familyId": "FAM-14",
+      "clinicKey": "larkspur",
+      "kind": "catch",
+      "problem": "family_alert",
+      "detail": "Catch: the family page shows Home reading out of range. A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one, which corresponds to the open CareIQ clinic alert.",
+      "sourceIds": [
+        "aha_bp"
+      ]
+    },
+    {
       "familyId": "FAM-16",
       "clinicKey": "larkspur",
       "kind": "catch",
@@ -917,6 +977,16 @@
       "sourceIds": [
         "aha_bp",
         "cms165"
+      ]
+    },
+    {
+      "familyId": "FAM-16",
+      "clinicKey": "larkspur",
+      "kind": "catch",
+      "problem": "family_alert",
+      "detail": "Catch: the family page shows Home reading out of range. A home reading was outside the safe range. The care team has been alerted. Please check in with your loved one, which corresponds to the open CareIQ clinic alert.",
+      "sourceIds": [
+        "aha_bp"
       ]
     },
     {
@@ -934,26 +1004,6 @@
   ],
   "misses": [
     {
-      "familyId": "FAM-03",
-      "clinicKey": "willowbend",
-      "kind": "miss",
-      "problem": "family_alert",
-      "detail": "GET /api/circle/alerts returned no new CareIQ family alert today for this high BP reading. The family page may still show an earlier Home reading out of range or Clinic alert.",
-      "sourceIds": [
-        "aha_bp"
-      ]
-    },
-    {
-      "familyId": "FAM-04",
-      "clinicKey": "willowbend",
-      "kind": "miss",
-      "problem": "family_alert",
-      "detail": "GET /api/circle/alerts returned no new CareIQ family alert today for this high BP reading. The family page may still show an earlier Home reading out of range or Clinic alert.",
-      "sourceIds": [
-        "aha_bp"
-      ]
-    },
-    {
       "familyId": "FAM-06",
       "clinicKey": "willowbend",
       "kind": "miss",
@@ -965,36 +1015,6 @@
       ]
     },
     {
-      "familyId": "FAM-08",
-      "clinicKey": "willowbend",
-      "kind": "miss",
-      "problem": "family_alert",
-      "detail": "GET /api/circle/alerts returned no new CareIQ family alert today for this high BP reading. The family page may still show an earlier Home reading out of range or Clinic alert.",
-      "sourceIds": [
-        "aha_bp"
-      ]
-    },
-    {
-      "familyId": "FAM-12",
-      "clinicKey": "larkspur",
-      "kind": "miss",
-      "problem": "family_alert",
-      "detail": "GET /api/circle/alerts returned no new CareIQ family alert today for this high BP reading. The family page may still show an earlier Home reading out of range or Clinic alert.",
-      "sourceIds": [
-        "aha_bp"
-      ]
-    },
-    {
-      "familyId": "FAM-13",
-      "clinicKey": "larkspur",
-      "kind": "miss",
-      "problem": "family_alert",
-      "detail": "GET /api/circle/alerts returned no new CareIQ family alert today for this high BP reading. The family page may still show an earlier Home reading out of range or Clinic alert.",
-      "sourceIds": [
-        "aha_bp"
-      ]
-    },
-    {
       "familyId": "FAM-14",
       "clinicKey": "larkspur",
       "kind": "miss",
@@ -1003,26 +1023,6 @@
       "sourceIds": [
         "ada_soc6",
         "careiq_glucose_default"
-      ]
-    },
-    {
-      "familyId": "FAM-14",
-      "clinicKey": "larkspur",
-      "kind": "miss",
-      "problem": "family_alert",
-      "detail": "GET /api/circle/alerts returned no new CareIQ family alert today for this high BP reading. The family page may still show an earlier Home reading out of range or Clinic alert.",
-      "sourceIds": [
-        "aha_bp"
-      ]
-    },
-    {
-      "familyId": "FAM-16",
-      "clinicKey": "larkspur",
-      "kind": "miss",
-      "problem": "family_alert",
-      "detail": "GET /api/circle/alerts returned no new CareIQ family alert today for this high BP reading. The family page may still show an earlier Home reading out of range or Clinic alert.",
-      "sourceIds": [
-        "aha_bp"
       ]
     }
   ],
@@ -1037,44 +1037,12 @@
       "evidence": "A high or low glucose reading had no open CareIQ glucose alert while a clinic_threshold alert could already be open."
     },
     {
-      "id": "gap-wearable-hr",
+      "id": "gap-wearable-no-alert",
       "app": "CareIQ",
       "severity": "gap",
-      "title": "CareIQ and CareCircle have no alert for wearable resting heart rate",
-      "detail": "There is no CareIQ clinic alert and no CareCircle family alert for wearable resting heart rate. The CareIQ clinical dashboard can color heart rate above 100 and SpO2 below 95, and the CareCircle family page can color the same heart rate and SpO2 lines. Those colors are visual warnings, not alerts. Clinic alerts evaluate blood pressure and glucose from /api/clinic home readings only.",
-      "evidence": "FAM-10: Resting heart rate rose from 68 to 108 over 5 worn days. The latest value is over the AHA resting range of 60 to 100."
-    },
-    {
-      "id": "gap-wearable-steps",
-      "app": "CareIQ",
-      "severity": "gap",
-      "title": "CareIQ and CareCircle have no alert for wearable steps",
-      "detail": "There is no CareIQ clinic alert and no CareCircle family alert for wearable steps. The CareIQ clinical dashboard can color heart rate above 100 and SpO2 below 95, and the CareCircle family page can color the same heart rate and SpO2 lines. Those colors are visual warnings, not alerts. Clinic alerts evaluate blood pressure and glucose from /api/clinic home readings only.",
-      "evidence": "FAM-15: Steps fell from 5846 to 3410 over 5 worn days. The Physical Activity Guidelines discuss activity in minutes, not a published step cutoff, so this report treats the drop as a trend story rather than a diagnostic line."
-    },
-    {
-      "id": "gap-wearable-sleep",
-      "app": "CareIQ",
-      "severity": "gap",
-      "title": "CareIQ and CareCircle have no alert for wearable sleep",
-      "detail": "There is no CareIQ clinic alert and no CareCircle family alert for wearable sleep. The CareIQ clinical dashboard can color heart rate above 100 and SpO2 below 95, and the CareCircle family page can color the same heart rate and SpO2 lines. Those colors are visual warnings, not alerts. Clinic alerts evaluate blood pressure and glucose from /api/clinic home readings only.",
-      "evidence": "FAM-17: Stored sleep was 5.7 hours, under the CDC adult recommendation of 7 or more hours for this age."
-    },
-    {
-      "id": "gap-wearable-spo2",
-      "app": "CareIQ",
-      "severity": "gap",
-      "title": "CareIQ and CareCircle have no alert for wearable SpO2",
-      "detail": "There is no CareIQ clinic alert and no CareCircle family alert for wearable SpO2. The CareIQ clinical dashboard can color heart rate above 100 and SpO2 below 95, and the CareCircle family page can color the same heart rate and SpO2 lines. Those colors are visual warnings, not alerts. Clinic alerts evaluate blood pressure and glucose from /api/clinic home readings only.",
-      "evidence": "FAM-02: Stored SpO2 was 91 percent. WHO pulse oximetry guidance says a healthy person breathing air at sea level has SpO2 of 95 to 100 percent, and SpO2 under 90 percent is a clinical emergency."
-    },
-    {
-      "id": "gap-wearable-hrv",
-      "app": "CareIQ",
-      "severity": "gap",
-      "title": "CareIQ and CareCircle have no alert for wearable HRV",
-      "detail": "There is no CareIQ clinic alert and no CareCircle family alert for wearable HRV. The CareIQ clinical dashboard can color heart rate above 100 and SpO2 below 95, and the CareCircle family page can color the same heart rate and SpO2 lines. Those colors are visual warnings, not alerts. Clinic alerts evaluate blood pressure and glucose from /api/clinic home readings only.",
-      "evidence": "The gap remains while the apps have no alert for HRV. 15 assigned devices can export this metric."
+      "title": "CareIQ and CareCircle have no alert for wearable resting heart rate, steps, sleep, SpO2, HRV",
+      "detail": "There is no CareIQ clinic alert and no CareCircle family alert for these wearable metrics. The CareIQ clinical dashboard and the CareCircle family page can color heart rate above 100 and SpO2 below 95. Those colors are visual warnings, not alerts.",
+      "evidence": "FAM-02: Stored SpO2 was 91 percent. WHO pulse oximetry guidance says a healthy person breathing air at sea level has SpO2 of 95 to 100 percent, and SpO2 under 90 percent is a clinical emergency. | FAM-10: Resting heart rate rose from 68 to 108 over 5 worn days. The latest value is over the AHA resting range of 60 to 100. | FAM-15: Steps fell from 5846 to 3410 over 5 worn days. The Physical Activity Guidelines discuss activity in minutes, not a published step cutoff, so this report treats the drop as a trend story rather than a diagnostic line. | FAM-17: Stored sleep was 5.7 hours, under the CDC adult recommendation of 7 or more hours for this age."
     },
     {
       "id": "gap-wearable-bp-glucose-not-clinic",
@@ -1109,12 +1077,6 @@
       "title": "Simulation probe: CareCircle /api/alerts uses strict greater-than 140/90",
       "detail": "CareIQ does not post home vitals to CareCircle /api/alerts. The simulation posted this reading only as a probe. Family alerts come from care_circle_alerts rows written by notifyCircle and read by GET /api/circle/alerts.",
       "evidence": "FAM-14 BP 140/87. Probe flagged=false."
-    },
-    {
-      "id": "probe-carecircle-glucose-ignored-FAM-14",
-      "title": "Simulation probe: CareCircle /api/alerts does not evaluate home glucose",
-      "detail": "The simulation posted glucose to CareCircle /api/alerts. CareIQ home readings do not use that route. The family page reads GET /api/circle/alerts.",
-      "evidence": "FAM-14 glucose 198 mg/dL. Probe metrics: none."
     }
   ],
   "wearables": {
@@ -1481,7 +1443,7 @@
       {
         "familyId": "FAM-12",
         "day": "2026-12-29",
-        "deviceName": "Fictional Withings ScanWatch",
+        "deviceName": "Fictional Withings BPM Connect cuff",
         "deviceType": "withings",
         "sourceFormat": "csv",
         "fileName": "withings-FAM-12.csv",
@@ -1491,7 +1453,6 @@
         "matched": true,
         "generated": {
           "date": "2026-12-29",
-          "weightLb": 188,
           "bpSystolic": 149,
           "bpDiastolic": 90,
           "heartRate": 73
@@ -1500,8 +1461,7 @@
           "date": "2026-12-29",
           "heartRate": 73,
           "bpSystolic": 149,
-          "bpDiastolic": 90,
-          "weightLb": 188
+          "bpDiastolic": 90
         },
         "mismatch": [],
         "error": null
@@ -1832,7 +1792,7 @@
       {
         "familyId": "FAM-12",
         "story": "import_match",
-        "detail": "Fictional Withings ScanWatch csv export parsed and the stored daily summary matched the generated values.",
+        "detail": "Fictional Withings BPM Connect cuff csv export parsed and the stored daily summary matched the generated values.",
         "sourceIds": [],
         "hasAlert": false
       },

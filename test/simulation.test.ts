@@ -40,32 +40,55 @@ test("isolation refuses a remote database host", () => {
   assert.doesNotThrow(() => assertLocalDatabaseUrl("postgres://sim:sim@127.0.0.1:5432/careiq_sim"));
 });
 
-test("family scoring ignores historical CareCircle rows", () => {
+function clinicFixture(items: Array<{ patientId: string; rule: string; reading: string; recordedOn: string; createdAt: string }>) {
+  return [{
+    clinicKey: "willowbend" as const,
+    worklist: {},
+    gaps: {},
+    measures: {},
+    alerts: { items },
+    followUps: [],
+    uds: { rows: [] },
+    circleRows: [],
+    ignoredKinds: [],
+    familyNotifyMisses: [],
+  }];
+}
+
+test("family alert scoring follows the open clinic alert", () => {
   const families = buildPopulation().filter((f) => f.familyId === "FAM-08");
   const reading = generateDay(families[0], "2026-12-29", 29);
   reading.systolic = 150;
   reading.diastolic = 92;
   reading.groundTruth.bpStage2 = true;
   reading.groundTruth.problems = ["bp_stage2"];
-  const scores = scoreDay(
+
+  const earlierCatch = scoreDay(
     families,
     [reading],
-    [{
-      clinicKey: "willowbend",
-      worklist: {},
-      gaps: {},
-      measures: {},
-      alerts: { items: [] },
-      followUps: [],
-      uds: { rows: [] },
-      circleRows: [],
-      ignoredKinds: [],
-      familyNotifyMisses: [],
-    }],
-    new Map([["FAM-08", [{ metric: "Clinic alert", fired_at: "2026-12-01T12:00:00.000Z" }]]]),
-  );
-  const family = scores.find((s) => s.problem === "family_alert");
-  assert.equal(family?.kind, "miss");
+    clinicFixture([{ patientId: "FAM-08", rule: "clinic_threshold", reading: "150/92 mmHg", recordedOn: "2026-12-20", createdAt: "2026-12-20T12:00:00.000Z" }]),
+    new Map([["FAM-08", [{ metric: "Clinic alert", fired_at: "2026-12-20T12:00:00.000Z", recommendation: "A home reading matched one of the clinic alert rules. The clinic care team will review it." }]]]),
+  ).find((s) => s.problem === "family_alert");
+  assert.equal(earlierCatch?.kind, "catch");
+  assert.match(earlierCatch?.detail || "", /corresponds to the open CareIQ clinic alert/);
+
+  const newClinicMiss = scoreDay(
+    families,
+    [reading],
+    clinicFixture([{ patientId: "FAM-08", rule: "bp_stage2_repeated", reading: "150/92 mmHg", recordedOn: "2026-12-29", createdAt: "2026-12-29T12:00:00.000Z" }]),
+    new Map([["FAM-08", [{ metric: "Clinic alert", fired_at: "2026-12-20T12:00:00.000Z" }]]]),
+  ).find((s) => s.problem === "family_alert");
+  assert.equal(newClinicMiss?.kind, "miss");
+  assert.match(newClinicMiss?.detail || "", /new CareIQ clinic alert was created today without a matching family alert/);
+
+  const noneAtAll = scoreDay(
+    families,
+    [reading],
+    clinicFixture([]),
+    new Map(),
+  ).find((s) => s.problem === "family_alert");
+  assert.equal(noneAtAll?.kind, "miss");
+  assert.match(noneAtAll?.detail || "", /no family alert at all/);
 });
 
 test("high glucose misses cite a high glucose source, not a hypoglycemia page", () => {
@@ -213,8 +236,8 @@ test("wearable trend stories cite public sources and unsupported alerts are gaps
   assert.ok(sleep?.sourceIds.includes("cdc_sleep"));
   assert.ok(spo2);
   assert.ok(spo2?.sourceIds.includes("who_spo2"));
-  assert.ok(evaluated.gaps.some((gap) => gap.title.includes("resting heart rate")));
-  assert.ok(evaluated.gaps.some((gap) => gap.title.includes("SpO2")));
+  assert.equal(evaluated.gaps.filter((gap) => gap.id === "gap-wearable-no-alert").length, 1);
+  assert.ok(evaluated.gaps.some((gap) => gap.title.includes("resting heart rate") && gap.title.includes("SpO2")));
   const report = buildReport({
     day,
     historyDays: 29,
@@ -238,7 +261,7 @@ test("wearable trend stories cite public sources and unsupported alerts are gaps
   const md = renderMarkdown(report);
   assert.match(md, /## Wearables/);
   assert.match(md, /https:\/\/www.heart.org\/en\/health-topics\/high-blood-pressure\/the-facts-about-high-blood-pressure\/all-about-heart-rate-pulse/);
-  assert.match(md, /no alert for wearable/);
+  assert.match(md, /no alert for wearable resting heart rate, steps, sleep, SpO2, HRV/);
   assert.match(md, /do not reach CareIQ clinic alerts/);
   assert.equal(deviceFor("FAM-17").metrics.includes("spo2"), false);
   assert.doesNotMatch(md, /\u2014/);

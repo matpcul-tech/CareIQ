@@ -103,7 +103,7 @@ function csvFor(device: DeviceAssignment, metric: DailyMetric): string {
     return `Date,Glucose (mg/dL)\n${metric.date},${metric.glucose}\n`;
   }
   if (device.deviceType === "withings") {
-    return `Date,Weight (lb),Systolic,Diastolic,Heart Rate\n${metric.date},${metric.weightLb},${metric.bpSystolic},${metric.bpDiastolic},${metric.heartRate}\n`;
+    return `Date,Systolic,Diastolic,Heart Rate\n${metric.date},${metric.bpSystolic},${metric.bpDiastolic},${metric.heartRate}\n`;
   }
   if (device.deviceType === "samsung") {
     const headers = ["start_time"];

@@ -36,7 +36,6 @@ const WATCH_NO_SPO2: WearableMetricKey[] = ["heartRate", "steps", "sleepHours", 
 const RING: WearableMetricKey[] = ["heartRate", "sleepHours", "spo2", "hrv"];
 const CUFF: WearableMetricKey[] = ["bpSystolic", "bpDiastolic", "heartRate"];
 const METER: WearableMetricKey[] = ["glucose"];
-const SCALE: WearableMetricKey[] = ["weightLb", "bpSystolic", "bpDiastolic", "heartRate"];
 
 export const DEVICES: DeviceAssignment[] = [
   { familyId: "FAM-01", deviceName: "Fictional Fitbit Charge 6", deviceType: "fitbit", sourceFormat: "json", fileName: "fitbit-FAM-01.json", metrics: WATCH },
@@ -50,7 +49,7 @@ export const DEVICES: DeviceAssignment[] = [
   { familyId: "FAM-09", deviceName: "Fictional Fitbit Sense 2", deviceType: "fitbit", sourceFormat: "json", fileName: "fitbit-FAM-09.json", metrics: WATCH, missMod: 11, missRem: 7 },
   { familyId: "FAM-10", deviceName: "Fictional Garmin Forerunner 265", deviceType: "garmin", sourceFormat: "csv", fileName: "garmin-FAM-10.csv", metrics: WATCH, trend: "rising_hr" },
   { familyId: "FAM-11", deviceName: "Fictional Samsung Galaxy Watch 6", deviceType: "samsung", sourceFormat: "csv", fileName: "com.samsung.health.FAM-11.csv", metrics: WATCH },
-  { familyId: "FAM-12", deviceName: "Fictional Withings ScanWatch", deviceType: "withings", sourceFormat: "csv", fileName: "withings-FAM-12.csv", metrics: SCALE },
+  { familyId: "FAM-12", deviceName: "Fictional Withings BPM Connect cuff", deviceType: "withings", sourceFormat: "csv", fileName: "withings-FAM-12.csv", metrics: CUFF },
   { familyId: "FAM-13", deviceName: "Fictional Omron Platinum cuff", deviceType: "omron", sourceFormat: "csv", fileName: "omron-FAM-13.csv", metrics: CUFF },
   { familyId: "FAM-14", deviceName: "Fictional FreeStyle Libre 3 export", deviceType: "libre", sourceFormat: "csv", fileName: "libre-FAM-14.csv", metrics: METER },
   { familyId: "FAM-15", deviceName: "Fictional Fitbit Inspire 3", deviceType: "fitbit", sourceFormat: "json", fileName: "fitbit-FAM-15.json", metrics: WATCH, trend: "falling_steps" },

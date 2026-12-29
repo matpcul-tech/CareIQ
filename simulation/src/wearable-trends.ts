@@ -3,7 +3,7 @@
  * Unsupported wearable alerts are app gaps, not scored misses.
  */
 
-import { deviceFor, DEVICES, type TrendStory } from "./devices";
+import { deviceFor, type TrendStory } from "./devices";
 import type { Family } from "./population";
 import type { StoredWearableDay, WearableDayResult } from "./wearable-day";
 
@@ -141,17 +141,17 @@ export function evaluateWearableDay(input: {
     { id: "gap-wearable-spo2", metric: "SpO2", story: "low_spo2" as const },
     { id: "gap-wearable-hrv", metric: "HRV", story: null },
   ];
-  for (const row of unsupported) {
-    const related = findings.filter((finding) => finding.story === row.story);
-    gaps.push({
-      id: row.id,
-      title: `CareIQ and CareCircle have no alert for wearable ${row.metric}`,
-      detail: `There is no CareIQ clinic alert and no CareCircle family alert for wearable ${row.metric}. The CareIQ clinical dashboard can color heart rate above 100 and SpO2 below 95, and the CareCircle family page can color the same heart rate and SpO2 lines. Those colors are visual warnings, not alerts. Clinic alerts evaluate blood pressure and glucose from /api/clinic home readings only.`,
-      evidence: related.length
-        ? related.map((finding) => `${finding.familyId}: ${finding.detail}`).join(" | ")
-        : `The gap remains while the apps have no alert for ${row.metric}. ${DEVICES.filter((device) => device.metrics.includes(row.metric === "resting heart rate" ? "heartRate" : row.metric === "steps" ? "steps" : row.metric === "sleep" ? "sleepHours" : row.metric === "SpO2" ? "spo2" : "hrv")).length} assigned devices can export this metric.`,
-    });
-  }
+  const wearableMetrics = unsupported.map((row) => row.metric).join(", ");
+  const storyEvidence = findings
+    .filter((finding) => unsupported.some((row) => row.story === finding.story))
+    .map((finding) => `${finding.familyId}: ${finding.detail}`)
+    .join(" | ");
+  gaps.push({
+    id: "gap-wearable-no-alert",
+    title: `CareIQ and CareCircle have no alert for wearable ${wearableMetrics}`,
+    detail: "There is no CareIQ clinic alert and no CareCircle family alert for these wearable metrics. The CareIQ clinical dashboard and the CareCircle family page can color heart rate above 100 and SpO2 below 95. Those colors are visual warnings, not alerts.",
+    evidence: storyEvidence || `The gap remains while the apps have no alert for ${wearableMetrics}.`,
+  });
 
   gaps.push({
     id: "gap-wearable-bp-glucose-not-clinic",
