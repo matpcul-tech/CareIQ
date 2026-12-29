@@ -31,31 +31,42 @@ jobs:
         with:
           node-version: 22
       - run: npm install --ignore-scripts
-      - name: Restore persisted simulation database
+      - name: Restore state from the orphan simulation-state branch
         run: |
-          if [ -f simulation/state/careiq_sim.sql ]; then
+          mkdir -p simulation/state simulation/reports
+          if git fetch origin simulation-state; then
+            git show origin/simulation-state:careiq_sim.sql > simulation/state/careiq_sim.sql
             PGPASSWORD=sim psql -h 127.0.0.1 -U sim -d careiq_sim -f simulation/state/careiq_sim.sql
+          else
+            echo "No simulation-state branch yet. The first run will seed history."
           fi
       - name: Run one simulated day
         env:
           SIM_DATABASE_URL: postgres://sim:sim@127.0.0.1:5432/careiq_sim
           CAREIQ_AI_ENABLED: ""
         run: npm run sim:day
-      - name: Persist state and latest report
+      - name: Publish bounded state to the orphan branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          mkdir -p simulation/state simulation/reports
-          PGPASSWORD=sim pg_dump -h 127.0.0.1 -U sim -d careiq_sim --no-owner --no-acl > simulation/state/careiq_sim.sql
+          PGPASSWORD=sim pg_dump -h 127.0.0.1 -U sim -d careiq_sim --no-owner --no-acl > /tmp/careiq_sim.sql
+          rm -rf /tmp/simulation-state
+          mkdir -p /tmp/simulation-state
+          cp /tmp/careiq_sim.sql /tmp/simulation-state/careiq_sim.sql
+          cp simulation/reports/latest.md /tmp/simulation-state/latest.md
+          cp simulation/reports/latest.json /tmp/simulation-state/latest.json
+          cd /tmp/simulation-state
+          git init
+          git checkout --orphan simulation-state
           git config user.name "careiq-simulation"
           git config user.email "simulation@example.test"
-          git add simulation/state/careiq_sim.sql simulation/reports/latest.md simulation/reports/latest.json
-          if git diff --cached --quiet; then
-            echo "No state change to commit"
-          else
-            git commit -m "Update fictional daily simulation state and report"
-            git push
-          fi
+          git add careiq_sim.sql latest.md latest.json
+          git commit -m "Update fictional simulation state"
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push --force origin HEAD:simulation-state
       - name: Upload daily report
         uses: actions/upload-artifact@v4
         with:
           name: simulation-report-${{ github.run_id }}
           path: simulation/reports/latest.*
+          retention-days: 14

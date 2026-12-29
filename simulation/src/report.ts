@@ -1,6 +1,7 @@
 import { SOURCES } from "./sources";
 import type { ScoreItem } from "./compare";
-import type { AppIssue } from "./issues";
+import type { AppIssue, ProbeNote } from "./issues";
+import type { FamilyAlert } from "./compare";
 import type { Family } from "./population";
 import type { DayReading } from "./generator";
 import type { CareIqDayResult } from "./careiq-run";
@@ -31,6 +32,7 @@ export interface DailyReport {
   misses: ScoreItem[];
   falseAlarms: ScoreItem[];
   appIssues: AppIssue[];
+  probeNotes: ProbeNote[];
   sources: typeof SOURCES;
 }
 
@@ -46,7 +48,8 @@ export function buildReport(input: {
   clinics: CareIqDayResult[];
   scores: ScoreItem[];
   issues: AppIssue[];
-  familyAlerts: Map<string, string[]>;
+  probes: ProbeNote[];
+  familyAlerts: Map<string, FamilyAlert[]>;
 }): DailyReport {
   const readingBy = new Map(input.readings.map((r) => [r.familyId, r]));
   const clinicBy = new Map(input.clinics.map((c) => [c.clinicKey, c]));
@@ -75,7 +78,9 @@ export function buildReport(input: {
             careiqAlerts: alerts.filter((a) => a.patientId === family.familyId).map((a) => `${a.rule} ${a.reading}`),
             careGaps: udsRows.find((r) => r.patientId === family.familyId)?.gapsDue || [],
             followUp: follow.some((f) => f.patientId === family.familyId && !f.done),
-            familyAlerts: input.familyAlerts.get(family.familyId) || [],
+            familyAlerts: (input.familyAlerts.get(family.familyId) || [])
+              .filter((alert) => alert.fired_at.slice(0, 10) === input.day)
+              .map((alert) => alert.metric),
           };
         }),
       };
@@ -84,6 +89,7 @@ export function buildReport(input: {
     misses: input.scores.filter((s) => s.kind === "miss"),
     falseAlarms: input.scores.filter((s) => s.kind === "false_alarm"),
     appIssues: input.issues,
+    probeNotes: input.probes,
     sources: SOURCES,
   };
 }
@@ -116,7 +122,7 @@ export function renderMarkdown(report: DailyReport): string {
       lines.push(`Care gaps: ${family.careGaps.join("; ") || "none"}.`);
       lines.push(`Follow-up list: ${family.followUp ? "yes" : "no"}.`);
       const uniqueFamily = [...new Set(family.familyAlerts)];
-      lines.push(`CareCircle family alerts: ${uniqueFamily.join("; ") || "none"}${family.familyAlerts.length ? ` (${family.familyAlerts.length} rows on file)` : ""}.`);
+      lines.push(`CareCircle family alerts fired today: ${uniqueFamily.join("; ") || "none"}.`);
     }
   }
   const section = (title: string, rows: ScoreItem[]) => {
@@ -137,6 +143,13 @@ export function renderMarkdown(report: DailyReport): string {
   if (report.appIssues.length === 0) lines.push("No app issues recorded today.");
   for (const issue of report.appIssues) {
     lines.push(`- [${issue.app}] ${issue.severity}: ${issue.title}. ${issue.detail} Evidence: ${issue.evidence}`);
+  }
+  lines.push("");
+  lines.push("## Simulation probe notes");
+  lines.push("These notes come from probes the simulation ran. They are not scored as normal user flows.");
+  if (report.probeNotes.length === 0) lines.push("No probe notes today.");
+  for (const note of report.probeNotes) {
+    lines.push(`- ${note.title}. ${note.detail} Evidence: ${note.evidence}`);
   }
   lines.push("");
   lines.push("## Sources");

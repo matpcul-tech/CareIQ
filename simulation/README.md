@@ -2,7 +2,7 @@
 
 SIMULATION ONLY. All clinics, families, and readings are fictional.
 
-This folder runs one simulated day for 2 fictional clinics and 20 fictional families through the real CareIQ clinic handler, UDS care gap panel, follow-up list, and the real CareCircle alert routes. It writes a markdown report and a JSON report, including catches, misses, false alarms, cited sources, and an App issues section.
+This folder runs one simulated day for 2 fictional clinics and 20 fictional families through the real CareIQ clinic handler, UDS care gap panel, follow-up list, and the real CareCircle alert routes. It writes a markdown report and a JSON report, including catches, misses, false alarms, cited sources, app issues, and simulation probe notes.
 
 It is not clinical validation.
 
@@ -28,9 +28,9 @@ Default database URL:
 SIM_DATABASE_URL=postgres://sim:sim@127.0.0.1:5432/careiq_sim
 ```
 
-The first run seeds about 30 days, then writes today's report. Later runs continue from the stored state and add one new day.
+The first run seeds about 30 days, then writes today's report. Later runs continue from the local database and add one new day. History older than 45 days is deleted so the store stays bounded.
 
-Reports land in `simulation/reports/latest.md` and `simulation/reports/latest.json`.
+Reports land in `simulation/reports/latest.md` and `simulation/reports/latest.json`. Those files stay local. The committed sample is `simulation/reports/sample.md`.
 
 ## Tests
 
@@ -38,8 +38,12 @@ Reports land in `simulation/reports/latest.md` and `simulation/reports/latest.js
 npm run sim:test
 ```
 
+CI also runs one short simulated day with `SIM_SEED_DAYS=1`.
+
 ## Daily schedule
 
-The workflow `.github/workflows/daily-simulation.yml` runs at 12:00 UTC. It stays off until that file is on the default branch and Actions schedules are allowed for the repository. The workflow restores `simulation/state/careiq_sim.sql`, runs one day, and commits the new dump and latest report.
+The workflow `.github/workflows/daily-simulation.yml` runs at 12:00 UTC. It stays off until that file is on the default branch and Actions schedules are allowed for the repository.
+
+The workflow restores state from the orphan branch `simulation-state`, runs one day, and force-updates that orphan branch with a fresh dump and the latest report. It does not commit state to `main`, so it does not trigger a Vercel production deploy. `vercel.json` disables deployments for `simulation-state`.
 
 No new paid service is required.

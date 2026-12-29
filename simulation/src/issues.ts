@@ -1,5 +1,6 @@
 /**
  * App issues found while running the real CareIQ and CareCircle paths.
+ * User-facing problems are listed separately from simulation probe notes.
  * These are reported, not patched, in this simulation PR.
  */
 
@@ -16,6 +17,13 @@ export interface AppIssue {
   evidence: string;
 }
 
+export interface ProbeNote {
+  id: string;
+  title: string;
+  detail: string;
+  evidence: string;
+}
+
 export function collectIssues(input: {
   families: Family[];
   readings: DayReading[];
@@ -23,18 +31,17 @@ export function collectIssues(input: {
   circlePost: Map<string, { status: number; flagged: boolean; metrics: string[] }>;
   circleGet: Map<string, { status: number; metrics: string[] }>;
   workerErrors: string[];
-}): AppIssue[] {
+}): { issues: AppIssue[]; probes: ProbeNote[] } {
   const issues: AppIssue[] = [];
+  const probes: ProbeNote[] = [];
   const ignored = input.clinics.flatMap((c) => c.ignoredKinds);
   const coerced = ignored.filter((row) => row.requested !== "bp" && row.storedKind === "bp");
   if (coerced.length > 0) {
-    issues.push({
-      id: "careiq-reading-kind-coerced",
-      app: "CareIQ",
-      severity: "gap",
-      title: "Heart rate, steps, sleep, and weight are not clinic home reading types",
-      detail: "The clinic HTTP reading action stores any kind other than glucose as bp. Simulated heart rate, steps, sleep, and weight posts were saved as blood pressure rows with the metric stuffed into systolic.",
-      evidence: `${coerced.length} coerced posts. Example: ${coerced[0].familyId} requested ${coerced[0].requested} and stored kind ${coerced[0].storedKind}.`,
+    probes.push({
+      id: "probe-reading-kind-coerced",
+      title: "Simulation probe: unsupported clinic reading kinds are stored as blood pressure",
+      detail: "The clinic HTTP reading action stores any kind other than glucose as bp. The simulation posted heart rate, steps, sleep, and weight only as a probe. The clinic UI sends bp and glucose, so this is not scored as a normal user flow.",
+      evidence: `${coerced.length} probe posts. Example: ${coerced[0].familyId} requested ${coerced[0].requested} and stored kind ${coerced[0].storedKind}.`,
     });
   }
 
@@ -59,21 +66,21 @@ export function collectIssues(input: {
           app: "CareCircle",
           severity: "gap",
           title: "CareCircle alert intake uses strict greater-than 140/90",
-          detail: "CareIQ clinic thresholds flag BP at or above 140/90. CareCircle /api/alerts flags only values over 140 systolic or over 90 diastolic, so a 140/90 reading can alert the clinic and not the family intake path.",
+          detail: "CareIQ clinic thresholds flag BP at or above 140/90. CareCircle /api/alerts flags only values over 140 systolic or over 90 diastolic.",
           evidence: `${reading.familyId} BP ${reading.systolic}/${reading.diastolic}. CareCircle flagged=${post.flagged}.`,
         });
       }
     }
     if (reading.glucose < 70 || reading.glucose >= 180) {
       const post = input.circlePost.get(reading.familyId);
-      if (post && post.metrics.every((m) => m !== "Glucose" && m !== "Blood Glucose")) {
+      if (post && post.status === 200 && post.metrics.every((m) => m !== "Glucose" && m !== "Blood Glucose")) {
         issues.push({
           id: `carecircle-glucose-ignored-${reading.familyId}`,
           app: "CareCircle",
           severity: "gap",
           title: "CareCircle /api/alerts does not evaluate home glucose",
-          detail: "The signed CareCircle intake evaluates A1C, LDL, and blood pressure. Home glucose is not part of that evaluate() function, so a low or high glucose day can miss the family intake path.",
-          evidence: `${reading.familyId} glucose ${reading.glucose} mg/dL. CareCircle metrics: ${(post?.metrics || []).join(", ") || "none"}.`,
+          detail: "The simulation posted glucose to CareCircle /api/alerts. The signed intake evaluates A1C, LDL, and blood pressure only, so the glucose value was ignored.",
+          evidence: `${reading.familyId} glucose ${reading.glucose} mg/dL. CareCircle metrics: ${(post.metrics || []).join(", ") || "none"}.`,
         });
       }
     }
@@ -85,21 +92,28 @@ export function collectIssues(input: {
           app: "CareIQ to CareCircle",
           severity: "gap",
           title: "CareCircle flags A1C over 6.4 while CareIQ clinic poor control uses over 9",
-          detail: "The two apps use different A1C lines. ADA diagnosis uses 6.5 percent or higher. CMS122 poor control uses over 9 percent. A value between those lines can alert the family and not the clinic poor-control list.",
+          detail: "CareCircle uses its own A1C default of over 6.4. ADA diagnosis uses 6.5 percent or higher. CMS122 poor control uses over 9 percent.",
           evidence: `${reading.familyId} A1C ${reading.a1c}.`,
         });
       }
     }
   }
 
-  issues.push({
-    id: "careiq-clinic-threshold-shared-rule",
-    app: "CareIQ",
-    severity: "gap",
-    title: "An open clinic_threshold alert can hide a later glucose or BP threshold alert",
-    detail: "raiseAlertForReading skips a new noncritical alert when the same rule is already open for that patient. BP and glucose both use clinic_threshold, so an open BP threshold alert can prevent a later glucose threshold alert from being queued.",
-    evidence: "Observed in src/lib/clinic/alerts/queue.ts raiseAlertForReading.",
-  });
+  const glucoseMiss = input.readings.some((reading) =>
+    (reading.groundTruth.glucoseHighClinic || reading.groundTruth.glucoseVeryHigh || reading.groundTruth.glucoseLow) &&
+    !(input.clinics.flatMap((c) => ((c.alerts as { items?: Array<{ patientId: string; rule: string; reading: string }> }).items) || [])
+      .some((a) => a.patientId === reading.familyId && (a.rule.startsWith("glucose_") || (a.rule === "clinic_threshold" && !a.reading.includes("/"))))),
+  );
+  if (glucoseMiss) {
+    issues.push({
+      id: "careiq-clinic-threshold-shared-rule",
+      app: "CareIQ",
+      severity: "gap",
+      title: "An open clinic_threshold alert can hide a later glucose or BP threshold alert",
+      detail: "raiseAlertForReading skips a new noncritical alert when the same rule is already open for that patient. BP and glucose both use clinic_threshold.",
+      evidence: "A high or low glucose reading had no open CareIQ glucose alert while a clinic_threshold alert could already be open.",
+    });
+  }
 
   for (const family of input.families) {
     const get = input.circleGet.get(family.familyId);
@@ -127,9 +141,12 @@ export function collectIssues(input: {
   }
 
   const seen = new Set<string>();
-  return issues.filter((issue) => {
-    if (seen.has(issue.title)) return false;
-    seen.add(issue.title);
-    return true;
-  });
+  return {
+    issues: issues.filter((issue) => {
+      if (seen.has(issue.title)) return false;
+      seen.add(issue.title);
+      return true;
+    }),
+    probes,
+  };
 }

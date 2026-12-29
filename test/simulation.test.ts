@@ -37,11 +37,69 @@ test("isolation refuses a remote database host", () => {
   assert.doesNotThrow(() => assertLocalDatabaseUrl("postgres://sim:sim@127.0.0.1:5432/careiq_sim"));
 });
 
-test("daily report includes catches, sources, and an app issues section", () => {
+test("family scoring ignores historical CareCircle rows", () => {
+  const families = buildPopulation().filter((f) => f.familyId === "FAM-08");
+  const reading = generateDay(families[0], "2026-12-29", 29);
+  reading.systolic = 150;
+  reading.diastolic = 92;
+  reading.groundTruth.bpStage2 = true;
+  reading.groundTruth.problems = ["bp_stage2"];
+  const scores = scoreDay(
+    families,
+    [reading],
+    [{
+      clinicKey: "willowbend",
+      worklist: {},
+      gaps: {},
+      measures: {},
+      alerts: { items: [] },
+      followUps: [],
+      uds: { rows: [] },
+      circleRows: [],
+      ignoredKinds: [],
+      familyNotifyMisses: [],
+    }],
+    new Map([["FAM-08", [{ metric: "Clinic alert", fired_at: "2026-12-01T12:00:00.000Z" }]]]),
+  );
+  const family = scores.find((s) => s.problem === "family_alert");
+  assert.equal(family?.kind, "miss");
+});
+
+test("high glucose misses cite a high glucose source, not a hypoglycemia page", () => {
+  const families = buildPopulation().filter((f) => f.familyId === "FAM-06");
+  const reading = generateDay(families[0], "2026-12-29", 29);
+  reading.glucose = 200;
+  reading.groundTruth.glucoseHighClinic = true;
+  reading.groundTruth.problems = ["glucose_high"];
+  const scores = scoreDay(
+    families,
+    [reading],
+    [{
+      clinicKey: "willowbend",
+      worklist: {},
+      gaps: {},
+      measures: {},
+      alerts: { items: [] },
+      followUps: [],
+      uds: { rows: [] },
+      circleRows: [],
+      ignoredKinds: [],
+      familyNotifyMisses: [],
+    }],
+    new Map(),
+  );
+  const miss = scores.find((s) => s.problem === "glucose");
+  assert.equal(miss?.kind, "miss");
+  assert.ok(miss?.sourceIds.includes("ada_soc6"));
+  assert.ok(miss?.sourceIds.includes("careiq_glucose_default"));
+  assert.equal(miss?.sourceIds.includes("ada_hypo"), false);
+});
+
+test("daily report includes catches, sources, app issues, and probe notes", () => {
   const families = buildPopulation();
   const readings = families.map((f) => generateDay(f, "2026-12-29", 29));
   const scores = scoreDay(families, readings, [], new Map());
-  const issues = collectIssues({
+  const collected = collectIssues({
     families,
     readings,
     clinics: [{
@@ -53,7 +111,7 @@ test("daily report includes catches, sources, and an app issues section", () => 
       followUps: [],
       uds: { rows: [] },
       circleRows: [],
-      ignoredKinds: [{ familyId: "FAM-01", requested: "steps", storedKind: "bp", status: 200 }],
+      ignoredKinds: [{ familyId: "PROBE-01", requested: "steps", storedKind: "bp", status: 200 }],
       familyNotifyMisses: [],
     }],
     circlePost: new Map(),
@@ -67,15 +125,17 @@ test("daily report includes catches, sources, and an app issues section", () => 
     readings,
     clinics: [],
     scores,
-    issues,
+    issues: collected.issues,
+    probes: collected.probes,
     familyAlerts: new Map(),
   });
   const md = renderMarkdown(report);
   assert.match(md, /SIMULATION ONLY/);
   assert.match(md, /## App issues/);
-  assert.match(md, /Heart rate, steps, sleep, and weight/);
+  assert.match(md, /## Simulation probe notes/);
+  assert.match(md, /unsupported clinic reading kinds/);
   assert.match(md, /https:\/\/www\.cdc\.gov\/nchs\/products\/databriefs\/db511\.htm/);
   assert.doesNotMatch(md, /\u2014/);
   assert.doesNotMatch(md, /\u2013/);
-  assert.ok(report.appIssues.length >= 1);
+  assert.ok(report.probeNotes.length >= 1);
 });

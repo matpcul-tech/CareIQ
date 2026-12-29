@@ -14,3 +14,33 @@ jobs:
           node-version: 22
       - run: npm install --ignore-scripts
       - run: npm test
+
+  simulation:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: sim
+          POSTGRES_PASSWORD: sim
+          POSTGRES_DB: careiq_sim
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sim -d careiq_sim"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --ignore-scripts
+      - name: Run one short simulated day
+        env:
+          SIM_DATABASE_URL: postgres://sim:sim@127.0.0.1:5432/careiq_sim
+          SIM_SEED_DAYS: "1"
+          SIM_DAY: "2026-12-29"
+          CAREIQ_AI_ENABLED: ""
+        run: npm run sim:day

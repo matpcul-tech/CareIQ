@@ -18,7 +18,8 @@ import { buildReport, renderMarkdown } from "./report";
 import type pg from "pg";
 
 const CARE_OS_SHA = "8c9bd879650259a8576b572c814dc0b9c4069e1e";
-const SEED_DAYS = 30;
+const SEED_DAYS = Math.max(1, Number(process.env.SIM_SEED_DAYS || 30));
+const KEEP_DAYS = 45;
 
 interface RuntimeState {
   startDay: string;
@@ -259,7 +260,7 @@ async function runOneDay(opts: {
 
   const circlePost = new Map<string, { status: number; flagged: boolean; metrics: string[] }>();
   const circleGet = new Map<string, { status: number; metrics: string[] }>();
-  const familyAlerts = new Map<string, string[]>();
+  const familyAlerts = new Map<string, Array<{ metric: string; fired_at: string }>>();
   const workerErrors: string[] = [];
 
   for (const family of opts.families) {
@@ -270,6 +271,7 @@ async function runOneDay(opts: {
         ldl: reading.ldl,
         bp_systolic: reading.systolic,
         bp_diastolic: reading.diastolic,
+        glucose: reading.glucose,
       });
       if (posted?.error) workerErrors.push(String(posted.error));
       if (posted.error) workerErrors.push(String(posted.error));
@@ -287,9 +289,9 @@ async function runOneDay(opts: {
       if (got?.error) workerErrors.push(String(got.error));
       if (got.error) workerErrors.push(String(got.error));
       const alerts = Array.isArray(got.body?.alerts) ? got.body.alerts : [];
-      const metrics = alerts.map((a: { metric: string }) => a.metric);
-      circleGet.set(family.familyId, { status: got.status || 0, metrics });
-      familyAlerts.set(family.familyId, metrics);
+      const parsed = alerts.map((a: { metric: string; fired_at: string }) => ({ metric: a.metric, fired_at: a.fired_at }));
+      circleGet.set(family.familyId, { status: got.status || 0, metrics: parsed.map((a: { metric: string }) => a.metric) });
+      familyAlerts.set(family.familyId, parsed);
     } catch (err) {
       workerErrors.push((err as Error).message);
     }
@@ -299,7 +301,7 @@ async function runOneDay(opts: {
 
   const history = await opts.pool.query("select count(*)::int as n from public.sim_day");
   const scores = scoreDay(opts.families, readings, clinicResults, familyAlerts);
-  const issues = collectIssues({
+  const collected = collectIssues({
     families: opts.families,
     readings,
     clinics: clinicResults,
@@ -314,7 +316,8 @@ async function runOneDay(opts: {
     readings,
     clinics: clinicResults,
     scores,
-    issues,
+    issues: collected.issues,
+    probes: collected.probes,
     familyAlerts,
   });
   const md = renderMarkdown(report);
@@ -378,6 +381,11 @@ async function main() {
       cursor = addDays(cursor, 1);
       index += 1;
     }
+    const cutoff = addDays(today, -(KEEP_DAYS - 1));
+    await pool.query("delete from public.sim_day where day < $1", [cutoff]);
+    await pool.query("delete from public.sim_reading where day < $1", [cutoff]);
+    await pool.query("delete from public.care_circle_alerts where fired_at < $1::date", [cutoff]);
+    await pool.query("delete from public.phi_access_log where created_at < $1::date", [cutoff]);
   });
   } finally {
     stopWorker();

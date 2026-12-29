@@ -133,9 +133,7 @@
             "Blood Pressure",
             "Blood Pressure",
             "Blood Pressure",
-            "Blood Pressure",
-            "Home reading out of range",
-            "Clinic alert"
+            "Blood Pressure"
           ]
         },
         {
@@ -194,9 +192,7 @@
             "Blood Pressure",
             "Blood Pressure",
             "Blood Pressure",
-            "Blood Pressure",
-            "Home reading out of range",
-            "Clinic alert"
+            "Blood Pressure"
           ]
         },
         {
@@ -240,8 +236,7 @@
           "familyAlerts": [
             "A1C",
             "A1C",
-            "A1C",
-            "Clinic alert"
+            "A1C"
           ]
         },
         {
@@ -289,9 +284,7 @@
             "Blood Pressure",
             "Blood Pressure",
             "A1C",
-            "A1C",
-            "Home reading out of range",
-            "Clinic alert"
+            "A1C"
           ]
         },
         {
@@ -332,10 +325,7 @@
           ],
           "followUp": true,
           "familyAlerts": [
-            "A1C",
-            "Home reading out of range",
-            "Home reading out of range",
-            "Home reading out of range"
+            "A1C"
           ]
         },
         {
@@ -409,12 +399,7 @@
             "Blood Pressure",
             "Blood Pressure",
             "Blood Pressure",
-            "Blood Pressure",
-            "Home reading out of range",
-            "Home reading out of range",
-            "Home reading out of range",
-            "Home reading out of range",
-            "Clinic alert"
+            "Blood Pressure"
           ]
         },
         {
@@ -583,9 +568,7 @@
             "Blood Pressure",
             "Blood Pressure",
             "Blood Pressure",
-            "Blood Pressure",
-            "Home reading out of range",
-            "Clinic alert"
+            "Blood Pressure"
           ]
         },
         {
@@ -646,9 +629,7 @@
             "Blood Pressure",
             "Blood Pressure",
             "Blood Pressure",
-            "Blood Pressure",
-            "Home reading out of range",
-            "Clinic alert"
+            "Blood Pressure"
           ]
         },
         {
@@ -707,9 +688,7 @@
             "Blood Pressure",
             "Blood Pressure",
             "A1C",
-            "Blood Pressure",
-            "Home reading out of range",
-            "Clinic alert"
+            "Blood Pressure"
           ]
         },
         {
@@ -750,10 +729,7 @@
           ],
           "followUp": true,
           "familyAlerts": [
-            "A1C",
-            "Home reading out of range",
-            "Home reading out of range",
-            "Home reading out of range"
+            "A1C"
           ]
         },
         {
@@ -828,12 +804,7 @@
             "Blood Pressure",
             "Blood Pressure",
             "Blood Pressure",
-            "Blood Pressure",
-            "Home reading out of range",
-            "Home reading out of range",
-            "Home reading out of range",
-            "Home reading out of range",
-            "Clinic alert"
+            "Blood Pressure"
           ]
         },
         {
@@ -996,7 +967,7 @@
       "clinicKey": "willowbend",
       "kind": "catch",
       "problem": "family_alert",
-      "detail": "CareCircle family read returned: Blood Pressure, Home reading out of range, Clinic alert.",
+      "detail": "CareCircle fired today: Blood Pressure.",
       "sourceIds": [
         "aha_bp"
       ]
@@ -1017,7 +988,7 @@
       "clinicKey": "willowbend",
       "kind": "catch",
       "problem": "family_alert",
-      "detail": "CareCircle family read returned: Blood Pressure, Home reading out of range, Clinic alert.",
+      "detail": "CareCircle fired today: Blood Pressure.",
       "sourceIds": [
         "aha_bp"
       ]
@@ -1038,7 +1009,7 @@
       "clinicKey": "willowbend",
       "kind": "catch",
       "problem": "family_alert",
-      "detail": "CareCircle family read returned: Blood Pressure, Home reading out of range, Clinic alert.",
+      "detail": "CareCircle fired today: Blood Pressure.",
       "sourceIds": [
         "aha_bp"
       ]
@@ -1071,7 +1042,7 @@
       "clinicKey": "larkspur",
       "kind": "catch",
       "problem": "family_alert",
-      "detail": "CareCircle family read returned: Blood Pressure, Home reading out of range, Clinic alert.",
+      "detail": "CareCircle fired today: Blood Pressure.",
       "sourceIds": [
         "aha_bp"
       ]
@@ -1092,7 +1063,7 @@
       "clinicKey": "larkspur",
       "kind": "catch",
       "problem": "family_alert",
-      "detail": "CareCircle family read returned: Blood Pressure, Home reading out of range, Clinic alert.",
+      "detail": "CareCircle fired today: Blood Pressure.",
       "sourceIds": [
         "aha_bp"
       ]
@@ -1113,7 +1084,7 @@
       "clinicKey": "larkspur",
       "kind": "catch",
       "problem": "family_alert",
-      "detail": "CareCircle family read returned: A1C, Blood Pressure, Home reading out of range, Clinic alert.",
+      "detail": "CareCircle fired today: Blood Pressure.",
       "sourceIds": [
         "aha_bp"
       ]
@@ -1134,7 +1105,7 @@
       "clinicKey": "larkspur",
       "kind": "catch",
       "problem": "family_alert",
-      "detail": "CareCircle family read returned: Blood Pressure, Home reading out of range, Clinic alert.",
+      "detail": "CareCircle fired today: Blood Pressure.",
       "sourceIds": [
         "aha_bp"
       ]
@@ -1158,10 +1129,10 @@
       "clinicKey": "willowbend",
       "kind": "miss",
       "problem": "glucose",
-      "detail": "Ground truth glucose 200 mg/dL crossed a cited line and CareIQ has no open glucose alert.",
+      "detail": "Ground truth glucose 200 mg/dL crossed CareIQ clinic default high glucose line of 180 mg/dL, which matches the ADA postprandial goal of under 180 mg/dL and CareIQ has no open glucose alert.",
       "sourceIds": [
-        "ada_hypo",
-        "ada_soc6"
+        "ada_soc6",
+        "careiq_glucose_default"
       ]
     },
     {
@@ -1169,29 +1140,21 @@
       "clinicKey": "larkspur",
       "kind": "miss",
       "problem": "glucose",
-      "detail": "Ground truth glucose 198 mg/dL crossed a cited line and CareIQ has no open glucose alert.",
+      "detail": "Ground truth glucose 198 mg/dL crossed CareIQ clinic default high glucose line of 180 mg/dL, which matches the ADA postprandial goal of under 180 mg/dL and CareIQ has no open glucose alert.",
       "sourceIds": [
-        "ada_hypo",
-        "ada_soc6"
+        "ada_soc6",
+        "careiq_glucose_default"
       ]
     }
   ],
   "falseAlarms": [],
   "appIssues": [
     {
-      "id": "careiq-reading-kind-coerced",
-      "app": "CareIQ",
-      "severity": "gap",
-      "title": "Heart rate, steps, sleep, and weight are not clinic home reading types",
-      "detail": "The clinic HTTP reading action stores any kind other than glucose as bp. Simulated heart rate, steps, sleep, and weight posts were saved as blood pressure rows with the metric stuffed into systolic.",
-      "evidence": "4 coerced posts. Example: PROBE-01 requested heart_rate and stored kind bp."
-    },
-    {
       "id": "carecircle-glucose-ignored-FAM-06",
       "app": "CareCircle",
       "severity": "gap",
       "title": "CareCircle /api/alerts does not evaluate home glucose",
-      "detail": "The signed CareCircle intake evaluates A1C, LDL, and blood pressure. Home glucose is not part of that evaluate() function, so a low or high glucose day can miss the family intake path.",
+      "detail": "The simulation posted glucose to CareCircle /api/alerts. The signed intake evaluates A1C, LDL, and blood pressure only, so the glucose value was ignored.",
       "evidence": "FAM-06 glucose 200 mg/dL. CareCircle metrics: none."
     },
     {
@@ -1199,7 +1162,7 @@
       "app": "CareCircle",
       "severity": "gap",
       "title": "CareCircle alert intake uses strict greater-than 140/90",
-      "detail": "CareIQ clinic thresholds flag BP at or above 140/90. CareCircle /api/alerts flags only values over 140 systolic or over 90 diastolic, so a 140/90 reading can alert the clinic and not the family intake path.",
+      "detail": "CareIQ clinic thresholds flag BP at or above 140/90. CareCircle /api/alerts flags only values over 140 systolic or over 90 diastolic.",
       "evidence": "FAM-14 BP 140/87. CareCircle flagged=false."
     },
     {
@@ -1207,14 +1170,22 @@
       "app": "CareIQ",
       "severity": "gap",
       "title": "An open clinic_threshold alert can hide a later glucose or BP threshold alert",
-      "detail": "raiseAlertForReading skips a new noncritical alert when the same rule is already open for that patient. BP and glucose both use clinic_threshold, so an open BP threshold alert can prevent a later glucose threshold alert from being queued.",
-      "evidence": "Observed in src/lib/clinic/alerts/queue.ts raiseAlertForReading."
+      "detail": "raiseAlertForReading skips a new noncritical alert when the same rule is already open for that patient. BP and glucose both use clinic_threshold.",
+      "evidence": "A high or low glucose reading had no open CareIQ glucose alert while a clinic_threshold alert could already be open."
+    }
+  ],
+  "probeNotes": [
+    {
+      "id": "probe-reading-kind-coerced",
+      "title": "Simulation probe: unsupported clinic reading kinds are stored as blood pressure",
+      "detail": "The clinic HTTP reading action stores any kind other than glucose as bp. The simulation posted heart rate, steps, sleep, and weight only as a probe. The clinic UI sends bp and glucose, so this is not scored as a normal user flow.",
+      "evidence": "4 probe posts. Example: PROBE-01 requested heart_rate and stored kind bp."
     }
   ],
   "sources": {
     "nhanes_htn": {
       "id": "nhanes_htn",
-      "label": "CDC NCHS Data Brief 511. Hypertension prevalence, awareness, treatment, and control among adults, August 2021 to August 2023. Crude adult prevalence 47.7 percent. Age 18 to 39: 23.4 percent. Age 40 to 59: 52.5 percent. Age 60 and older: 71.6 percent. Hypertension defined as SBP at least 130 or DBP at least 80, or BP medication.",
+      "label": "CDC NCHS Data Brief 511. Hypertension prevalence, awareness, treatment, and control among adults, August 2021 to August 2023. Crude adult prevalence 47.7 percent.",
       "url": "https://www.cdc.gov/nchs/products/databriefs/db511.htm"
     },
     "cdc_dm": {
@@ -1242,26 +1213,41 @@
       "label": "American Diabetes Association. Low blood glucose is usually below 70 mg/dL.",
       "url": "https://diabetes.org/living-with-diabetes/treatment-care/hypoglycemia"
     },
+    "ada_hyper": {
+      "id": "ada_hyper",
+      "label": "American Diabetes Association. Hyperglycemia page. If blood glucose is above 240 mg/dL, check urine for ketones.",
+      "url": "https://diabetes.org/living-with-diabetes/treatment-care/hyperglycemia"
+    },
     "ada_soc6": {
       "id": "ada_soc6",
-      "label": "ADA Standards of Care, Section 6, Glycemic Goals and Hypoglycemia. Level 1 hypoglycemia is below 70 and at least 54 mg/dL. Level 2 is below 54 mg/dL. PMC summary of the 2024 standards.",
+      "label": "ADA Standards of Care, Section 6. Level 2 hypoglycemia is below 54 mg/dL. Peak postprandial capillary plasma glucose goal for many nonpregnant adults is below 180 mg/dL. CGM time above range uses readings above 180 mg/dL.",
       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11040020/",
       "pmid": "PMC11040020"
     },
+    "careiq_glucose_default": {
+      "id": "careiq_glucose_default",
+      "label": "CareIQ clinic default in src/lib/clinic/logic.ts. Home glucose high default is 180 mg/dL and low default is 70 mg/dL. This is an app default, not a published diagnostic cutoff.",
+      "url": "https://github.com/matpcul-tech/CareIQ/blob/main/src/lib/clinic/logic.ts"
+    },
+    "careiq_glucose_very_high": {
+      "id": "careiq_glucose_very_high",
+      "label": "CareIQ alert rule in src/lib/clinic/alerts/rules.ts. Glucose over 300 mg/dL is the app's very high rule. No public page reviewed for this report states 300 mg/dL as that exact cutoff.",
+      "url": "https://github.com/matpcul-tech/CareIQ/blob/main/src/lib/clinic/alerts/rules.ts"
+    },
+    "carecircle_a1c_default": {
+      "id": "carecircle_a1c_default",
+      "label": "CareCircle /api/alerts flags A1C over 6.4. That is a CareCircle app default. ADA diagnosis uses 6.5 percent or higher.",
+      "url": "https://github.com/matpcul-tech/care-os/blob/main/src/app/api/alerts/route.ts"
+    },
     "cms122": {
       "id": "cms122",
-      "label": "CMS122v14 Diabetes: Glycemic Status Assessment Greater Than 9 percent. eCQI Resource Center, 2026 performance period.",
+      "label": "CMS122v14 Diabetes: Glycemic Status Assessment Greater Than 9 percent.",
       "url": "https://ecqi.healthit.gov/ecqm/ec/2026/cms0122v14"
     },
     "cms165": {
       "id": "cms165",
-      "label": "CMS165v14 Controlling High Blood Pressure. Numerator uses most recent BP below 140 systolic and below 90 diastolic.",
+      "label": "CMS165v14 Controlling High Blood Pressure. Controlled means most recent BP below 140 systolic and below 90 diastolic.",
       "url": "https://ecqi.healthit.gov/ecqm/ec/2026/cms0165v14"
-    },
-    "uspstf_bp": {
-      "id": "uspstf_bp",
-      "label": "USPSTF hypertension screening in adults 18 years or older. Grade A.",
-      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/hypertension-in-adults-screening"
     },
     "uspstf_crc": {
       "id": "uspstf_crc",
@@ -1280,7 +1266,7 @@
     },
     "cdc_sleep": {
       "id": "cdc_sleep",
-      "label": "CDC About Sleep. Adults 18 to 60: 7 or more hours. Adults 61 to 64: 7 to 9 hours. Adults 65 and older: 7 to 8 hours.",
+      "label": "CDC About Sleep. Adults 18 to 60: 7 or more hours.",
       "url": "https://www.cdc.gov/sleep/about/index.html"
     }
   }
