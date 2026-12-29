@@ -6,7 +6,7 @@ import { PREVENT_SOURCE, preventTotalCvd10 } from "@/lib/prevent";
 import { USPSTF_SOURCE, uspstfList } from "@/lib/uspstf";
 import { CORE_PANEL_CLINICIAN_REVIEWED, CORE_PANEL_STATUS_LABEL, type CorePanelItem } from "@/lib/core-panel";
 import { LE8_NOT_DIAGNOSIS, LE8_TITLE, le8Summary, scoreLe8, type Le8Result } from "@/lib/le8";
-import { answerLocally, buildHealthNarrative, buildMealPlan, buildWeeklyPlan, SUGGESTED_QUESTIONS } from "@/lib/local-health";
+import { answerLocally, buildHealthNarrative, buildMealPlan, buildWeeklyPlan, SUGGESTED_QUESTIONS, type BpAlertSignal, type RecentBpReading } from "@/lib/local-health";
 import WearableUpload from "@/components/WearableUpload";
 import { SafetyDisclaimer, SyncSourceList, useNow } from "@/components/SyncStatus";
 import { lastSyncedText, newestSync, syncFreshness, type SyncSource } from "@/lib/sync-status";
@@ -268,6 +268,16 @@ export interface ClinicalData {
   recordedConditions?: string[];
   /** Inputs for the local weekly activity plan. Missing values stay missing. */
   activity?: { ageYears?: number; bmi?: number; moderateMinutesPerWeek?: number; vigorousMinutesPerWeek?: number };
+  /**
+   * Recent blood pressure from home readings, wearable days, clinic snapshots,
+   * and alerts for this patient. Loaded on the server for the signed in patient.
+   */
+  recentBp?: {
+    readings: RecentBpReading[];
+    alerts: BpAlertSignal[];
+    unavailable?: boolean;
+    asOfDate?: string;
+  };
   heartHealth?: Le8Result;
   glucoseNote?: string | null;
   kdigoNote?: string | null;
@@ -343,6 +353,10 @@ function WorkoutPlan() {
     vigorousMinutesPerWeek: data.activity?.vigorousMinutesPerWeek,
     dailySteps: hasWear ? data.wearSteps7Day : undefined,
     dailyHeartRate: hasWear ? data.wearHr7Day : undefined,
+    recentBpReadings: data.recentBp?.readings,
+    bpAlerts: data.recentBp?.alerts,
+    recentBpUnavailable: data.recentBp?.unavailable,
+    asOfDate: data.recentBp?.asOfDate,
   });
   if (plan.status === "contact_care_team") {
     return (

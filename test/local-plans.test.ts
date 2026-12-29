@@ -67,6 +67,9 @@ test("workout and meal cards do not call the shield", async () => {
   const workout = src.slice(src.indexOf("function WorkoutPlan"), src.indexOf("function MealPlan"));
   const meal = src.slice(src.indexOf("function MealPlan"), src.indexOf("function dc"));
   assert.match(workout, /buildWeeklyPlan/);
+  assert.match(workout, /recentBpReadings/);
+  assert.match(workout, /bpAlerts/);
+  assert.match(workout, /recentBpUnavailable/);
   assert.match(meal, /buildMealPlan/);
   assert.equal(workout.includes("fetch("), false);
   assert.equal(meal.includes("fetch("), false);

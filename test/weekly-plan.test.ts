@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
-import { bpCategory, buildWeeklyPlan, DISCLAIMER, stepGoalFrom, wordingProblems } from "../src/lib/local-health";
+import { BP_CRISIS_LOOKBACK_DAYS, bpCategory, buildWeeklyPlan, DISCLAIMER, stepGoalFrom, wordingProblems } from "../src/lib/local-health";
 
 // Synthetic values only.
 const base = { ageYears: 45, bmi: 24, moderateMinutesPerWeek: 60 };
@@ -55,6 +55,103 @@ test("very high bp shows no plan and a contact now message", () => {
   assert.match(p.text, /911/);
 });
 
+test("a critical reading yesterday followed by 147/90 today holds the plan", () => {
+  const p = buildWeeklyPlan({
+    ...base,
+    bpSystolic: 147,
+    bpDiastolic: 90,
+    asOfDate: "2026-12-29",
+    recentBpReadings: [
+      { systolic: 191, diastolic: 120, recordedOn: "2026-12-28", source: "clinic home reading" },
+      { systolic: 147, diastolic: 90, recordedOn: "2026-12-29", source: "clinic home reading" },
+    ],
+  });
+  assert.equal(p.status, "contact_care_team");
+  assert.equal(p.days.length, 0);
+  assert.match(p.urgentMessage || "", /recent very high reading means the care team should clear exercise first/);
+  assert.match(p.text, /191\/120/);
+  assert.doesNotMatch(p.text, /Brisk walk/);
+});
+
+test("an unresolved critical BP alert holds the plan", () => {
+  const p = buildWeeklyPlan({
+    ...base,
+    bpSystolic: 147,
+    bpDiastolic: 90,
+    asOfDate: "2026-12-29",
+    recentBpReadings: [{ systolic: 147, diastolic: 90, recordedOn: "2026-12-29" }],
+    bpAlerts: [{
+      severity: "critical",
+      status: "acknowledged",
+      readingKind: "bp",
+      rule: "bp_crisis",
+      systolic: 191,
+      diastolic: 120,
+      recordedOn: "2026-12-28",
+    }],
+  });
+  assert.equal(p.status, "contact_care_team");
+  assert.equal(p.days.length, 0);
+  assert.match(p.urgentMessage || "", /unresolved critical blood pressure alert/);
+  assert.match(p.urgentMessage || "", /care team should clear exercise first/);
+});
+
+test("a critical reading outside the window and resolved does not hold the plan", () => {
+  const outside = "2026-12-01";
+  assert.ok(BP_CRISIS_LOOKBACK_DAYS < 28);
+  const p = buildWeeklyPlan({
+    ...base,
+    bpSystolic: 147,
+    bpDiastolic: 90,
+    asOfDate: "2026-12-29",
+    recentBpReadings: [
+      { systolic: 191, diastolic: 120, recordedOn: outside, source: "clinic home reading" },
+      { systolic: 147, diastolic: 90, recordedOn: "2026-12-29" },
+    ],
+    bpAlerts: [{
+      severity: "critical",
+      status: "resolved",
+      readingKind: "bp",
+      rule: "bp_crisis",
+      systolic: 191,
+      diastolic: 120,
+      recordedOn: outside,
+    }],
+  });
+  assert.equal(p.status, "plan");
+  assert.ok(p.days.length === 7);
+  assert.ok(p.days.some((d) => /Brisk walk/.test(d.activity)));
+});
+
+test("normal patients keep the current plan", () => {
+  const p = buildWeeklyPlan({ ...base, bpSystolic: 118, bpDiastolic: 76, asOfDate: "2026-12-29" });
+  assert.equal(p.status, "plan");
+  assert.equal(p.days.length, 7);
+  const withQuietHome = buildWeeklyPlan({
+    ...base,
+    bpSystolic: 118,
+    bpDiastolic: 76,
+    asOfDate: "2026-12-29",
+    recentBpReadings: [{ systolic: 122, diastolic: 78, recordedOn: "2026-12-28" }],
+    bpAlerts: [],
+  });
+  assert.equal(withQuietHome.status, "plan");
+  assert.equal(withQuietHome.text, buildWeeklyPlan({ ...base, bpSystolic: 118, bpDiastolic: 76, asOfDate: "2026-12-29" }).text);
+});
+
+test("unloadable recent readings fail safe and hold the plan", () => {
+  const p = buildWeeklyPlan({
+    ...base,
+    bpSystolic: 118,
+    bpDiastolic: 76,
+    recentBpUnavailable: true,
+  });
+  assert.equal(p.status, "contact_care_team");
+  assert.equal(p.days.length, 0);
+  assert.match(p.urgentMessage || "", /could not be loaded/);
+  assert.match(p.urgentMessage || "", /care team should clear exercise first/);
+});
+
 test("missing data is listed and never filled in", () => {
   const p = buildWeeklyPlan({});
   assert.equal(p.bpCategory, "missing");
@@ -93,6 +190,8 @@ test("copy passes wording rules and has no banned phrases", async () => {
   const inputs = [
     {}, { ...base, bpSystolic: 135, bpDiastolic: 80 }, { ...base, bpSystolic: 190, bpDiastolic: 125 },
     { ...base, ageYears: 80, bmi: 17, dailySteps: [3000], dailyHeartRate: [105] },
+    { ...base, bpSystolic: 147, bpDiastolic: 90, asOfDate: "2026-12-29", recentBpReadings: [{ systolic: 191, diastolic: 120, recordedOn: "2026-12-28" }] },
+    { ...base, bpSystolic: 118, bpDiastolic: 76, recentBpUnavailable: true },
   ];
   for (const input of inputs) {
     const t = buildWeeklyPlan(input).text;

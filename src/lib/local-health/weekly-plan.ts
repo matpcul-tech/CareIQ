@@ -13,6 +13,11 @@
  *   120/80, elevated 120 to 129 with diastolic under 80, stage 1 130 to 139
  *   or 80 to 89, stage 2 at or above 140 or 90. A reading at or above 180 or
  *   120 is treated here as a reason to contact the care team now, with no plan.
+ * - Recent critical readings: the current lab value is not enough. A reading
+ *   at or above 180 systolic or 120 diastolic from any stored source in the
+ *   lookback window, or an unresolved critical blood pressure alert, holds
+ *   the plan. BP_CRISIS_LOOKBACK_DAYS is an app default. A clinician should
+ *   review it. It is not a published guideline cutoff.
  *
  * Every number shown comes from data on file or from the guideline targets.
  * When a value is missing the plan says so and never fills one in.
@@ -22,6 +27,24 @@ import { DISCLAIMER } from "./wording";
 
 export type BpCategory = "normal" | "elevated" | "stage1" | "stage2" | "very_high" | "missing";
 export type Intensity = "rest" | "light" | "moderate" | "vigorous";
+
+export interface RecentBpReading {
+  systolic: number;
+  diastolic: number;
+  /** Calendar day of the reading, YYYY-MM-DD. Missing dates are treated as recent. */
+  recordedOn?: string | null;
+  source?: string;
+}
+
+export interface BpAlertSignal {
+  severity: "critical" | "high" | "informational";
+  status: "new" | "acknowledged" | "resolved";
+  readingKind?: "bp" | "glucose" | null;
+  rule?: string | null;
+  systolic?: number | null;
+  diastolic?: number | null;
+  recordedOn?: string | null;
+}
 
 export interface WeeklyPlanInput {
   bpSystolic?: number | null;
@@ -36,6 +59,17 @@ export interface WeeklyPlanInput {
   dailySteps?: number[] | null;
   /** Daily heart rate values from an uploaded wearable summary. */
   dailyHeartRate?: number[] | null;
+  /** Home, wearable, clinic snapshot, and other stored blood pressure readings. */
+  recentBpReadings?: RecentBpReading[] | null;
+  /** Clinic alerts for this patient. Unresolved critical BP alerts hold the plan. */
+  bpAlerts?: BpAlertSignal[] | null;
+  /**
+   * True when recent readings or alerts could not be loaded. Fail safe: hold
+   * the plan rather than assume there was no critical reading.
+   */
+  recentBpUnavailable?: boolean | null;
+  /** Calendar day used for the lookback. Defaults to today in UTC. */
+  asOfDate?: string | null;
 }
 
 export interface PlanDay {
@@ -65,6 +99,13 @@ export interface WeeklyPlan {
 }
 
 export const WEEKLY_TARGET_MINUTES = 150;
+/**
+ * App default lookback for a critical blood pressure reading (180 systolic or
+ * 120 diastolic). A clinician should review this window. It is not a published
+ * guideline cutoff. Fourteen days covers a typical follow up after a very high
+ * reading and is longer than the 7 day window used for repeated stage 2 alerts.
+ */
+export const BP_CRISIS_LOOKBACK_DAYS = 14;
 /** Careful starting week when activity on file is low or missing. */
 export const START_LOW_MINUTES = 60;
 /** Weekly build step. HHS advises small, gradual increases. */
@@ -76,6 +117,15 @@ export const OLDER_ADULT_AGE = 65;
 
 export const URGENT_MESSAGE =
   "Your blood pressure on file is 180/120 or higher. Please contact your care team now before doing any exercise. If you also notice chest pain, shortness of breath, back pain, numbness, weakness, trouble speaking, or a change in vision, call 911.";
+
+export const URGENT_RECENT_MESSAGE =
+  "A recent blood pressure reading was 180/120 or higher. A recent very high reading means the care team should clear exercise first. Please contact your care team now before doing any exercise. If you also notice chest pain, shortness of breath, back pain, numbness, weakness, trouble speaking, or a change in vision, call 911.";
+
+export const URGENT_ALERT_MESSAGE =
+  "There is an unresolved critical blood pressure alert. A recent very high reading means the care team should clear exercise first. Please contact your care team now before doing any exercise. If you also notice chest pain, shortness of breath, back pain, numbness, weakness, trouble speaking, or a change in vision, call 911.";
+
+export const URGENT_UNAVAILABLE_MESSAGE =
+  "Recent blood pressure readings could not be loaded. The care team should clear exercise first until those readings can be checked. Please contact your care team now before doing any exercise. If you also notice chest pain, shortness of breath, back pain, numbness, weakness, trouble speaking, or a change in vision, call 911.";
 
 const TALK = {
   light: "Light: easy breathing, you can sing. About 2 to 3 on a 0 to 10 effort scale.",
@@ -94,6 +144,60 @@ export function bpCategory(sys?: number | null, dia?: number | null): BpCategory
   if (sys >= 130 || dia >= 80) return "stage1";
   if (sys >= 120) return "elevated";
   return "normal";
+}
+
+function utcToday(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function daysApart(laterIso: string, earlierIso: string): number | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(laterIso) || !/^\d{4}-\d{2}-\d{2}$/.test(earlierIso)) return null;
+  const later = Date.parse(laterIso + "T00:00:00Z");
+  const earlier = Date.parse(earlierIso + "T00:00:00Z");
+  if (Number.isNaN(later) || Number.isNaN(earlier)) return null;
+  return Math.round((later - earlier) / 86400000);
+}
+
+/** Undated, unreadable, or future dates count as recent so the hold stays conservative. */
+export function readingInLookback(
+  recordedOn: string | null | undefined,
+  asOf: string,
+  windowDays = BP_CRISIS_LOOKBACK_DAYS,
+): boolean {
+  if (!recordedOn) return true;
+  const days = daysApart(asOf, recordedOn);
+  if (days === null) return true;
+  if (days < 0) return true;
+  return days <= windowDays;
+}
+
+export function isCriticalBp(sys?: number | null, dia?: number | null): boolean {
+  return bpCategory(sys, dia) === "very_high";
+}
+
+export function isUnresolvedCriticalBpAlert(alert: BpAlertSignal): boolean {
+  if (alert.severity !== "critical" || alert.status === "resolved") return false;
+  if (alert.readingKind === "glucose") return false;
+  if (alert.readingKind === "bp" || alert.rule === "bp_crisis") return true;
+  // Kind unknown: hold if the stored numbers are critical, otherwise fail safe.
+  if (isCriticalBp(alert.systolic, alert.diastolic)) return true;
+  return alert.readingKind == null && alert.rule == null;
+}
+
+export function wearableBpReadings(
+  metrics: Array<{ date?: string; bpSystolic?: number; bpDiastolic?: number }> | null | undefined,
+): RecentBpReading[] {
+  const out: RecentBpReading[] = [];
+  for (const row of metrics ?? []) {
+    if (!finite(row.bpSystolic) || !finite(row.bpDiastolic)) continue;
+    out.push({
+      systolic: row.bpSystolic,
+      diastolic: row.bpDiastolic,
+      recordedOn: row.date ?? null,
+      source: "wearable",
+    });
+  }
+  return out;
 }
 
 const BP_LABEL: Record<BpCategory, string> = {
@@ -119,18 +223,18 @@ export function stepGoalFrom(avg: number | null): number | null {
 
 const round5 = (n: number) => Math.max(5, Math.round(n / 5) * 5);
 
-function urgentPlan(sys: number, dia: number): WeeklyPlan {
+function urgentPlan(message: string, basedOn: string[], readingLine: string | null): WeeklyPlan {
   const text = [
     "Contact your care team now.",
-    `Blood pressure on file: ${sys}/${dia}.`,
-    URGENT_MESSAGE,
+    readingLine,
+    message,
     "No exercise plan is shown until your care team says it is safe.",
     DISCLAIMER,
-  ].join("\n\n");
+  ].filter((line): line is string => Boolean(line)).join("\n\n");
   return {
     status: "contact_care_team",
     bpCategory: "very_high",
-    urgentMessage: URGENT_MESSAGE,
+    urgentMessage: message,
     days: [],
     weeklyMinutes: 0,
     weeklyTarget: WEEKLY_TARGET_MINUTES,
@@ -138,15 +242,70 @@ function urgentPlan(sys: number, dia: number): WeeklyPlan {
     stepGoal: null,
     averageSteps: null,
     safety: [],
-    basedOn: [`Blood pressure ${sys}/${dia}`],
+    basedOn,
     missing: [],
     text,
   };
 }
 
+function recentCriticalReading(input: WeeklyPlanInput, asOf: string): RecentBpReading | null {
+  for (const reading of input.recentBpReadings ?? []) {
+    if (!isCriticalBp(reading.systolic, reading.diastolic)) continue;
+    if (readingInLookback(reading.recordedOn, asOf)) return reading;
+  }
+  return null;
+}
+
+function unresolvedCriticalBpAlert(input: WeeklyPlanInput): BpAlertSignal | null {
+  for (const alert of input.bpAlerts ?? []) {
+    if (isUnresolvedCriticalBpAlert(alert)) return alert;
+  }
+  return null;
+}
+
 export function buildWeeklyPlan(input: WeeklyPlanInput): WeeklyPlan {
   const bp = bpCategory(input.bpSystolic, input.bpDiastolic);
-  if (bp === "very_high") return urgentPlan(input.bpSystolic as number, input.bpDiastolic as number);
+  if (bp === "very_high") {
+    return urgentPlan(
+      URGENT_MESSAGE,
+      [`Blood pressure ${input.bpSystolic}/${input.bpDiastolic}`],
+      `Blood pressure on file: ${input.bpSystolic}/${input.bpDiastolic}.`,
+    );
+  }
+
+  const asOf = typeof input.asOfDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(input.asOfDate)
+    ? input.asOfDate
+    : utcToday();
+
+  if (input.recentBpUnavailable) {
+    return urgentPlan(
+      URGENT_UNAVAILABLE_MESSAGE,
+      ["Recent blood pressure readings could not be loaded"],
+      null,
+    );
+  }
+
+  const openAlert = unresolvedCriticalBpAlert(input);
+  if (openAlert) {
+    const readingLine = isCriticalBp(openAlert.systolic, openAlert.diastolic)
+      ? `Blood pressure on the alert: ${openAlert.systolic}/${openAlert.diastolic}.`
+      : null;
+    return urgentPlan(
+      URGENT_ALERT_MESSAGE,
+      ["Unresolved critical blood pressure alert"],
+      readingLine,
+    );
+  }
+
+  const recent = recentCriticalReading(input, asOf);
+  if (recent) {
+    const when = recent.recordedOn ? ` on ${recent.recordedOn}` : "";
+    return urgentPlan(
+      URGENT_RECENT_MESSAGE,
+      [`Recent blood pressure ${recent.systolic}/${recent.diastolic}${when}`],
+      `Recent blood pressure: ${recent.systolic}/${recent.diastolic}${when}.`,
+    );
+  }
 
   const missing: string[] = [];
   const basedOn: string[] = [];
