@@ -7,6 +7,7 @@ import { smsEnvFromProcess } from "@/lib/clinic/sms";
 import { toPublicClinicPayload } from "@/lib/clinic/public-payload";
 import { SupabaseClinicStore } from "@/lib/clinic/supabase-store";
 import { readClinicActor } from "@/lib/clinic/token";
+import { clinicAccess } from "@/lib/access-log";
 import { auditAlerts } from "@/lib/clinic/alerts/audit-adapter";
 import { SupabaseAlertQueueStore } from "@/lib/clinic/alerts/supabase-queue-store";
 import { SupabaseCircleAlertSink } from "@/lib/circle-alerts/supabase-sink";
@@ -36,6 +37,7 @@ async function respond(req: NextRequest) {
     const response = await handleClinicHttp(req, {
       store,
       actor,
+      access: clinicAccess(actor),
       smsEnv: smsEnvFromProcess(),
       asOf: new Date().toISOString().slice(0, 10),
       hashStaffEmail: (email) => hashEmail(email),

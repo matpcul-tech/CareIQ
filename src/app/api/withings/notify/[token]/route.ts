@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { systemChanged } from "@/lib/access-log";
 import { getServiceClient } from "@/lib/supabase-server";
 import type { FetchLike } from "@/lib/withings/api";
 import { readWithingsConfig } from "@/lib/withings/config";
@@ -58,6 +59,7 @@ export async function POST(req: NextRequest, ctx: { params: { token: string } })
       handleNotification(payload, { cfg: g.cfg, store, fetchImpl: fetch as unknown as FetchLike }),
       RESPONSE_BUDGET_MS,
     );
+    await systemChanged("withings_readings");
   } catch {
     // Logged nowhere with user data on purpose. The next notify pulls again.
   }

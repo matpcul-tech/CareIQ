@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { handleCircleAlertInbound } from "@/lib/circle-alerts/inbound";
+import { systemChanged } from "@/lib/access-log";
 import { SupabaseCircleMemberDirectory } from "@/lib/circle-alerts/supabase-delivery";
 
 export const runtime = "nodejs";
@@ -20,6 +21,7 @@ export async function POST(req: NextRequest) {
       },
       new SupabaseCircleMemberDirectory(),
     );
+    if (result.status === 200) await systemChanged("family_text_reply");
     return new NextResponse(result.body || null, {
       status: result.status,
       headers: { "content-type": "text/xml", "cache-control": "private, no-store" },

@@ -1,3 +1,4 @@
+import { noAccessLog } from "../src/lib/clinic/access";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -269,14 +270,14 @@ test("clinic http requires an actor and masks the model payload", async () => {
   const open = await handleClinicHttp(new Request("http://localhost/api/clinic?view=worklist"), {
     store,
     actor: null,
-    smsEnv: {},
+    access: noAccessLog, smsEnv: {},
     asOf: AS_OF,
   });
   assert.equal(open.status, 401);
   const listed = await handleClinicHttp(new Request("http://localhost/api/clinic?view=worklist"), {
     store,
     actor: staff,
-    smsEnv: {},
+    access: noAccessLog, smsEnv: {},
     asOf: AS_OF,
   });
   assert.equal(listed.status, 200);
@@ -293,7 +294,7 @@ test("clinic http requires an actor and masks the model payload", async () => {
   }), {
     store,
     actor: { kind: "patient", patientId: "patient-synthetic" },
-    smsEnv: {},
+    access: noAccessLog, smsEnv: {},
     asOf: AS_OF,
   });
   assert.equal(named.status, 200);
@@ -307,7 +308,7 @@ test("clinic http requires an actor and masks the model payload", async () => {
   }), {
     store,
     actor: { kind: "patient", patientId: "patient-synthetic" },
-    smsEnv: {},
+    access: noAccessLog, smsEnv: {},
     asOf: AS_OF,
   });
   assert.equal(posted.status, 200);
@@ -317,7 +318,7 @@ test("clinic http requires an actor and masks the model payload", async () => {
   }), {
     store,
     actor: staff,
-    smsEnv: {},
+    access: noAccessLog, smsEnv: {},
     asOf: AS_OF,
   });
   const insightBody = await insight.json();

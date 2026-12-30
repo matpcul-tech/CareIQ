@@ -68,7 +68,7 @@ async function setup() {
   return { deps, events, calls, actor, otherActor, clinicStore, staffId: s.id };
 }
 
-test("staff view and call logging; audit carries no patient id or note", async () => {
+test("staff view and call logging; the audit event names the charts and carries no note", async () => {
   const { deps, events, actor } = await setup();
   const v = await viewFollowUps(deps, actor, today);
   assert.ok(v.ok && v.data.open === 1);
@@ -76,7 +76,9 @@ test("staff view and call logging; audit carries no patient id or note", async (
   assert.ok(r.ok);
   const after = await viewFollowUps(deps, actor, today);
   assert.ok(after.ok && after.data.open === 0 && after.data.rows[0].lastCall?.staffName === "Synthetic CM");
-  assert.doesNotMatch(JSON.stringify(events), /SYN-|recheck/);
+  // chartMeta() turns these charts into row ids before anything is stored (access-log.test.ts).
+  assert.deepEqual(events.map((e) => e.charts), [["SYN-0001"], ["SYN-0001"], ["SYN-0001"]]);
+  assert.doesNotMatch(JSON.stringify(events), /recheck/);
   assert.ok(events.some((e) => e.action === "clinic.followups.call_logged" && e.outcome === "reached"));
 });
 

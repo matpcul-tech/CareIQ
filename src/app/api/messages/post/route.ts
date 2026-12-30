@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceClient } from "@/lib/supabase-server";
+import { patientChanged } from "@/lib/access-log";
 import { readSession } from "@/lib/session";
 
 export const runtime = "nodejs";
@@ -39,5 +40,6 @@ export async function POST(req: NextRequest) {
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
+  await patientChanged("family_message");
   return NextResponse.json({ message: data });
 }

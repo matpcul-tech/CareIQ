@@ -1,3 +1,4 @@
+import { noAccessLog } from "../src/lib/clinic/access";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -51,7 +52,7 @@ function assertNoValues(row: unknown, values: number[]) {
 test("out-of-range reading writes one in-app alert with type, severity, time, template only", async () => {
   const { store, queue, sink, patient } = await setup();
   const res = await handleClinicHttp(postReading(patient.id, { kind: "bp", systolic: 187, diastolic: 123 }), {
-    store, actor: { kind: "patient", patientId: PATIENT }, smsEnv: {} as never, asOf: "2026-11-02",
+    store, actor: { kind: "patient", patientId: PATIENT }, access: noAccessLog, smsEnv: {} as never, asOf: "2026-11-02",
     alertQueue: queue, circleAlerts: sink, nowIso: () => "2026-11-02T09:00:00Z",
   });
   assert.equal(res.status, 200);
@@ -70,7 +71,7 @@ test("out-of-range reading writes one in-app alert with type, severity, time, te
 test("clinic alert rule (threshold) maps to the clinic alert template, informational", async () => {
   const { store, queue, sink, patient } = await setup();
   await handleClinicHttp(postReading(patient.id, { kind: "glucose", glucose: 191 }), {
-    store, actor: { kind: "patient", patientId: PATIENT }, smsEnv: {} as never, asOf: "2026-11-02",
+    store, actor: { kind: "patient", patientId: PATIENT }, access: noAccessLog, smsEnv: {} as never, asOf: "2026-11-02",
     alertQueue: queue, circleAlerts: sink, nowIso: () => "2026-11-02T09:00:00Z",
   });
   assert.equal(sink.rows.length, 1);
@@ -82,7 +83,7 @@ test("clinic alert rule (threshold) maps to the clinic alert template, informati
 test("normal reading writes nothing; unlinked clinic patient writes nothing", async () => {
   const a = await setup();
   await handleClinicHttp(postReading(a.patient.id, { kind: "bp", systolic: 118, diastolic: 76 }), {
-    store: a.store, actor: { kind: "patient", patientId: PATIENT }, smsEnv: {} as never, asOf: "2026-11-02",
+    store: a.store, actor: { kind: "patient", patientId: PATIENT }, access: noAccessLog, smsEnv: {} as never, asOf: "2026-11-02",
     alertQueue: a.queue, circleAlerts: a.sink,
   });
   assert.equal(a.sink.rows.length, 0);
@@ -94,7 +95,7 @@ test("a failing in-app sink does not fail the reading", async () => {
   const { store, queue, patient } = await setup();
   const broken = { insert: async () => { throw new Error("down"); } };
   const res = await handleClinicHttp(postReading(patient.id, { kind: "bp", systolic: 190, diastolic: 100 }), {
-    store, actor: { kind: "patient", patientId: PATIENT }, smsEnv: {} as never, asOf: "2026-11-02",
+    store, actor: { kind: "patient", patientId: PATIENT }, access: noAccessLog, smsEnv: {} as never, asOf: "2026-11-02",
     alertQueue: queue, circleAlerts: broken,
   });
   assert.equal(res.status, 200);

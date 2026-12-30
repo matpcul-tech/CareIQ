@@ -44,6 +44,6 @@ The existing email invite on `/clinic` still works too.
   The pages set `Referrer-Policy: no-referrer` and clear the fragment from the address bar.
 - Redemption is atomic: one database update succeeds only if the token is unused and unexpired.
 - `/api/clinic/setup` and `/api/clinic/join` are limited to 5 requests per minute per IP and need the CSRF header.
-- Audit log entries record the action, success, and role kind only. No token, email, name, or clinic name.
+- Audit log entries record the action, success, role kind, and row ids (staff and clinic). No token, email, name, or clinic name.
 - Unknown, used, and expired links all get the same error message.
 - Revoke a staff member in the clinic store as before; invite links do not bypass revocation.

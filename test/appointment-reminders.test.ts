@@ -138,7 +138,9 @@ test("import is admin only; overview and dry run when sending is off; audit has 
   assert.equal(sends, 0);
   assert.equal((await dispatchToday(deps, staffActor, { today: "2026-11-02", clinicName: "C", sending: off, nowIso: "", localHour: 10, send: null })).ok, false);
   const log = events.join("\n");
-  assert.doesNotMatch(log, /SYN-|555|Rivera|Main Street/);
+  // The charts are turned into row ids before anything is stored (access-log.test.ts).
+  assert.match(log, /"charts":\["SYN-0001","SYN-0002"\]/);
+  assert.doesNotMatch(log, /555|Rivera|Main Street/);
 });
 
 test("dispatch sends only when on and in the send window, and logs so caps hold", async () => {

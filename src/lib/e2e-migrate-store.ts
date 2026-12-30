@@ -45,5 +45,7 @@ export function supabaseMigrateStore(): MigrateStore {
 }
 
 export function migrationAudit(sessionId: string): MigrationAudit {
-  return (e) => logAudit({ sessionId, action: e.action, dataType: "e2e_migration", success: e.success, metadata: e.metadata });
+  return async (e) => {
+    await logAudit({ sessionId, action: e.action, dataType: "e2e_migration", success: e.success, metadata: e.metadata });
+  };
 }

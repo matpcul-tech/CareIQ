@@ -34,7 +34,7 @@ Model calls are off unless the server flag `CAREIQ_AI_ENABLED` is exactly `true`
 - **Database:** Neon Postgres, accessed server-side with `@neondatabase/serverless` using `DATABASE_URL`.
 - **Sign-in:** sessions signed with `AUTH_SECRET`; existing password hashes are verified with bcryptjs.
 - **Encryption:** stored PHI is encrypted at rest with AES-256-GCM on the application server. The key is in the server environment. The patient-key (on-device) encryption path in `docs/` is behind a flag that is off, so it is not a live feature.
-- **Audit:** append-only audit log.
+- **Audit:** append-only access log. Every view and change of patient data records who, which clinic, which patients, and which screen. A staff view that cannot be logged is not shown. See `docs/ACCESS-LOG.md`.
 
 ## Run locally
 

@@ -1,3 +1,4 @@
+import { noAccessLog } from "../src/lib/clinic/access";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
@@ -82,7 +83,7 @@ test("a patient cannot invite staff or receive a staff token", async () => {
   }), {
     store,
     actor: { kind: "patient", patientId: "patient-1" },
-    smsEnv: {},
+    access: noAccessLog, smsEnv: {},
     asOf: AS_OF,
     hashStaffEmail: (email) => `hash:${email}`,
     sendStaffInvite: async () => {
@@ -140,7 +141,7 @@ test("clinic admin invite stays inside the admin clinic and does not return a to
   }), {
     store,
     actor: provider,
-    smsEnv: {},
+    access: noAccessLog, smsEnv: {},
     asOf: AS_OF,
     hashStaffEmail: (email) => `hash:${email}`,
     sendStaffInvite: async (email) => {
@@ -163,7 +164,7 @@ test("clinic admin invite stays inside the admin clinic and does not return a to
   }), {
     store,
     actor: provider,
-    smsEnv: {},
+    access: noAccessLog, smsEnv: {},
     asOf: AS_OF,
     hashStaffEmail: (email) => `hash:${email}`,
     sendStaffInvite: async (email) => {
@@ -203,7 +204,7 @@ test("staff routes do not cross clinics", async () => {
   const http = await handleClinicHttp(new Request("http://localhost/api/clinic?view=worklist"), {
     store,
     actor: actorA,
-    smsEnv: {},
+    access: noAccessLog, smsEnv: {},
     asOf: AS_OF,
   });
   const body = JSON.stringify(await http.json());

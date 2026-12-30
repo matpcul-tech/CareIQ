@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { AccessNotLogged, chartMeta } from "@/lib/access-log";
 import { logAudit } from "@/lib/audit";
 import { clinicCsrfFailure } from "@/lib/clinic/csrf";
 import { logFollowUpCall, viewFollowUps, type FollowUpDeps } from "@/lib/clinic/followups/logic";
@@ -28,8 +29,11 @@ async function setup(req: NextRequest) {
   const deps: FollowUpDeps = {
     clinicStore,
     calls: new SupabaseFollowUpCallStore(),
-    // Counts, role, and outcome only. No patient id, name, or note text.
-    audit: async (e) => logAudit({ sessionId, action: e.action, dataType: "clinic_followup", success: true, metadata: { metric_count: e.count, requester_role: e.actorRole, outcome: e.outcome ?? null } }),
+    // Counts, role, outcome, and patient row ids. No chart number, name, or note text.
+    audit: async (e) => {
+      const stored = await logAudit({ sessionId, action: e.action, dataType: "clinic_followup", success: true, metadata: { metric_count: e.count, requester_role: e.actorRole, outcome: e.outcome ?? null, ...(await chartMeta(e.clinicId ?? null, e.charts)) } });
+      if (!stored && e.action === "clinic.followups.viewed") throw new AccessNotLogged();
+    },
     signals: loadFollowUpSignals,
     now: () => new Date(),
   };

@@ -32,6 +32,7 @@ import {
   setClinicThresholds,
   tickWellness,
 } from "./actions";
+import { chartsIn, uuidOrNull, type ClinicAccessLog } from "./access";
 import type { Actor, CircleRole, StaffRole } from "./logic";
 import { parseInviteRole } from "./staff-auth";
 import type { StaffInviteDelivery } from "./staff-mail";
@@ -47,6 +48,8 @@ export interface ClinicHttpDeps {
   smsEnv: SmsEnv;
   fetchImpl?: typeof fetch;
   asOf: string;
+  /** Required, so no caller can leave the access log out by accident. */
+  access: ClinicAccessLog;
   hashStaffEmail?: (email: string) => string;
   alertQueue?: AlertQueueStore;
   alertAudit?: AlertAudit;
@@ -74,39 +77,19 @@ export async function handleClinicHttp(req: Request, deps: ClinicHttpDeps): Prom
   if (req.method === "GET") {
     const url = new URL(req.url);
     const view = url.searchParams.get("view") || "worklist";
-    if (view === "worklist") {
-      const result = await clinicWorklist(deps.store, actor, deps.asOf);
-      return json(result.ok ? result.data : { error: result.error }, result.ok ? 200 : result.status);
-    }
-    if (view === "measures") {
-      const result = await clinicMeasures(deps.store, actor, deps.asOf);
-      return json(result.ok ? result.data : { error: result.error }, result.ok ? 200 : result.status);
-    }
-    if (view === "scorecard") {
-      const result = await clinicScorecard(deps.store, actor, deps.asOf);
-      return json(result.ok ? result.data : { error: result.error }, result.ok ? 200 : result.status);
-    }
-    if (view === "gaps") {
-      const result = await clinicGaps(deps.store, actor, deps.asOf);
-      return json(result.ok ? result.data : { error: result.error }, result.ok ? 200 : result.status);
-    }
-    if (view === "tracking") {
-      const id = url.searchParams.get("clinicPatientId") || "";
-      const month = url.searchParams.get("month") || deps.asOf.slice(0, 7);
-      const result = await clinicTracking(deps.store, actor, id, month);
-      return json(result.ok ? result.data : { error: result.error }, result.ok ? 200 : result.status);
-    }
-    if (view === "circle") {
-      const id = url.searchParams.get("clinicPatientId") || "";
-      const result = await listCircle(deps.store, actor, id);
-      return json(result.ok ? result.data : { error: result.error }, result.ok ? 200 : result.status);
-    }
-    if (view === "messages") {
-      const id = url.searchParams.get("clinicPatientId") || "";
-      const result = await listConcerns(deps.store, actor, id);
-      return json(result.ok ? result.data : { error: result.error }, result.ok ? 200 : result.status);
-    }
-    return json({ error: "unknown view" }, 400);
+    const id = url.searchParams.get("clinicPatientId") || "";
+    const result = await readView(deps, actor, view, id, url.searchParams.get("month") || deps.asOf.slice(0, 7));
+    if (!result) return json({ error: "unknown view" }, 400);
+    const logged = await deps.access({
+      kind: "viewed",
+      view,
+      clinicPatientId: ONE_PATIENT_VIEWS.has(view) ? uuidOrNull(id) : null,
+      charts: result.ok ? chartsIn(result.data) : [],
+      success: result.ok,
+    });
+    if (!result.ok) return json({ error: result.error }, result.status);
+    if (!logged) return json({ error: NOT_RECORDED }, 503);
+    return json(result.data);
   }
   if (req.method !== "POST") return json({ error: "method not allowed" }, 405);
   const raw = await req.text();
@@ -119,8 +102,36 @@ export async function handleClinicHttp(req: Request, deps: ClinicHttpDeps): Prom
   }
   const action = typeof body.action === "string" ? body.action : "";
   const result = await dispatch(deps, actor, action, body);
+  if (!result.ok && result.error === UNKNOWN_ACTION) return json({ error: result.error }, result.status);
+  // Insight reads a patient's record. Everything else writes, and a saved reading or
+  // alert is never taken back because its log row failed: logAudit keeps a copy.
+  const reads = action === "insight";
+  const logged = await deps.access({
+    kind: reads ? "viewed" : "changed",
+    view: action,
+    clinicPatientId: uuidOrNull(body.clinicPatientId),
+    targetId: uuidOrNull(body.memberId) || uuidOrNull(body.eventId),
+    success: result.ok,
+  });
   if (!result.ok) return json({ error: result.error }, result.status);
+  if (reads && !logged) return json({ error: NOT_RECORDED }, 503);
   return json(result.data);
+}
+
+const UNKNOWN_ACTION = "unknown action";
+const NOT_RECORDED = "This view could not be recorded in the access log, so it was not opened. Try again.";
+const ONE_PATIENT_VIEWS = new Set(["tracking", "circle", "messages"]);
+
+/** Every view of patient data goes through here, so handleClinicHttp logs all of them in one place. */
+async function readView(deps: ClinicHttpDeps, actor: Actor, view: string, id: string, month: string) {
+  if (view === "worklist") return clinicWorklist(deps.store, actor, deps.asOf);
+  if (view === "measures") return clinicMeasures(deps.store, actor, deps.asOf);
+  if (view === "scorecard") return clinicScorecard(deps.store, actor, deps.asOf);
+  if (view === "gaps") return clinicGaps(deps.store, actor, deps.asOf);
+  if (view === "tracking") return clinicTracking(deps.store, actor, id, month);
+  if (view === "circle") return listCircle(deps.store, actor, id);
+  if (view === "messages") return listConcerns(deps.store, actor, id);
+  return null;
 }
 
 async function dispatch(
@@ -313,7 +324,7 @@ async function dispatch(
   if (action === "sms") {
     return notifySms(deps.store, actor, { clinicPatientId: id, env: deps.smsEnv, fetchImpl: deps.fetchImpl });
   }
-  return { ok: false as const, status: 400, error: "unknown action" };
+  return { ok: false as const, status: 400, error: UNKNOWN_ACTION };
 }
 
 function num(value: unknown): number | null {

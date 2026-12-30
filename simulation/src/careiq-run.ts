@@ -3,6 +3,7 @@
  * with in-memory stores. No live database, SMS, email, or model call.
  */
 
+import { noAccessLog } from "../../src/lib/clinic/access";
 import { handleClinicHttp } from "../../src/lib/clinic/http";
 import { MemoryClinicStore } from "../../src/lib/clinic/store";
 import { MemoryAlertQueueStore, listAlertQueue } from "../../src/lib/clinic/alerts/queue";
@@ -97,7 +98,7 @@ export async function openClinicRuntime(key: string, name: string, families: Fam
     }), {
       store,
       actor: patientActor,
-      smsEnv: {},
+      access: noAccessLog, smsEnv: {},
       asOf,
     });
     panelPatients.push({
@@ -223,7 +224,7 @@ async function probeIgnoredKinds(asOf: string): Promise<CareIqDayResult["ignored
       systolic: 70,
       diastolic: 0,
       recorded_on: asOf,
-    }), { store, actor, smsEnv: {}, asOf });
+    }), { store, actor, access: noAccessLog, smsEnv: {}, asOf });
     const stored = (await store.listReadings(saved[0].id)).slice(-1)[0];
     out.push({ familyId: "PROBE-01", requested: kind, storedKind: stored?.kind ?? null, status: res.status });
   }
@@ -246,7 +247,7 @@ export async function runCareIqDay(runtime: ClinicRuntime, readings: DayReading[
     const deps = {
       store: runtime.store,
       actor,
-      smsEnv: {},
+      access: noAccessLog, smsEnv: {},
       asOf,
       alertQueue: runtime.queue,
       circleAlerts: runtime.circle,
@@ -295,13 +296,13 @@ export async function runCareIqDay(runtime: ClinicRuntime, readings: DayReading[
   }
 
   const worklist = await handleClinicHttp(jsonReq("GET", "http://sim.local/api/clinic?view=worklist"), {
-    store: runtime.store, actor: runtime.staffActor, smsEnv: {}, asOf,
+    store: runtime.store, actor: runtime.staffActor, access: noAccessLog, smsEnv: {}, asOf,
   }).then((r) => r.json());
   const gaps = await handleClinicHttp(jsonReq("GET", "http://sim.local/api/clinic?view=gaps"), {
-    store: runtime.store, actor: runtime.staffActor, smsEnv: {}, asOf,
+    store: runtime.store, actor: runtime.staffActor, access: noAccessLog, smsEnv: {}, asOf,
   }).then((r) => r.json());
   const measures = await handleClinicHttp(jsonReq("GET", "http://sim.local/api/clinic?view=measures"), {
-    store: runtime.store, actor: runtime.staffActor, smsEnv: {}, asOf,
+    store: runtime.store, actor: runtime.staffActor, access: noAccessLog, smsEnv: {}, asOf,
   }).then((r) => r.json());
   const alerts = await listAlertQueue(runtime.queue, async () => {}, runtime.staffActor, { includeResolved: false });
   const uds = await viewUdsPanel(runtime.store, runtime.panel, runtime.staffActor, calendarYearPeriod(Number(asOf.slice(0, 4))));

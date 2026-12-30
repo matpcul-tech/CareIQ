@@ -1,3 +1,4 @@
+import { noAccessLog } from "../src/lib/clinic/access";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -90,7 +91,7 @@ test("raise, list sorted by severity then age, acknowledge and resolve with who,
   ]);
   // Audit events carry no reading values.
   assert.equal(/glucose|systolic|mg\/dL|"value"/.test(JSON.stringify(events)), false);
-  assert.deepEqual(Object.keys(events[0]).sort(), ["action", "actorRole", "alertId", "severity", "success"]);
+  assert.deepEqual(Object.keys(events[0]).sort(), ["action", "actorRole", "alertId", "clinicId", "clinicPatientId", "severity", "success"]);
 });
 
 test("open alert for the same rule is not duplicated unless critical", async () => {
@@ -180,13 +181,13 @@ test("home reading through the clinic API creates a queue alert; queue failure d
     method: "POST",
     body: JSON.stringify({ action: "reading", clinicPatientId: patient.id, kind: "bp", systolic: 182, diastolic: 110, recorded_on: "2026-11-02" }),
   }), deps);
-  const res = await post({ store, actor: patientActor, smsEnv: {} as never, asOf: "2026-11-02", alertQueue: queue, nowIso: () => "2026-11-02T09:00:00Z" });
+  const res = await post({ store, actor: patientActor, access: noAccessLog, smsEnv: {} as never, asOf: "2026-11-02", alertQueue: queue, nowIso: () => "2026-11-02T09:00:00Z" });
   assert.equal(res.status, 200);
   const body = await res.json() as Record<string, unknown>;
   assert.equal(body.queue_severity, "critical");
   assert.equal(queue.rows.length, 1);
   const broken = { create: async () => { throw new Error("table missing"); }, list: async () => [], get: async () => null, update: async () => null };
-  const res2 = await post({ store, actor: patientActor, smsEnv: {} as never, asOf: "2026-11-02", alertQueue: broken });
+  const res2 = await post({ store, actor: patientActor, access: noAccessLog, smsEnv: {} as never, asOf: "2026-11-02", alertQueue: broken });
   assert.equal(res2.status, 200);
 });
 

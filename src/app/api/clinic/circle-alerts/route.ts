@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { clinicAccess, NOT_LOGGED } from "@/lib/access-log";
+import { chartsIn } from "@/lib/clinic/access";
 import { enforceStaffClinic } from "@/lib/clinic/staff-auth";
 import { SupabaseClinicStore } from "@/lib/clinic/supabase-store";
 import { readClinicActor } from "@/lib/clinic/token";
@@ -48,7 +50,10 @@ export async function GET(req: NextRequest) {
       }
     }
     alerts.sort((a, b) => String(b.fired_at).localeCompare(String(a.fired_at)));
-    return NextResponse.json({ alerts: alerts.slice(0, 40) }, { headers: HEADERS });
+    const shown = alerts.slice(0, 40);
+    const logged = await clinicAccess(actor)({ kind: "viewed", view: "family_alert_delivery", charts: chartsIn(shown), success: true });
+    if (!logged) return NextResponse.json({ error: NOT_LOGGED }, { status: 503, headers: HEADERS });
+    return NextResponse.json({ alerts: shown }, { headers: HEADERS });
   } catch {
     return NextResponse.json({ error: "family alert delivery unavailable" }, { status: 503, headers: HEADERS });
   }

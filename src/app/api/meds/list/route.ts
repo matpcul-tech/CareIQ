@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getServiceClient } from "@/lib/supabase-server";
+import { patientViewed } from "@/lib/access-log";
 import { readSession } from "@/lib/session";
 
 export const runtime = "nodejs";
@@ -44,6 +45,7 @@ export async function GET() {
   if (lRes.error) {
     return NextResponse.json({ error: lRes.error.message }, { status: 500 });
   }
+  await patientViewed("medications", (mRes.data || []).length);
   return NextResponse.json({
     medications: mRes.data || [],
     todays_logs: lRes.data || [],

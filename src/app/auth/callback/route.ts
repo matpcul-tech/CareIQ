@@ -4,6 +4,7 @@ import { getServiceClient } from "@/lib/supabase-server";
 import { getPublicOrigin } from "@/lib/origin";
 import { upsertPatientByEmail, writeAuthCookie } from "@/lib/session";
 import { logAudit } from "@/lib/audit";
+import { identityOfActor } from "@/lib/audit-identity";
 import { hashEmail } from "@/lib/crypto";
 import { SupabaseClinicStore } from "@/lib/clinic/supabase-store";
 import { bindStaffOnSignIn } from "@/lib/clinic/staff-auth";
@@ -167,6 +168,7 @@ export async function GET(req: NextRequest) {
         action: "auth.magic_link.consumed",
         dataType: "auth",
         success: true,
+        actor: identityOfActor({ kind: "patient", patientId }),
       });
     } catch {
       // audit failure must not block sign-in completion
@@ -217,6 +219,7 @@ async function staffSignInResponse(input: {
         dataType: "auth",
         success: true,
         metadata: { reason_code: "staff_session" },
+        actor: identityOfActor(actor),
       });
     } catch {
       // audit failure must not block sign-in completion

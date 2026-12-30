@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getServiceClient } from "@/lib/supabase-server";
+import { patientViewed } from "@/lib/access-log";
 import { readSession } from "@/lib/session";
 import { toPublicCircleAlert } from "@/lib/circle-alerts/status";
 
@@ -28,6 +29,7 @@ export async function GET() {
     const alerts = ((data || []) as Array<Record<string, unknown>>)
       .map(toPublicCircleAlert)
       .filter((row) => row !== null);
+    await patientViewed("family_alerts", alerts.length);
     return NextResponse.json(
       { alerts },
       { headers: { "cache-control": "private, no-store" } },
