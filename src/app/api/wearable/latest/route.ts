@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { decryptJson } from "@/lib/crypto";
 import { getServiceClient } from "@/lib/supabase-server";
+import { patientViewed } from "@/lib/access-log";
 import { readSession } from "@/lib/session";
 import { loadSyncSources } from "@/lib/sync-sources-server";
 import type { SyncSource } from "@/lib/sync-status";
@@ -18,7 +19,7 @@ export const dynamic = "force-dynamic";
  * a couple of biomarker keys (fasting_glucose, body_temperature) so
  * the patient dashboard's LIVE strip can render HR, SpO2, BP, Glucose,
  * Temp, HRV, Steps, Sleep without paying for the full Shield decrypt
- * (no biomarker panel build, no audit log, no trend computation).
+ * (no biomarker panel build, no trend computation). Each check is in the access log.
  *
  * Cookie-auth only, no body. Returns flat JSON.
  */
@@ -134,6 +135,7 @@ export async function GET() {
     syncSources = [];
   }
 
+  await patientViewed("live_vitals");
   return NextResponse.json(
     {
       device,

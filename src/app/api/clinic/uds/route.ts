@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { clinicAccess, NOT_LOGGED } from "@/lib/access-log";
+import { chartsIn } from "@/lib/clinic/access";
 import { clinicCsrfFailure } from "@/lib/clinic/csrf";
 import type { Actor } from "@/lib/clinic/logic";
 import { enforceStaffClinic } from "@/lib/clinic/staff-auth";
@@ -43,6 +45,8 @@ export async function GET(req: NextRequest) {
     const period = parsePeriod(url.searchParams.get("start"), url.searchParams.get("end"), asOf);
     if (!period) return NextResponse.json({ error: "period must be start and end dates" }, { status: 400, headers: HEADERS });
     const result = await viewUdsPanel(store, new SupabaseUdsPanelStore(), actor, period);
+    const logged = await clinicAccess(actor)({ kind: "viewed", view: "uds_panel", charts: result.ok ? chartsIn(result.data.rows) : [], success: result.ok });
+    if (result.ok && !logged) return NextResponse.json({ error: NOT_LOGGED }, { status: 503, headers: HEADERS });
     return NextResponse.json(result.ok ? result.data : { error: result.error }, { status: result.ok ? 200 : result.status, headers: HEADERS });
   });
 }
@@ -56,6 +60,7 @@ export async function POST(req: NextRequest) {
     let body: { patients?: unknown } = {};
     try { body = JSON.parse(raw); } catch { return NextResponse.json({ error: "invalid json" }, { status: 400, headers: HEADERS }); }
     const result = await importUdsPanel(store, new SupabaseUdsPanelStore(), actor, body.patients);
+    await clinicAccess(actor)({ kind: "changed", view: "uds_panel_import", success: result.ok });
     return NextResponse.json(result.ok ? result.data : { error: result.error }, { status: result.ok ? 200 : result.status, headers: HEADERS });
   });
 }

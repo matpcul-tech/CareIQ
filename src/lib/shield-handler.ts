@@ -125,7 +125,7 @@ export interface ShieldDeps {
   sessionId: string;
   readSession: () => { patientId: string | null };
   loadPatient: (patientId: string) => Promise<ShieldPatientRecord>;
-  logAudit: (entry: ShieldAuditEntry) => Promise<void>;
+  logAudit: (entry: ShieldAuditEntry) => Promise<unknown>;
   getApiKey: () => string;
   createMessage: (body: ShieldModelRequest) => Promise<ShieldModelResponse>;
   classifyError?: (err: unknown) => { reason: string; status: number };

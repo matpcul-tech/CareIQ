@@ -18,6 +18,9 @@ export type ReminderAuditEvent = {
   action: "clinic.appointments.imported" | "clinic.reminders.viewed" | "clinic.reminders.dispatched" | "clinic.reminders.template" | "clinic.reminders.inbound";
   count: number;
   actorRole: string;
+  clinicId?: string;
+  /** Chart numbers on the list that was opened. */
+  charts?: string[];
 };
 export type ReminderAudit = (e: ReminderAuditEvent) => Promise<void>;
 
@@ -190,7 +193,7 @@ export async function reminderOverview(
       date: u.date,
       reason: u.optedOut ? "Opted out of texts" : u.contactPreference === "none" ? "Asked for no reminders" : "No reachable phone",
     }));
-  await deps.audit({ action: "clinic.reminders.viewed", count: upcoming.length, actorRole: actor.role });
+  await deps.audit({ action: "clinic.reminders.viewed", count: upcoming.length, actorRole: actor.role, clinicId: actor.clinicId, charts: [...new Set(upcoming.map((u) => u.patientId))] });
   return {
     ok: true,
     data: {

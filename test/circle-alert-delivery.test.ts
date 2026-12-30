@@ -1,3 +1,4 @@
+import { noAccessLog } from "../src/lib/clinic/access";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { handleClinicHttp } from "../src/lib/clinic/http";
@@ -156,7 +157,7 @@ test("provider failure does not break alert creation", async () => {
     method: "POST",
     body: JSON.stringify({ action: "reading", clinicPatientId: patient.id, recorded_on: "2026-11-02", kind: "bp", systolic: 187, diastolic: 123 }),
   }), {
-    store, actor: { kind: "patient", patientId: PATIENT }, smsEnv: {} as never, asOf: "2026-11-02",
+    store, actor: { kind: "patient", patientId: PATIENT }, access: noAccessLog, smsEnv: {} as never, asOf: "2026-11-02",
     alertQueue: queue, circleAlerts: sink, circleDelivery: ctx.delivery, nowIso: () => "2026-11-02T09:00:00Z",
   });
   assert.equal(res.status, 200);

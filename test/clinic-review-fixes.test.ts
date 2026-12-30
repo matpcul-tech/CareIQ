@@ -1,3 +1,4 @@
+import { noAccessLog } from "../src/lib/clinic/access";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import test from "node:test";
@@ -72,7 +73,7 @@ test("only an active provider can add staff, and no staff token is returned", as
   }), {
     store,
     actor: { kind: "patient", patientId: "patient-1" },
-    smsEnv: {},
+    access: noAccessLog, smsEnv: {},
     asOf: "2026-11-02",
   });
   const body = await http.json();
@@ -174,7 +175,7 @@ test("inbound wellness SMS requires a Twilio signature and returns no patient id
   }), {
     store,
     actor: { kind: "patient", patientId: "someone-else" },
-    smsEnv: {},
+    access: noAccessLog, smsEnv: {},
     asOf: "2026-11-02",
   });
   assert.equal(posted.status, 400);

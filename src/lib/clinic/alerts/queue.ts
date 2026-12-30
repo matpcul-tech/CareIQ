@@ -81,6 +81,10 @@ export type AlertAuditEvent = {
   severity: AlertSeverity | null;
   actorRole: string;
   success: boolean;
+  clinicId?: string;
+  clinicPatientId?: string;
+  /** Chart numbers on a listed queue. */
+  charts?: string[];
 };
 export type AlertAudit = (event: AlertAuditEvent) => Promise<void>;
 
@@ -132,7 +136,7 @@ export async function raiseAlertForReading(
     },
     notes: [],
   });
-  await audit({ action: "clinic.alert.created", alertId: alert.id, severity: alert.severity, actorRole: "system", success: true });
+  await audit({ action: "clinic.alert.created", alertId: alert.id, severity: alert.severity, actorRole: "system", success: true, clinicId: alert.clinicId, clinicPatientId: alert.clinicPatientId });
   return alert;
 }
 
@@ -194,7 +198,7 @@ export async function listAlertQueue(
   if (!isActiveStaff(actor)) return fail(403, "clinic staff only");
   const all = (await queue.list(actor.clinicId)).filter((a) => a.clinicId === actor.clinicId);
   const items = sortQueue(all.filter((a) => opts.includeResolved || a.status !== "resolved")).map((a) => toItem(a, opts.staffNames));
-  await audit({ action: "clinic.alert.listed", alertId: null, severity: null, actorRole: actor.role, success: true });
+  await audit({ action: "clinic.alert.listed", alertId: null, severity: null, actorRole: actor.role, success: true, clinicId: actor.clinicId, charts: [...new Set(items.map((i) => i.patientId))] });
   return { ok: true, data: { items, open: all.filter((a) => a.status !== "resolved").length } };
 }
 
@@ -233,6 +237,8 @@ export async function updateAlertStatus(
     severity: alert.severity,
     actorRole: actor.role,
     success: true,
+    clinicId: actor.clinicId,
+    clinicPatientId: alert.clinicPatientId,
   });
   return { ok: true, data: toItem(updated, input.staffNames) };
 }

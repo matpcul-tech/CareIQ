@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { patientChanged } from "@/lib/access-log";
 import { readSession } from "@/lib/session";
 import { getServiceClient } from "@/lib/supabase-server";
 import { exchangeCode, subscribeNotify } from "@/lib/withings/api";
@@ -45,6 +46,7 @@ export async function GET(req: NextRequest) {
     const store = supabaseWithingsStore(getServiceClient());
     const conn = connectionFromTokens(session.patientId, tokens, nowMs, null);
     await store.saveConnection(conn);
+    await patientChanged("withings_connection");
     const callbackUrl = notifyCallbackUrl(cfg);
     for (const appli of WITHINGS_APPLIS) {
       await subscribeNotify(fetchImpl, conn.accessToken, callbackUrl, appli);

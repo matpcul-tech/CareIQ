@@ -118,7 +118,7 @@ export function buildFollowUpList(input: {
     Number(a.done) - Number(b.done) || a.priority - b.priority || a.patientId.localeCompare(b.patientId));
 }
 
-export type FollowUpAuditEvent = { action: "clinic.followups.viewed" | "clinic.followups.call_logged"; count: number; actorRole: string; outcome?: CallOutcome };
+export type FollowUpAuditEvent = { action: "clinic.followups.viewed" | "clinic.followups.call_logged"; count: number; actorRole: string; outcome?: CallOutcome; clinicId?: string; charts?: string[] };
 
 type Fail = { ok: false; status: number; error: string };
 const fail = (status: number, error: string): Fail => ({ ok: false, status, error });
@@ -145,7 +145,7 @@ export async function viewFollowUps(deps: FollowUpDeps, actor: Actor | null, tod
   const [sig, calls, staff] = await Promise.all([deps.signals(s.me.clinic_id, today), deps.calls.listCalls(s.me.clinic_id), deps.clinicStore.listStaff(s.me.clinic_id)]);
   const rows = buildFollowUpList({ today, ...sig, calls, staffNames: Object.fromEntries(staff.map((x) => [x.id, x.display_name])) });
   const open = rows.filter((r) => !r.done).length;
-  await deps.audit({ action: "clinic.followups.viewed", count: open, actorRole: s.me.role });
+  await deps.audit({ action: "clinic.followups.viewed", count: open, actorRole: s.me.role, clinicId: s.me.clinic_id, charts: rows.map((r) => r.patientId) });
   return { ok: true, data: { rows, open, outcomes: CALL_OUTCOMES } };
 }
 
@@ -162,6 +162,6 @@ export async function logFollowUpCall(deps: FollowUpDeps, actor: Actor | null, i
   const known = new Set([...sig.alerts.map((a) => a.patientId), ...sig.gaps.map((g) => g.patientId), ...sig.appointments.map((a) => a.patientId)]);
   if (!known.has(pid)) return fail(404, "patient is not on this clinic's follow-up list");
   const rec = await deps.calls.addCall({ clinicId: s.me.clinic_id, patientId: pid, staffId: s.me.id, calledAt: deps.now().toISOString(), outcome, note });
-  await deps.audit({ action: "clinic.followups.call_logged", count: 1, actorRole: s.me.role, outcome });
+  await deps.audit({ action: "clinic.followups.call_logged", count: 1, actorRole: s.me.role, outcome, clinicId: s.me.clinic_id, charts: [pid] });
   return { ok: true, data: { id: rec.id } };
 }

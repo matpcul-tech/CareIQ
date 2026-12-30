@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { systemChanged } from "@/lib/access-log";
 import { SupabaseClinicStore } from "@/lib/clinic/supabase-store";
 import { handleWellnessInbound } from "@/lib/clinic/twilio-inbound";
 
@@ -19,6 +20,7 @@ export async function POST(req: NextRequest) {
       },
       new SupabaseClinicStore(),
     );
+    if (result.status === 200) await systemChanged("wellness_reply");
     return new NextResponse(result.body || null, {
       status: result.status,
       headers: { "cache-control": "private, no-store" },

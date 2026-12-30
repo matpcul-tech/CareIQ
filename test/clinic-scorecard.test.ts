@@ -1,3 +1,4 @@
+import { noAccessLog } from "../src/lib/clinic/access";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { addScreen, clinicScorecard, setMeasureTargets } from "../src/lib/clinic/actions";
@@ -218,14 +219,14 @@ test("circle PHQ check-in feeds the clinic scorecard", async () => {
   }), {
     store,
     actor: { kind: "patient", patientId: "patient-phq" },
-    smsEnv: {},
+    access: noAccessLog, smsEnv: {},
     asOf: AS_OF,
   });
   assert.equal(posted.status, 200);
   const view = await handleClinicHttp(new Request("http://localhost/api/clinic?view=scorecard"), {
     store,
     actor: staff,
-    smsEnv: {},
+    access: noAccessLog, smsEnv: {},
     asOf: AS_OF,
   });
   assert.equal(view.status, 200);

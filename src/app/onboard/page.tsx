@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { patientViewed } from "@/lib/access-log";
 import { readSession } from "@/lib/session";
 import OnboardClient from "./OnboardClient";
 import { isClientEncEnabled } from "@/lib/e2e/flag";
@@ -50,6 +51,7 @@ export default async function OnboardPage({
 
   // Decrypted on the server for the signed-in patient only, so the form opens with saved answers.
   const savedHistory = session.patientId ? await loadSavedHistory(session.patientId) : null;
+  if (savedHistory) await patientViewed("health_history_form");
 
   return (
     <OnboardClient

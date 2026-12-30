@@ -664,6 +664,7 @@ async function handle(req: NextRequest) {
       requester_role: auth.kind,
       shield_version: SHIELD_VERSION,
     },
+    actor: { actor_kind: auth.kind, actor_id: auth.requesterId, clinic_id: null, patient_id: auth.patientId },
   });
 
   return NextResponse.json(
