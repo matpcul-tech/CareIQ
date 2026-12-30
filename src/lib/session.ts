@@ -2,7 +2,8 @@ import "server-only";
 
 import { cookies, headers } from "next/headers";
 import { getServiceClient } from "@/lib/supabase-server";
-import { hashEmail, sha256Hex } from "@/lib/crypto";
+import { hashEmail, safeEqual, serverHmacHex, sha256Hex } from "@/lib/crypto";
+import { AUTH_COOKIE_VERSION, authSigningInput, parseAuthPayload, splitAuthCookie, type AuthIdentity } from "@/lib/auth-cookie";
 
 const SESSION_COOKIE = "sov_session";
 const AUTH_COOKIE = "sov_auth";
@@ -26,8 +27,9 @@ export interface ServerSession {
 
 /**
  * Reads the rotating session id (set by middleware) and the auth cookie
- * which contains the encrypted patient identity. Use in server components
- * and API route handlers only.
+ * which contains the signed patient identity. A cookie this server did not
+ * sign, or one past its expiry, is treated as signed out. Use in server
+ * components and API route handlers only.
  */
 export function readSession(): ServerSession {
   const c = cookies();
@@ -38,24 +40,39 @@ export function readSession(): ServerSession {
   if (!auth) {
     return { sessionId, sessionHash, patientId: null, emailHash: null };
   }
+  const who = readAuthCookieValue(auth, Date.now());
+  return {
+    sessionId,
+    sessionHash,
+    patientId: who?.patientId ?? null,
+    emailHash: who?.emailHash || null,
+  };
+}
+
+/** Signs an identity for the sov_auth cookie. Throws when ENCRYPTION_KEY is missing. */
+export function signAuthCookieValue(who: AuthIdentity, nowMs: number): string {
+  const payload = Buffer.from(
+    JSON.stringify({ ...who, exp: nowMs + AUTH_COOKIE_MAX_AGE_SEC * 1000 }),
+    "utf8",
+  ).toString("base64url");
+  return `${AUTH_COOKIE_VERSION}.${payload}.${serverHmacHex(authSigningInput(payload))}`;
+}
+
+/** The identity in a cookie value, or null unless this server signed it and it has not expired. */
+export function readAuthCookieValue(value: string, nowMs: number): AuthIdentity | null {
+  const parts = splitAuthCookie(value);
+  if (!parts) return null;
   try {
-    const parsed = JSON.parse(
-      Buffer.from(auth, "base64url").toString("utf8"),
-    ) as { patientId?: string; emailHash?: string };
-    return {
-      sessionId,
-      sessionHash,
-      patientId: typeof parsed.patientId === "string" ? parsed.patientId : null,
-      emailHash: typeof parsed.emailHash === "string" ? parsed.emailHash : null,
-    };
+    if (!safeEqual(parts.sig, serverHmacHex(authSigningInput(parts.payload)))) return null;
   } catch {
-    return { sessionId, sessionHash, patientId: null, emailHash: null };
+    return null; // no key configured: nobody is signed in
   }
+  return parseAuthPayload(Buffer.from(parts.payload, "base64url").toString("utf8"), nowMs);
 }
 
 /**
  * Establish the patient identity cookie after a verified magic link callback.
- * The cookie carries the patient_id and email_hash only. No name, no PHI.
+ * The cookie carries the patient_id, email_hash, and expiry, signed. No name, no PHI.
  */
 export function writeAuthCookie(patientId: string, email: string): {
   name: string;
@@ -69,13 +86,9 @@ export function writeAuthCookie(patientId: string, email: string): {
   };
 } {
   const emailHash = hashEmail(email);
-  const payload = Buffer.from(
-    JSON.stringify({ patientId, emailHash }),
-    "utf8",
-  ).toString("base64url");
   return {
     name: AUTH_COOKIE,
-    value: payload,
+    value: signAuthCookieValue({ patientId, emailHash }, Date.now()),
     options: {
       httpOnly: true,
       secure: true,

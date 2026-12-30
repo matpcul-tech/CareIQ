@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { verifyAuthCookieEdge } from "./lib/auth-cookie";
 import { rateLimitBucket } from "./lib/clinic/inbound-limit";
 
 /**
@@ -212,7 +213,14 @@ export async function middleware(req: NextRequest) {
   const existingSession = req.cookies.get(SESSION_COOKIE)?.value || "";
   const existingCsrf = req.cookies.get(CSRF_COOKIE)?.value || "";
   const existingTs = req.cookies.get(SESSION_TS_COOKIE)?.value || "";
-  const existingAuth = req.cookies.get(AUTH_COOKIE)?.value || "";
+  // Only a cookie this server signed counts. Anything else (a forged value, or one from
+  // before cookies were signed) is dropped, so /onboard shows the form instead of looping.
+  const rawAuth = req.cookies.get(AUTH_COOKIE)?.value || "";
+  const existingAuth = rawAuth && (await verifyAuthCookieEdge(rawAuth, process.env.ENCRYPTION_KEY || "", Date.now())) ? rawAuth : "";
+  const dropAuth = (r: NextResponse) => {
+    if (rawAuth && !existingAuth) r.cookies.set(AUTH_COOKIE, "", { path: "/", maxAge: 0 });
+    return r;
+  };
   const existingStaff = req.cookies.get(STAFF_COOKIE)?.value || "";
 
   // Idle-timeout check. Rotating-session expiry NEVER deletes sov_auth on
@@ -300,7 +308,7 @@ export async function middleware(req: NextRequest) {
           { status: 401, headers: { "content-type": "application/json" } },
         );
       }
-      return NextResponse.redirect(new URL("/onboard", req.url));
+      return dropAuth(NextResponse.redirect(new URL("/onboard", req.url)));
     }
     // sov_auth is present; rotating-session staleness alone is not a
     // reason to log the user out. We rotate the session below; the page
@@ -313,7 +321,7 @@ export async function middleware(req: NextRequest) {
   requestHeaders.set("x-client-ip", ip);
   requestHeaders.set("x-nonce", nonce);
 
-  const res = NextResponse.next({ request: { headers: requestHeaders } });
+  const res = dropAuth(NextResponse.next({ request: { headers: requestHeaders } }));
 
   res.cookies.set({
     name: SESSION_COOKIE,
