@@ -1,6 +1,6 @@
 import "server-only";
 
-import { createCipheriv, createDecipheriv, createHash, randomBytes, timingSafeEqual } from "crypto";
+import { createHmac, createCipheriv, createDecipheriv, createHash, randomBytes, timingSafeEqual } from "crypto";
 import { hashEmailWithKey } from "@/lib/email-hash";
 
 const ALGORITHM = "aes-256-gcm";
@@ -126,6 +126,11 @@ export function sha256Hex(input: string): string {
  */
 export function hashEmail(email: string): string {
   return hashEmailWithKey(email, getKey());
+}
+
+/** HMAC-SHA256 with the server key, as hex. The caller's message names its purpose. */
+export function serverHmacHex(message: string): string {
+  return createHmac("sha256", getKey()).update(message, "utf8").digest("hex");
 }
 
 export function safeEqual(a: string, b: string): boolean {
