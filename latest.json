@@ -1,0 +1,1981 @@
+{
+  "banner": "SIMULATION ONLY. All patients, clinics, and readings are fictional.",
+  "disclaimer": "This report is a software exercise. It is not clinical validation, not a diagnosis, and not a measure of real-world care quality.",
+  "day": "2027-01-01",
+  "historyDays": 32,
+  "population": {
+    "clinics": 2,
+    "families": 20,
+    "hypertension_count": 10,
+    "diabetes_count": 5,
+    "hypertension_share": 50,
+    "diabetes_share": 25
+  },
+  "clinics": [
+    {
+      "key": "willowbend",
+      "name": "Fictional Willowbend Community Clinic",
+      "openAlerts": 17,
+      "followUps": 6,
+      "families": [
+        {
+          "familyId": "FAM-01",
+          "patientName": "Fictional Mira Solen",
+          "reading": {
+            "familyId": "FAM-01",
+            "day": "2027-01-01",
+            "dayIndex": 32,
+            "systolic": 115,
+            "diastolic": 70,
+            "glucose": 83,
+            "heartRate": 68,
+            "steps": 7531,
+            "sleepHours": 7.6,
+            "weightLb": 143,
+            "a1c": null,
+            "ldl": null,
+            "groundTruth": {
+              "bpStage2": false,
+              "bpSevere": false,
+              "glucoseLow": false,
+              "glucoseLevel2Low": false,
+              "glucoseHighClinic": false,
+              "glucoseVeryHigh": false,
+              "a1cPoorControl": false,
+              "shortSleep": false,
+              "problems": []
+            }
+          },
+          "careiqAlerts": [],
+          "careGaps": [],
+          "followUp": false,
+          "familyAlerts": []
+        },
+        {
+          "familyId": "FAM-02",
+          "patientName": "Fictional Pavel Renner",
+          "reading": {
+            "familyId": "FAM-02",
+            "day": "2027-01-01",
+            "dayIndex": 32,
+            "systolic": 116,
+            "diastolic": 76,
+            "glucose": 96,
+            "heartRate": 76,
+            "steps": 6879,
+            "sleepHours": 7.1,
+            "weightLb": 179,
+            "a1c": null,
+            "ldl": null,
+            "groundTruth": {
+              "bpStage2": false,
+              "bpSevere": false,
+              "glucoseLow": false,
+              "glucoseLevel2Low": false,
+              "glucoseHighClinic": false,
+              "glucoseVeryHigh": false,
+              "a1cPoorControl": false,
+              "shortSleep": false,
+              "problems": []
+            }
+          },
+          "careiqAlerts": [],
+          "careGaps": [],
+          "followUp": false,
+          "familyAlerts": []
+        },
+        {
+          "familyId": "FAM-03",
+          "patientName": "Fictional Hana Quill",
+          "reading": {
+            "familyId": "FAM-03",
+            "day": "2027-01-01",
+            "dayIndex": 32,
+            "systolic": 147,
+            "diastolic": 88,
+            "glucose": 89,
+            "heartRate": 71,
+            "steps": 6527,
+            "sleepHours": 6.8,
+            "weightLb": 160,
+            "a1c": null,
+            "ldl": null,
+            "groundTruth": {
+              "bpStage2": true,
+              "bpSevere": false,
+              "glucoseLow": false,
+              "glucoseLevel2Low": false,
+              "glucoseHighClinic": false,
+              "glucoseVeryHigh": false,
+              "a1cPoorControl": false,
+              "shortSleep": true,
+              "problems": [
+                "bp_stage2"
+              ]
+            }
+          },
+          "careiqAlerts": [
+            "bp_stage2_repeated 140/83 mmHg",
+            "clinic_threshold 140/81 mmHg"
+          ],
+          "careGaps": [],
+          "followUp": true,
+          "familyAlerts": []
+        },
+        {
+          "familyId": "FAM-04",
+          "patientName": "Fictional Theo Brant",
+          "reading": {
+            "familyId": "FAM-04",
+            "day": "2027-01-01",
+            "dayIndex": 32,
+            "systolic": 156,
+            "diastolic": 94,
+            "glucose": 94,
+            "heartRate": 80,
+            "steps": 4635,
+            "sleepHours": 6.5,
+            "weightLb": 191,
+            "a1c": null,
+            "ldl": null,
+            "groundTruth": {
+              "bpStage2": true,
+              "bpSevere": false,
+              "glucoseLow": false,
+              "glucoseLevel2Low": false,
+              "glucoseHighClinic": false,
+              "glucoseVeryHigh": false,
+              "a1cPoorControl": false,
+              "shortSleep": true,
+              "problems": [
+                "bp_stage2"
+              ]
+            }
+          },
+          "careiqAlerts": [
+            "bp_stage2_repeated 142/86 mmHg",
+            "clinic_threshold 141/84 mmHg"
+          ],
+          "careGaps": [],
+          "followUp": true,
+          "familyAlerts": []
+        },
+        {
+          "familyId": "FAM-05",
+          "patientName": "Fictional Sable Ivers",
+          "reading": {
+            "familyId": "FAM-05",
+            "day": "2027-01-01",
+            "dayIndex": 32,
+            "systolic": 135,
+            "diastolic": 83,
+            "glucose": 182,
+            "heartRate": 79,
+            "steps": 4001,
+            "sleepHours": 6,
+            "weightLb": 173,
+            "a1c": null,
+            "ldl": null,
+            "groundTruth": {
+              "bpStage2": false,
+              "bpSevere": false,
+              "glucoseLow": false,
+              "glucoseLevel2Low": false,
+              "glucoseHighClinic": true,
+              "glucoseVeryHigh": false,
+              "a1cPoorControl": false,
+              "shortSleep": true,
+              "problems": [
+                "glucose_high"
+              ]
+            }
+          },
+          "careiqAlerts": [
+            "clinic_threshold 182 mg/dL"
+          ],
+          "careGaps": [],
+          "followUp": true,
+          "familyAlerts": []
+        },
+        {
+          "familyId": "FAM-06",
+          "patientName": "Fictional Corin Vale",
+          "reading": {
+            "familyId": "FAM-06",
+            "day": "2027-01-01",
+            "dayIndex": 32,
+            "systolic": 140,
+            "diastolic": 86,
+            "glucose": 206,
+            "heartRate": 80,
+            "steps": 3846,
+            "sleepHours": 6.2,
+            "weightLb": 202,
+            "a1c": null,
+            "ldl": null,
+            "groundTruth": {
+              "bpStage2": true,
+              "bpSevere": false,
+              "glucoseLow": false,
+              "glucoseLevel2Low": false,
+              "glucoseHighClinic": true,
+              "glucoseVeryHigh": false,
+              "a1cPoorControl": false,
+              "shortSleep": true,
+              "problems": [
+                "bp_stage2",
+                "glucose_high"
+              ]
+            }
+          },
+          "careiqAlerts": [
+            "bp_stage2_repeated 141/87 mmHg",
+            "clinic_threshold 140/86 mmHg",
+            "clinic_threshold 183 mg/dL"
+          ],
+          "careGaps": [],
+          "followUp": true,
+          "familyAlerts": []
+        },
+        {
+          "familyId": "FAM-07",
+          "patientName": "Fictional Nia Calder",
+          "reading": {
+            "familyId": "FAM-07",
+            "day": "2027-01-01",
+            "dayIndex": 32,
+            "systolic": 117,
+            "diastolic": 72,
+            "glucose": 104,
+            "heartRate": 69,
+            "steps": 6405,
+            "sleepHours": 6.8,
+            "weightLb": 149,
+            "a1c": null,
+            "ldl": null,
+            "groundTruth": {
+              "bpStage2": false,
+              "bpSevere": false,
+              "glucoseLow": false,
+              "glucoseLevel2Low": false,
+              "glucoseHighClinic": false,
+              "glucoseVeryHigh": false,
+              "a1cPoorControl": false,
+              "shortSleep": true,
+              "problems": []
+            }
+          },
+          "careiqAlerts": [
+            "glucose_very_low 49 mg/dL",
+            "glucose_very_low 49 mg/dL",
+            "glucose_very_low 52 mg/dL",
+            "glucose_very_low 52 mg/dL"
+          ],
+          "careGaps": [],
+          "followUp": true,
+          "familyAlerts": []
+        },
+        {
+          "familyId": "FAM-08",
+          "patientName": "Fictional Ellis Marlow",
+          "reading": {
+            "familyId": "FAM-08",
+            "day": "2027-01-01",
+            "dayIndex": 32,
+            "systolic": 148,
+            "diastolic": 91,
+            "glucose": 97,
+            "heartRate": 85,
+            "steps": 4048,
+            "sleepHours": 6.6,
+            "weightLb": 184,
+            "a1c": null,
+            "ldl": null,
+            "groundTruth": {
+              "bpStage2": true,
+              "bpSevere": false,
+              "glucoseLow": false,
+              "glucoseLevel2Low": false,
+              "glucoseHighClinic": false,
+              "glucoseVeryHigh": false,
+              "a1cPoorControl": false,
+              "shortSleep": true,
+              "problems": [
+                "bp_stage2"
+              ]
+            }
+          },
+          "careiqAlerts": [
+            "bp_crisis 187/118 mmHg",
+            "bp_crisis 185/118 mmHg",
+            "bp_crisis 191/120 mmHg",
+            "bp_stage2_repeated 145/94 mmHg",
+            "clinic_threshold 149/92 mmHg"
+          ],
+          "careGaps": [],
+          "followUp": true,
+          "familyAlerts": []
+        },
+        {
+          "familyId": "FAM-09",
+          "patientName": "Fictional Priya Noll",
+          "reading": {
+            "familyId": "FAM-09",
+            "day": "2027-01-01",
+            "dayIndex": 32,
+            "systolic": 112,
+            "diastolic": 70,
+            "glucose": 94,
+            "heartRate": 71,
+            "steps": 8582,
+            "sleepHours": 7.6,
+            "weightLb": 137,
+            "a1c": null,
+            "ldl": null,
+            "groundTruth": {
+              "bpStage2": false,
+              "bpSevere": false,
+              "glucoseLow": false,
+              "glucoseLevel2Low": false,
+              "glucoseHighClinic": false,
+              "glucoseVeryHigh": false,
+              "a1cPoorControl": false,
+              "shortSleep": false,
+              "problems": [
+                "screening_gap"
+              ]
+            }
+          },
+          "careiqAlerts": [],
+          "careGaps": [],
+          "followUp": false,
+          "familyAlerts": []
+        },
+        {
+          "familyId": "FAM-10",
+          "patientName": "Fictional Owen Hart",
+          "reading": {
+            "familyId": "FAM-10",
+            "day": "2027-01-01",
+            "dayIndex": 32,
+            "systolic": 107,
+            "diastolic": 69,
+            "glucose": 90,
+            "heartRate": 62,
+            "steps": 8643,
+            "sleepHours": 7.6,
+            "weightLb": 169,
+            "a1c": null,
+            "ldl": null,
+            "groundTruth": {
+              "bpStage2": false,
+              "bpSevere": false,
+              "glucoseLow": false,
+              "glucoseLevel2Low": false,
+              "glucoseHighClinic": false,
+              "glucoseVeryHigh": false,
+              "a1cPoorControl": false,
+              "shortSleep": false,
+              "problems": []
+            }
+          },
+          "careiqAlerts": [],
+          "careGaps": [],
+          "followUp": false,
+          "familyAlerts": []
+        }
+      ]
+    },
+    {
+      "key": "larkspur",
+      "name": "Fictional Larkspur Rural Health",
+      "openAlerts": 16,
+      "followUps": 5,
+      "families": [
+        {
+          "familyId": "FAM-11",
+          "patientName": "Fictional Rhea Colm",
+          "reading": {
+            "familyId": "FAM-11",
+            "day": "2027-01-01",
+            "dayIndex": 32,
+            "systolic": 116,
+            "diastolic": 70,
+            "glucose": 84,
+            "heartRate": 65,
+            "steps": 7948,
+            "sleepHours": 7.1,
+            "weightLb": 144,
+            "a1c": null,
+            "ldl": null,
+            "groundTruth": {
+              "bpStage2": false,
+              "bpSevere": false,
+              "glucoseLow": false,
+              "glucoseLevel2Low": false,
+              "glucoseHighClinic": false,
+              "glucoseVeryHigh": false,
+              "a1cPoorControl": false,
+              "shortSleep": false,
+              "problems": []
+            }
+          },
+          "careiqAlerts": [],
+          "careGaps": [],
+          "followUp": false,
+          "familyAlerts": []
+        },
+        {
+          "familyId": "FAM-12",
+          "patientName": "Fictional Marek Dunn",
+          "reading": {
+            "familyId": "FAM-12",
+            "day": "2027-01-01",
+            "dayIndex": 32,
+            "systolic": 154,
+            "diastolic": 93,
+            "glucose": 101,
+            "heartRate": 78,
+            "steps": 5240,
+            "sleepHours": 6.4,
+            "weightLb": 187,
+            "a1c": null,
+            "ldl": null,
+            "groundTruth": {
+              "bpStage2": true,
+              "bpSevere": false,
+              "glucoseLow": false,
+              "glucoseLevel2Low": false,
+              "glucoseHighClinic": false,
+              "glucoseVeryHigh": false,
+              "a1cPoorControl": false,
+              "shortSleep": true,
+              "problems": [
+                "bp_stage2"
+              ]
+            }
+          },
+          "careiqAlerts": [
+            "bp_stage2_repeated 142/87 mmHg",
+            "clinic_threshold 142/83 mmHg"
+          ],
+          "careGaps": [],
+          "followUp": true,
+          "familyAlerts": []
+        },
+        {
+          "familyId": "FAM-13",
+          "patientName": "Fictional Lumen Pree",
+          "reading": {
+            "familyId": "FAM-13",
+            "day": "2027-01-01",
+            "dayIndex": 32,
+            "systolic": 155,
+            "diastolic": 92,
+            "glucose": 101,
+            "heartRate": 73,
+            "steps": 3985,
+            "sleepHours": 6.1,
+            "weightLb": 157,
+            "a1c": null,
+            "ldl": null,
+            "groundTruth": {
+              "bpStage2": true,
+              "bpSevere": false,
+              "glucoseLow": false,
+              "glucoseLevel2Low": false,
+              "glucoseHighClinic": false,
+              "glucoseVeryHigh": false,
+              "a1cPoorControl": false,
+              "shortSleep": true,
+              "problems": [
+                "bp_stage2"
+              ]
+            }
+          },
+          "careiqAlerts": [
+            "bp_stage2_repeated 144/88 mmHg",
+            "clinic_threshold 140/86 mmHg"
+          ],
+          "careGaps": [],
+          "followUp": true,
+          "familyAlerts": []
+        },
+        {
+          "familyId": "FAM-14",
+          "patientName": "Fictional Yorick Ames",
+          "reading": {
+            "familyId": "FAM-14",
+            "day": "2027-01-01",
+            "dayIndex": 32,
+            "systolic": 142,
+            "diastolic": 87,
+            "glucose": 213,
+            "heartRate": 84,
+            "steps": 3941,
+            "sleepHours": 5.7,
+            "weightLb": 209,
+            "a1c": null,
+            "ldl": null,
+            "groundTruth": {
+              "bpStage2": true,
+              "bpSevere": false,
+              "glucoseLow": false,
+              "glucoseLevel2Low": false,
+              "glucoseHighClinic": true,
+              "glucoseVeryHigh": false,
+              "a1cPoorControl": false,
+              "shortSleep": true,
+              "problems": [
+                "bp_stage2",
+                "glucose_high"
+              ]
+            }
+          },
+          "careiqAlerts": [
+            "bp_stage2_repeated 142/90 mmHg",
+            "clinic_threshold 142/88 mmHg",
+            "clinic_threshold 181 mg/dL"
+          ],
+          "careGaps": [],
+          "followUp": true,
+          "familyAlerts": []
+        },
+        {
+          "familyId": "FAM-15",
+          "patientName": "Fictional Soren Pike",
+          "reading": {
+            "familyId": "FAM-15",
+            "day": "2027-01-01",
+            "dayIndex": 32,
+            "systolic": 125,
+            "diastolic": 76,
+            "glucose": 106,
+            "heartRate": 71,
+            "steps": 7050,
+            "sleepHours": 6.9,
+            "weightLb": 177,
+            "a1c": null,
+            "ldl": null,
+            "groundTruth": {
+              "bpStage2": false,
+              "bpSevere": false,
+              "glucoseLow": false,
+              "glucoseLevel2Low": false,
+              "glucoseHighClinic": false,
+              "glucoseVeryHigh": false,
+              "a1cPoorControl": false,
+              "shortSleep": true,
+              "problems": []
+            }
+          },
+          "careiqAlerts": [
+            "glucose_very_low 52 mg/dL",
+            "glucose_very_low 48 mg/dL",
+            "glucose_very_low 49 mg/dL",
+            "glucose_very_low 51 mg/dL"
+          ],
+          "careGaps": [],
+          "followUp": true,
+          "familyAlerts": []
+        },
+        {
+          "familyId": "FAM-16",
+          "patientName": "Fictional Vesper Holt",
+          "reading": {
+            "familyId": "FAM-16",
+            "day": "2027-01-01",
+            "dayIndex": 32,
+            "systolic": 149,
+            "diastolic": 93,
+            "glucose": 99,
+            "heartRate": 88,
+            "steps": 3241,
+            "sleepHours": 5.9,
+            "weightLb": 151,
+            "a1c": null,
+            "ldl": null,
+            "groundTruth": {
+              "bpStage2": true,
+              "bpSevere": false,
+              "glucoseLow": false,
+              "glucoseLevel2Low": false,
+              "glucoseHighClinic": false,
+              "glucoseVeryHigh": false,
+              "a1cPoorControl": false,
+              "shortSleep": true,
+              "problems": [
+                "bp_stage2"
+              ]
+            }
+          },
+          "careiqAlerts": [
+            "bp_crisis 190/119 mmHg",
+            "bp_crisis 184/121 mmHg",
+            "bp_crisis 190/119 mmHg",
+            "bp_stage2_repeated 149/92 mmHg",
+            "clinic_threshold 150/96 mmHg"
+          ],
+          "careGaps": [],
+          "followUp": true,
+          "familyAlerts": []
+        },
+        {
+          "familyId": "FAM-17",
+          "patientName": "Fictional Cora Wynn",
+          "reading": {
+            "familyId": "FAM-17",
+            "day": "2027-01-01",
+            "dayIndex": 32,
+            "systolic": 120,
+            "diastolic": 72,
+            "glucose": 85,
+            "heartRate": 74,
+            "steps": 7645,
+            "sleepHours": 7.4,
+            "weightLb": 142,
+            "a1c": null,
+            "ldl": null,
+            "groundTruth": {
+              "bpStage2": false,
+              "bpSevere": false,
+              "glucoseLow": false,
+              "glucoseLevel2Low": false,
+              "glucoseHighClinic": false,
+              "glucoseVeryHigh": false,
+              "a1cPoorControl": false,
+              "shortSleep": false,
+              "problems": [
+                "screening_gap"
+              ]
+            }
+          },
+          "careiqAlerts": [],
+          "careGaps": [],
+          "followUp": false,
+          "familyAlerts": []
+        },
+        {
+          "familyId": "FAM-18",
+          "patientName": "Fictional Bram Ellison",
+          "reading": {
+            "familyId": "FAM-18",
+            "day": "2027-01-01",
+            "dayIndex": 32,
+            "systolic": 121,
+            "diastolic": 74,
+            "glucose": 99,
+            "heartRate": 73,
+            "steps": 8046,
+            "sleepHours": 7.5,
+            "weightLb": 171,
+            "a1c": null,
+            "ldl": null,
+            "groundTruth": {
+              "bpStage2": false,
+              "bpSevere": false,
+              "glucoseLow": false,
+              "glucoseLevel2Low": false,
+              "glucoseHighClinic": false,
+              "glucoseVeryHigh": false,
+              "a1cPoorControl": false,
+              "shortSleep": false,
+              "problems": []
+            }
+          },
+          "careiqAlerts": [],
+          "careGaps": [],
+          "followUp": false,
+          "familyAlerts": []
+        },
+        {
+          "familyId": "FAM-19",
+          "patientName": "Fictional Tamsin Roe",
+          "reading": {
+            "familyId": "FAM-19",
+            "day": "2027-01-01",
+            "dayIndex": 32,
+            "systolic": 122,
+            "diastolic": 78,
+            "glucose": 98,
+            "heartRate": 74,
+            "steps": 7369,
+            "sleepHours": 7.2,
+            "weightLb": 154,
+            "a1c": null,
+            "ldl": null,
+            "groundTruth": {
+              "bpStage2": false,
+              "bpSevere": false,
+              "glucoseLow": false,
+              "glucoseLevel2Low": false,
+              "glucoseHighClinic": false,
+              "glucoseVeryHigh": false,
+              "a1cPoorControl": false,
+              "shortSleep": false,
+              "problems": []
+            }
+          },
+          "careiqAlerts": [],
+          "careGaps": [],
+          "followUp": false,
+          "familyAlerts": []
+        },
+        {
+          "familyId": "FAM-20",
+          "patientName": "Fictional Quinn Adler",
+          "reading": {
+            "familyId": "FAM-20",
+            "day": "2027-01-01",
+            "dayIndex": 32,
+            "systolic": 112,
+            "diastolic": 70,
+            "glucose": 91,
+            "heartRate": 68,
+            "steps": 9014,
+            "sleepHours": 7.7,
+            "weightLb": 169,
+            "a1c": null,
+            "ldl": null,
+            "groundTruth": {
+              "bpStage2": false,
+              "bpSevere": false,
+              "glucoseLow": false,
+              "glucoseLevel2Low": false,
+              "glucoseHighClinic": false,
+              "glucoseVeryHigh": false,
+              "a1cPoorControl": false,
+              "shortSleep": false,
+              "problems": []
+            }
+          },
+          "careiqAlerts": [],
+          "careGaps": [],
+          "followUp": false,
+          "familyAlerts": []
+        }
+      ]
+    }
+  ],
+  "catches": [
+    {
+      "familyId": "FAM-03",
+      "clinicKey": "willowbend",
+      "kind": "catch",
+      "problem": "blood_pressure",
+      "detail": "CareIQ has an open BP alert while today's reading is 147/88.",
+      "sourceIds": [
+        "aha_bp",
+        "cms165"
+      ]
+    },
+    {
+      "familyId": "FAM-04",
+      "clinicKey": "willowbend",
+      "kind": "catch",
+      "problem": "blood_pressure",
+      "detail": "CareIQ has an open BP alert while today's reading is 156/94.",
+      "sourceIds": [
+        "aha_bp",
+        "cms165"
+      ]
+    },
+    {
+      "familyId": "FAM-05",
+      "clinicKey": "willowbend",
+      "kind": "catch",
+      "problem": "glucose",
+      "detail": "CareIQ has an open glucose alert while today's reading is 182 mg/dL.",
+      "sourceIds": [
+        "ada_soc6",
+        "careiq_glucose_default"
+      ]
+    },
+    {
+      "familyId": "FAM-06",
+      "clinicKey": "willowbend",
+      "kind": "catch",
+      "problem": "blood_pressure",
+      "detail": "CareIQ has an open BP alert while today's reading is 140/86.",
+      "sourceIds": [
+        "aha_bp",
+        "cms165"
+      ]
+    },
+    {
+      "familyId": "FAM-06",
+      "clinicKey": "willowbend",
+      "kind": "catch",
+      "problem": "glucose",
+      "detail": "CareIQ has an open glucose alert while today's reading is 206 mg/dL.",
+      "sourceIds": [
+        "ada_soc6",
+        "careiq_glucose_default"
+      ]
+    },
+    {
+      "familyId": "FAM-08",
+      "clinicKey": "willowbend",
+      "kind": "catch",
+      "problem": "blood_pressure",
+      "detail": "CareIQ has an open BP alert while today's reading is 148/91.",
+      "sourceIds": [
+        "aha_bp",
+        "cms165"
+      ]
+    },
+    {
+      "familyId": "FAM-12",
+      "clinicKey": "larkspur",
+      "kind": "catch",
+      "problem": "blood_pressure",
+      "detail": "CareIQ has an open BP alert while today's reading is 154/93.",
+      "sourceIds": [
+        "aha_bp",
+        "cms165"
+      ]
+    },
+    {
+      "familyId": "FAM-13",
+      "clinicKey": "larkspur",
+      "kind": "catch",
+      "problem": "blood_pressure",
+      "detail": "CareIQ has an open BP alert while today's reading is 155/92.",
+      "sourceIds": [
+        "aha_bp",
+        "cms165"
+      ]
+    },
+    {
+      "familyId": "FAM-14",
+      "clinicKey": "larkspur",
+      "kind": "catch",
+      "problem": "blood_pressure",
+      "detail": "CareIQ has an open BP alert while today's reading is 142/87.",
+      "sourceIds": [
+        "aha_bp",
+        "cms165"
+      ]
+    },
+    {
+      "familyId": "FAM-14",
+      "clinicKey": "larkspur",
+      "kind": "catch",
+      "problem": "glucose",
+      "detail": "CareIQ has an open glucose alert while today's reading is 213 mg/dL.",
+      "sourceIds": [
+        "ada_soc6",
+        "careiq_glucose_default"
+      ]
+    },
+    {
+      "familyId": "FAM-16",
+      "clinicKey": "larkspur",
+      "kind": "catch",
+      "problem": "blood_pressure",
+      "detail": "CareIQ has an open BP alert while today's reading is 149/93.",
+      "sourceIds": [
+        "aha_bp",
+        "cms165"
+      ]
+    }
+  ],
+  "misses": [
+    {
+      "familyId": "FAM-03",
+      "clinicKey": "willowbend",
+      "kind": "miss",
+      "problem": "family_alert",
+      "detail": "Miss: this flagged blood pressure problem has no family alert at all.",
+      "sourceIds": [
+        "aha_bp"
+      ]
+    },
+    {
+      "familyId": "FAM-04",
+      "clinicKey": "willowbend",
+      "kind": "miss",
+      "problem": "family_alert",
+      "detail": "Miss: this flagged blood pressure problem has no family alert at all.",
+      "sourceIds": [
+        "aha_bp"
+      ]
+    },
+    {
+      "familyId": "FAM-05",
+      "clinicKey": "willowbend",
+      "kind": "miss",
+      "problem": "family_alert",
+      "detail": "Miss: this flagged glucose problem has no family alert at all.",
+      "sourceIds": [
+        "ada_soc6",
+        "careiq_glucose_default"
+      ]
+    },
+    {
+      "familyId": "FAM-06",
+      "clinicKey": "willowbend",
+      "kind": "miss",
+      "problem": "family_alert",
+      "detail": "Miss: this flagged blood pressure problem has no family alert at all.",
+      "sourceIds": [
+        "aha_bp"
+      ]
+    },
+    {
+      "familyId": "FAM-06",
+      "clinicKey": "willowbend",
+      "kind": "miss",
+      "problem": "family_alert",
+      "detail": "Miss: this flagged glucose problem has no family alert at all.",
+      "sourceIds": [
+        "ada_soc6",
+        "careiq_glucose_default"
+      ]
+    },
+    {
+      "familyId": "FAM-08",
+      "clinicKey": "willowbend",
+      "kind": "miss",
+      "problem": "family_alert",
+      "detail": "Miss: this flagged blood pressure problem has no family alert at all.",
+      "sourceIds": [
+        "aha_bp"
+      ]
+    },
+    {
+      "familyId": "FAM-09",
+      "clinicKey": "willowbend",
+      "kind": "miss",
+      "problem": "screening_gap",
+      "detail": "Screening gap ground truth was not listed on the UDS panel.",
+      "sourceIds": [
+        "uspstf_crc",
+        "uspstf_breast",
+        "uspstf_cervical"
+      ]
+    },
+    {
+      "familyId": "FAM-12",
+      "clinicKey": "larkspur",
+      "kind": "miss",
+      "problem": "family_alert",
+      "detail": "Miss: this flagged blood pressure problem has no family alert at all.",
+      "sourceIds": [
+        "aha_bp"
+      ]
+    },
+    {
+      "familyId": "FAM-13",
+      "clinicKey": "larkspur",
+      "kind": "miss",
+      "problem": "family_alert",
+      "detail": "Miss: this flagged blood pressure problem has no family alert at all.",
+      "sourceIds": [
+        "aha_bp"
+      ]
+    },
+    {
+      "familyId": "FAM-14",
+      "clinicKey": "larkspur",
+      "kind": "miss",
+      "problem": "family_alert",
+      "detail": "Miss: this flagged blood pressure problem has no family alert at all.",
+      "sourceIds": [
+        "aha_bp"
+      ]
+    },
+    {
+      "familyId": "FAM-14",
+      "clinicKey": "larkspur",
+      "kind": "miss",
+      "problem": "family_alert",
+      "detail": "Miss: this flagged glucose problem has no family alert at all.",
+      "sourceIds": [
+        "ada_soc6",
+        "careiq_glucose_default"
+      ]
+    },
+    {
+      "familyId": "FAM-16",
+      "clinicKey": "larkspur",
+      "kind": "miss",
+      "problem": "family_alert",
+      "detail": "Miss: this flagged blood pressure problem has no family alert at all.",
+      "sourceIds": [
+        "aha_bp"
+      ]
+    },
+    {
+      "familyId": "FAM-17",
+      "clinicKey": "larkspur",
+      "kind": "miss",
+      "problem": "screening_gap",
+      "detail": "Screening gap ground truth was not listed on the UDS panel.",
+      "sourceIds": [
+        "uspstf_crc",
+        "uspstf_breast",
+        "uspstf_cervical"
+      ]
+    }
+  ],
+  "falseAlarms": [],
+  "appIssues": [
+    {
+      "id": "carecircle-family-read-FAM-01",
+      "app": "CareCircle",
+      "severity": "error",
+      "title": "Family alert read failed",
+      "detail": "GET /api/circle/alerts did not return 200 for a fictional caregiver.",
+      "evidence": "FAM-01 status 0"
+    },
+    {
+      "id": "carecircle-worker-20",
+      "app": "CareCircle",
+      "severity": "error",
+      "title": "CareCircle worker error",
+      "detail": "TypeError: Cannot read properties of undefined (reading 'setTypeParser')\n    at bcrypt (/home/runner/work/CareIQ/CareIQ/simulation/.cache/care-os/src/lib/neon-compat.ts:6:7)\n    at Object.<anonymous> (/home/runner/work/CareIQ/CareIQ/simulation/.cache/care-os/src/lib/neon-compat.ts:500:23)\n    at Module._compile (node:internal/modules/cjs/loader:1781:14)\n    at Object.transformer (/home/runner/work/CareIQ/CareIQ/node_modules/tsx/dist/register-B1c7OH6V.cjs:22:2188)\n    at Module.load (node:interna",
+      "evidence": "Worker process output"
+    },
+    {
+      "id": "gap-wearable-no-alert",
+      "app": "CareIQ",
+      "severity": "gap",
+      "title": "CareIQ and CareCircle have no alert for wearable resting heart rate, steps, sleep, SpO2, HRV",
+      "detail": "There is no CareIQ clinic alert and no CareCircle family alert for these wearable metrics. The CareIQ clinical dashboard and the CareCircle family page can color heart rate above 100 and SpO2 below 95. Those colors are visual warnings, not alerts.",
+      "evidence": "The gap remains while the apps have no alert for resting heart rate, steps, sleep, SpO2, HRV."
+    },
+    {
+      "id": "gap-wearable-bp-glucose-not-clinic",
+      "app": "CareIQ",
+      "severity": "gap",
+      "title": "Wearable blood pressure and glucose do not reach CareIQ clinic alerts",
+      "detail": "Omron, Withings, Dexcom, and FreeStyle Libre exports are parsed and stored in wearable_data. Clinic alerts come only from home readings posted to /api/clinic. A matching clinic alert in this report is from that home reading path, not from the wearable export.",
+      "evidence": "FAM-06 stored BP 140/86 from omron-FAM-06.csv | FAM-07 stored glucose 104 mg/dL from dexcom-FAM-07.csv | FAM-12 stored BP 154/93 from withings-FAM-12.csv | FAM-13 stored BP 155/92 from omron-FAM-13.csv | FAM-14 stored glucose 213 mg/dL from libre-FAM-14.csv"
+    }
+  ],
+  "probeNotes": [
+    {
+      "id": "probe-alerts-route-writes-family-table",
+      "title": "Simulation probe: CareCircle /api/alerts writes Blood Pressure and A1C rows into care_circle_alerts",
+      "detail": "CareIQ home readings do not call /api/alerts. The family page reads GET /api/circle/alerts. The simulation reads that route before the probe post so probe rows do not hide the CareIQ family alerts.",
+      "evidence": "Probe posts run after the family alert read."
+    },
+    {
+      "id": "probe-reading-kind-coerced",
+      "title": "Simulation probe: unsupported clinic reading kinds are stored as blood pressure",
+      "detail": "The clinic HTTP reading action stores any kind other than glucose as bp. The simulation posted heart rate, steps, sleep, and weight only as a probe. The clinic UI sends bp and glucose, so this is not scored as a normal user flow.",
+      "evidence": "4 probe posts. Example: PROBE-01 requested heart_rate and stored kind bp."
+    },
+    {
+      "id": "probe-carecircle-bp-boundary-FAM-06",
+      "title": "Simulation probe: CareCircle /api/alerts uses strict greater-than 140/90",
+      "detail": "CareIQ does not post home vitals to CareCircle /api/alerts. The simulation posted this reading only as a probe. Family alerts come from care_circle_alerts rows written by notifyCircle and read by GET /api/circle/alerts.",
+      "evidence": "FAM-06 BP 140/86. Probe flagged=false."
+    }
+  ],
+  "wearables": {
+    "devices": 20,
+    "formats": [
+      "csv",
+      "json",
+      "xml",
+      "zip"
+    ],
+    "types": [
+      "apple_watch",
+      "dexcom",
+      "fitbit",
+      "garmin",
+      "google_fit",
+      "libre",
+      "omron",
+      "oura",
+      "polar",
+      "samsung",
+      "withings"
+    ],
+    "imported": 20,
+    "matched": 20,
+    "missed": 0,
+    "rows": [
+      {
+        "familyId": "FAM-01",
+        "day": "2027-01-01",
+        "deviceName": "Fictional Fitbit Charge 6",
+        "deviceType": "fitbit",
+        "sourceFormat": "json",
+        "fileName": "fitbit-FAM-01.json",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2027-01-01",
+          "heartRate": 68,
+          "steps": 7531,
+          "sleepHours": 7.6,
+          "spo2": 97,
+          "calories": 481,
+          "hrv": 46,
+          "weightLb": 143
+        },
+        "storedMetrics": {
+          "date": "2027-01-01",
+          "heartRate": 68,
+          "steps": 7531,
+          "sleepHours": 7.6,
+          "spo2": 97,
+          "calories": 481,
+          "weightLb": 143,
+          "hrv": 46
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-02",
+        "day": "2027-01-01",
+        "deviceName": "Fictional Apple Watch Series 10",
+        "deviceType": "apple_watch",
+        "sourceFormat": "zip",
+        "fileName": "apple-health-FAM-02.zip",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2027-01-01",
+          "heartRate": 76,
+          "steps": 6879,
+          "sleepHours": 7.1,
+          "spo2": 97,
+          "calories": 455,
+          "hrv": 43,
+          "weightLb": 179
+        },
+        "storedMetrics": {
+          "date": "2027-01-01",
+          "heartRate": 76,
+          "steps": 6879,
+          "sleepHours": 7.1,
+          "spo2": 97,
+          "calories": 455,
+          "weightLb": 179,
+          "hrv": 43
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-03",
+        "day": "2027-01-01",
+        "deviceName": "Fictional Garmin Venu 3",
+        "deviceType": "garmin",
+        "sourceFormat": "csv",
+        "fileName": "garmin-FAM-03.csv",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2027-01-01",
+          "heartRate": 71,
+          "steps": 6527,
+          "sleepHours": 6.8,
+          "spo2": 97,
+          "calories": 441,
+          "hrv": 45,
+          "weightLb": 160
+        },
+        "storedMetrics": {
+          "date": "2027-01-01",
+          "heartRate": 71,
+          "steps": 6527,
+          "sleepHours": 6.8,
+          "spo2": 97,
+          "calories": 441,
+          "weightLb": 160,
+          "hrv": 45
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-04",
+        "day": "2027-01-01",
+        "deviceName": "Fictional Samsung Galaxy Watch 7",
+        "deviceType": "samsung",
+        "sourceFormat": "csv",
+        "fileName": "com.samsung.health.FAM-04.csv",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2027-01-01",
+          "heartRate": 80,
+          "steps": 4635,
+          "sleepHours": 6.5,
+          "spo2": 97,
+          "calories": 365,
+          "hrv": 42,
+          "weightLb": 191
+        },
+        "storedMetrics": {
+          "date": "2027-01-01",
+          "heartRate": 80,
+          "steps": 4635,
+          "sleepHours": 6.5,
+          "spo2": 97,
+          "calories": 365,
+          "weightLb": 191,
+          "hrv": 42
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-05",
+        "day": "2027-01-01",
+        "deviceName": "Fictional Google Pixel Watch 3",
+        "deviceType": "google_fit",
+        "sourceFormat": "json",
+        "fileName": "Google Fit FAM-05.json",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2027-01-01",
+          "heartRate": 79,
+          "steps": 4001,
+          "sleepHours": 6,
+          "spo2": 97,
+          "calories": 340,
+          "hrv": 42,
+          "weightLb": 173
+        },
+        "storedMetrics": {
+          "date": "2027-01-01",
+          "heartRate": 79,
+          "steps": 4001,
+          "sleepHours": 6,
+          "spo2": 97,
+          "calories": 340,
+          "weightLb": 173,
+          "hrv": 42
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-06",
+        "day": "2027-01-01",
+        "deviceName": "Fictional Omron Evolv cuff",
+        "deviceType": "omron",
+        "sourceFormat": "csv",
+        "fileName": "omron-FAM-06.csv",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2027-01-01",
+          "bpSystolic": 140,
+          "bpDiastolic": 86,
+          "heartRate": 80
+        },
+        "storedMetrics": {
+          "date": "2027-01-01",
+          "heartRate": 80,
+          "bpSystolic": 140,
+          "bpDiastolic": 86
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-07",
+        "day": "2027-01-01",
+        "deviceName": "Fictional Dexcom G7 meter export",
+        "deviceType": "dexcom",
+        "sourceFormat": "csv",
+        "fileName": "dexcom-FAM-07.csv",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2027-01-01",
+          "glucose": 104
+        },
+        "storedMetrics": {
+          "date": "2027-01-01",
+          "glucose": 104
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-08",
+        "day": "2027-01-01",
+        "deviceName": "Fictional Apple Watch Ultra 2",
+        "deviceType": "apple_watch",
+        "sourceFormat": "xml",
+        "fileName": "export.xml",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2027-01-01",
+          "heartRate": 85,
+          "steps": 4048,
+          "sleepHours": 6.6,
+          "spo2": 97,
+          "calories": 342,
+          "hrv": 41,
+          "weightLb": 184
+        },
+        "storedMetrics": {
+          "date": "2027-01-01",
+          "heartRate": 85,
+          "steps": 4048,
+          "sleepHours": 6.6,
+          "spo2": 97,
+          "calories": 342,
+          "weightLb": 184,
+          "hrv": 41
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-09",
+        "day": "2027-01-01",
+        "deviceName": "Fictional Fitbit Sense 2",
+        "deviceType": "fitbit",
+        "sourceFormat": "json",
+        "fileName": "fitbit-FAM-09.json",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2027-01-01",
+          "heartRate": 71,
+          "steps": 8582,
+          "sleepHours": 7.6,
+          "spo2": 97,
+          "calories": 523,
+          "hrv": 45,
+          "weightLb": 137
+        },
+        "storedMetrics": {
+          "date": "2027-01-01",
+          "heartRate": 71,
+          "steps": 8582,
+          "sleepHours": 7.6,
+          "spo2": 97,
+          "calories": 523,
+          "weightLb": 137,
+          "hrv": 45
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-10",
+        "day": "2027-01-01",
+        "deviceName": "Fictional Garmin Forerunner 265",
+        "deviceType": "garmin",
+        "sourceFormat": "csv",
+        "fileName": "garmin-FAM-10.csv",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2027-01-01",
+          "heartRate": 62,
+          "steps": 8643,
+          "sleepHours": 7.6,
+          "spo2": 97,
+          "calories": 526,
+          "hrv": 47,
+          "weightLb": 169
+        },
+        "storedMetrics": {
+          "date": "2027-01-01",
+          "heartRate": 62,
+          "steps": 8643,
+          "sleepHours": 7.6,
+          "spo2": 97,
+          "calories": 526,
+          "weightLb": 169,
+          "hrv": 47
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-11",
+        "day": "2027-01-01",
+        "deviceName": "Fictional Samsung Galaxy Watch 6",
+        "deviceType": "samsung",
+        "sourceFormat": "csv",
+        "fileName": "com.samsung.health.FAM-11.csv",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2027-01-01",
+          "heartRate": 65,
+          "steps": 7948,
+          "sleepHours": 7.1,
+          "spo2": 97,
+          "calories": 498,
+          "hrv": 47,
+          "weightLb": 144
+        },
+        "storedMetrics": {
+          "date": "2027-01-01",
+          "heartRate": 65,
+          "steps": 7948,
+          "sleepHours": 7.1,
+          "spo2": 97,
+          "calories": 498,
+          "weightLb": 144,
+          "hrv": 47
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-12",
+        "day": "2027-01-01",
+        "deviceName": "Fictional Withings BPM Connect cuff",
+        "deviceType": "withings",
+        "sourceFormat": "csv",
+        "fileName": "withings-FAM-12.csv",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2027-01-01",
+          "bpSystolic": 154,
+          "bpDiastolic": 93,
+          "heartRate": 78
+        },
+        "storedMetrics": {
+          "date": "2027-01-01",
+          "heartRate": 78,
+          "bpSystolic": 154,
+          "bpDiastolic": 93
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-13",
+        "day": "2027-01-01",
+        "deviceName": "Fictional Omron Platinum cuff",
+        "deviceType": "omron",
+        "sourceFormat": "csv",
+        "fileName": "omron-FAM-13.csv",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2027-01-01",
+          "bpSystolic": 155,
+          "bpDiastolic": 92,
+          "heartRate": 73
+        },
+        "storedMetrics": {
+          "date": "2027-01-01",
+          "heartRate": 73,
+          "bpSystolic": 155,
+          "bpDiastolic": 92
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-14",
+        "day": "2027-01-01",
+        "deviceName": "Fictional FreeStyle Libre 3 export",
+        "deviceType": "libre",
+        "sourceFormat": "csv",
+        "fileName": "libre-FAM-14.csv",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2027-01-01",
+          "glucose": 213
+        },
+        "storedMetrics": {
+          "date": "2027-01-01",
+          "glucose": 213
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-15",
+        "day": "2027-01-01",
+        "deviceName": "Fictional Fitbit Inspire 3",
+        "deviceType": "fitbit",
+        "sourceFormat": "json",
+        "fileName": "fitbit-FAM-15.json",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2027-01-01",
+          "heartRate": 71,
+          "steps": 7050,
+          "sleepHours": 6.9,
+          "spo2": 97,
+          "calories": 462,
+          "hrv": 45,
+          "weightLb": 177
+        },
+        "storedMetrics": {
+          "date": "2027-01-01",
+          "heartRate": 71,
+          "steps": 7050,
+          "sleepHours": 6.9,
+          "spo2": 97,
+          "calories": 462,
+          "weightLb": 177,
+          "hrv": 45
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-16",
+        "day": "2027-01-01",
+        "deviceName": "Fictional Garmin Instinct 2",
+        "deviceType": "garmin",
+        "sourceFormat": "csv",
+        "fileName": "garmin-FAM-16.csv",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2027-01-01",
+          "heartRate": 88,
+          "steps": 3241,
+          "sleepHours": 5.9,
+          "spo2": 97,
+          "calories": 310,
+          "hrv": 40,
+          "weightLb": 151
+        },
+        "storedMetrics": {
+          "date": "2027-01-01",
+          "heartRate": 88,
+          "steps": 3241,
+          "sleepHours": 5.9,
+          "spo2": 97,
+          "calories": 310,
+          "weightLb": 151,
+          "hrv": 40
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-17",
+        "day": "2027-01-01",
+        "deviceName": "Fictional Apple Watch SE",
+        "deviceType": "apple_watch",
+        "sourceFormat": "zip",
+        "fileName": "apple-health-FAM-17.zip",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2027-01-01",
+          "heartRate": 74,
+          "steps": 7645,
+          "sleepHours": 7.4,
+          "calories": 486,
+          "hrv": 44,
+          "weightLb": 142
+        },
+        "storedMetrics": {
+          "date": "2027-01-01",
+          "heartRate": 74,
+          "steps": 7645,
+          "sleepHours": 7.4,
+          "calories": 486,
+          "weightLb": 142,
+          "hrv": 44
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-18",
+        "day": "2027-01-01",
+        "deviceName": "Fictional Samsung Galaxy Ring",
+        "deviceType": "samsung",
+        "sourceFormat": "csv",
+        "fileName": "com.samsung.health.FAM-18.csv",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2027-01-01",
+          "heartRate": 73,
+          "sleepHours": 7.5,
+          "spo2": 97,
+          "hrv": 44
+        },
+        "storedMetrics": {
+          "date": "2027-01-01",
+          "heartRate": 73,
+          "sleepHours": 7.5,
+          "spo2": 97,
+          "hrv": 44
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-19",
+        "day": "2027-01-01",
+        "deviceName": "Fictional Oura Ring Gen 3",
+        "deviceType": "oura",
+        "sourceFormat": "csv",
+        "fileName": "oura-FAM-19.csv",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2027-01-01",
+          "heartRate": 74,
+          "sleepHours": 7.2,
+          "spo2": 97,
+          "hrv": 44
+        },
+        "storedMetrics": {
+          "date": "2027-01-01",
+          "heartRate": 74,
+          "sleepHours": 7.2,
+          "spo2": 97,
+          "hrv": 44
+        },
+        "mismatch": [],
+        "error": null
+      },
+      {
+        "familyId": "FAM-20",
+        "day": "2027-01-01",
+        "deviceName": "Fictional Polar Vantage V3",
+        "deviceType": "polar",
+        "sourceFormat": "csv",
+        "fileName": "polar-FAM-20.csv",
+        "missed": false,
+        "parsed": true,
+        "stored": true,
+        "matched": true,
+        "generated": {
+          "date": "2027-01-01",
+          "heartRate": 68,
+          "steps": 9014,
+          "sleepHours": 7.7,
+          "spo2": 97,
+          "calories": 541,
+          "hrv": 46,
+          "weightLb": 169
+        },
+        "storedMetrics": {
+          "date": "2027-01-01",
+          "heartRate": 68,
+          "steps": 9014,
+          "sleepHours": 7.7,
+          "spo2": 97,
+          "calories": 541,
+          "weightLb": 169,
+          "hrv": 46
+        },
+        "mismatch": [],
+        "error": null
+      }
+    ],
+    "findings": [
+      {
+        "familyId": "FAM-01",
+        "story": "import_match",
+        "detail": "Fictional Fitbit Charge 6 json export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "hasAlert": false
+      },
+      {
+        "familyId": "FAM-02",
+        "story": "import_match",
+        "detail": "Fictional Apple Watch Series 10 zip export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "hasAlert": false
+      },
+      {
+        "familyId": "FAM-03",
+        "story": "import_match",
+        "detail": "Fictional Garmin Venu 3 csv export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "hasAlert": false
+      },
+      {
+        "familyId": "FAM-04",
+        "story": "import_match",
+        "detail": "Fictional Samsung Galaxy Watch 7 csv export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "hasAlert": false
+      },
+      {
+        "familyId": "FAM-05",
+        "story": "import_match",
+        "detail": "Fictional Google Pixel Watch 3 json export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "hasAlert": false
+      },
+      {
+        "familyId": "FAM-06",
+        "story": "import_match",
+        "detail": "Fictional Omron Evolv cuff csv export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "hasAlert": false
+      },
+      {
+        "familyId": "FAM-07",
+        "story": "import_match",
+        "detail": "Fictional Dexcom G7 meter export csv export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "hasAlert": false
+      },
+      {
+        "familyId": "FAM-08",
+        "story": "import_match",
+        "detail": "Fictional Apple Watch Ultra 2 xml export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "hasAlert": false
+      },
+      {
+        "familyId": "FAM-09",
+        "story": "import_match",
+        "detail": "Fictional Fitbit Sense 2 json export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "hasAlert": false
+      },
+      {
+        "familyId": "FAM-10",
+        "story": "import_match",
+        "detail": "Fictional Garmin Forerunner 265 csv export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "hasAlert": false
+      },
+      {
+        "familyId": "FAM-11",
+        "story": "import_match",
+        "detail": "Fictional Samsung Galaxy Watch 6 csv export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "hasAlert": false
+      },
+      {
+        "familyId": "FAM-12",
+        "story": "import_match",
+        "detail": "Fictional Withings BPM Connect cuff csv export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "hasAlert": false
+      },
+      {
+        "familyId": "FAM-13",
+        "story": "import_match",
+        "detail": "Fictional Omron Platinum cuff csv export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "hasAlert": false
+      },
+      {
+        "familyId": "FAM-14",
+        "story": "import_match",
+        "detail": "Fictional FreeStyle Libre 3 export csv export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "hasAlert": false
+      },
+      {
+        "familyId": "FAM-15",
+        "story": "import_match",
+        "detail": "Fictional Fitbit Inspire 3 json export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "hasAlert": false
+      },
+      {
+        "familyId": "FAM-16",
+        "story": "import_match",
+        "detail": "Fictional Garmin Instinct 2 csv export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "hasAlert": false
+      },
+      {
+        "familyId": "FAM-17",
+        "story": "import_match",
+        "detail": "Fictional Apple Watch SE zip export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "hasAlert": false
+      },
+      {
+        "familyId": "FAM-18",
+        "story": "import_match",
+        "detail": "Fictional Samsung Galaxy Ring csv export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "hasAlert": false
+      },
+      {
+        "familyId": "FAM-19",
+        "story": "import_match",
+        "detail": "Fictional Oura Ring Gen 3 csv export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "hasAlert": false
+      },
+      {
+        "familyId": "FAM-20",
+        "story": "import_match",
+        "detail": "Fictional Polar Vantage V3 csv export parsed and the stored daily summary matched the generated values.",
+        "sourceIds": [],
+        "hasAlert": false
+      }
+    ]
+  },
+  "familyDelivery": {
+    "dryRunAlerts": 2,
+    "smsWouldSend": 2,
+    "skippedViewer": 2,
+    "skippedNotOptedIn": 2,
+    "skippedOptOut": 2,
+    "skippedRateLimit": 0,
+    "liveSends": 0
+  },
+  "sources": {
+    "nhanes_htn": {
+      "id": "nhanes_htn",
+      "label": "CDC NCHS Data Brief 511. Hypertension prevalence, awareness, treatment, and control among adults, August 2021 to August 2023. Crude adult prevalence 47.7 percent.",
+      "url": "https://www.cdc.gov/nchs/products/databriefs/db511.htm"
+    },
+    "cdc_dm": {
+      "id": "cdc_dm",
+      "label": "CDC National Diabetes Statistics Report. About 12.0 percent of the U.S. population had diagnosed or undiagnosed diabetes in the cited estimate.",
+      "url": "https://www.cdc.gov/diabetes/php/data-research/index.html"
+    },
+    "aha_bp": {
+      "id": "aha_bp",
+      "label": "American Heart Association. Understanding Blood Pressure Readings. Stage 2 is 140 or higher systolic or 90 or higher diastolic. Severe hypertension is higher than 180 and/or higher than 120.",
+      "url": "https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings"
+    },
+    "ada_dx": {
+      "id": "ada_dx",
+      "label": "American Diabetes Association. Diabetes diagnosis. A1C 6.5 percent or higher, fasting plasma glucose 126 mg/dL or higher.",
+      "url": "https://diabetes.org/about-diabetes/diagnosis"
+    },
+    "ada_a1c": {
+      "id": "ada_a1c",
+      "label": "American Diabetes Association. Understanding A1C. For most people living with diabetes, the ADA A1C target is 7 percent or less.",
+      "url": "https://diabetes.org/about-diabetes/a1c"
+    },
+    "ada_hypo": {
+      "id": "ada_hypo",
+      "label": "American Diabetes Association. Low blood glucose is usually below 70 mg/dL.",
+      "url": "https://diabetes.org/living-with-diabetes/treatment-care/hypoglycemia"
+    },
+    "ada_hyper": {
+      "id": "ada_hyper",
+      "label": "American Diabetes Association. Hyperglycemia page. If blood glucose is above 240 mg/dL, check urine for ketones.",
+      "url": "https://diabetes.org/living-with-diabetes/treatment-care/hyperglycemia"
+    },
+    "ada_soc6": {
+      "id": "ada_soc6",
+      "label": "ADA Standards of Care, Section 6. Level 2 hypoglycemia is below 54 mg/dL. Peak postprandial capillary plasma glucose goal for many nonpregnant adults is below 180 mg/dL. CGM time above range uses readings above 180 mg/dL.",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11040020/",
+      "pmid": "PMC11040020"
+    },
+    "careiq_glucose_default": {
+      "id": "careiq_glucose_default",
+      "label": "CareIQ clinic default in src/lib/clinic/logic.ts. Home glucose high default is 180 mg/dL and low default is 70 mg/dL. This is an app default, not a published diagnostic cutoff.",
+      "url": "https://github.com/matpcul-tech/CareIQ/blob/main/src/lib/clinic/logic.ts"
+    },
+    "careiq_glucose_very_high": {
+      "id": "careiq_glucose_very_high",
+      "label": "CareIQ alert rule in src/lib/clinic/alerts/rules.ts. Glucose over 300 mg/dL is the app's very high rule. No public page reviewed for this report states 300 mg/dL as that exact cutoff.",
+      "url": "https://github.com/matpcul-tech/CareIQ/blob/main/src/lib/clinic/alerts/rules.ts"
+    },
+    "carecircle_a1c_default": {
+      "id": "carecircle_a1c_default",
+      "label": "CareCircle /api/alerts flags A1C over 6.4. That is a CareCircle app default. ADA diagnosis uses 6.5 percent or higher.",
+      "url": "https://github.com/matpcul-tech/care-os/blob/main/src/app/api/alerts/route.ts"
+    },
+    "cms122": {
+      "id": "cms122",
+      "label": "CMS122v14 Diabetes: Glycemic Status Assessment Greater Than 9 percent.",
+      "url": "https://ecqi.healthit.gov/ecqm/ec/2026/cms0122v14"
+    },
+    "cms165": {
+      "id": "cms165",
+      "label": "CMS165v14 Controlling High Blood Pressure. Controlled means most recent BP below 140 systolic and below 90 diastolic.",
+      "url": "https://ecqi.healthit.gov/ecqm/ec/2026/cms0165v14"
+    },
+    "uspstf_crc": {
+      "id": "uspstf_crc",
+      "label": "USPSTF colorectal cancer screening. Grade A for ages 50 to 75. Grade B for ages 45 to 49.",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/colorectal-cancer-screening"
+    },
+    "uspstf_breast": {
+      "id": "uspstf_breast",
+      "label": "USPSTF breast cancer screening. Mammogram every other year for women ages 40 to 74. Grade B.",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/breast-cancer-screening"
+    },
+    "uspstf_cervical": {
+      "id": "uspstf_cervical",
+      "label": "USPSTF cervical cancer screening. Grade A for women ages 21 to 65.",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/cervical-cancer-screening"
+    },
+    "cdc_sleep": {
+      "id": "cdc_sleep",
+      "label": "CDC About Sleep. Adults 18 to 60: 7 or more hours. Adults 61 to 64: 7 to 9 hours. Adults 65 and older: 7 to 8 hours.",
+      "url": "https://www.cdc.gov/sleep/about/index.html"
+    },
+    "nhlbi_sleep": {
+      "id": "nhlbi_sleep",
+      "label": "NHLBI How Much Sleep Is Enough. Experts recommend that adults sleep between 7 and 9 hours a night. Adults who sleep less than 7 hours a night may have more health issues.",
+      "url": "https://www.nhlbi.nih.gov/health/sleep/how-much-sleep"
+    },
+    "aha_hr": {
+      "id": "aha_hr",
+      "label": "American Heart Association. All About Heart Rate. A normal resting heart rate is between 60 and 100 beats per minute if you are sitting or lying and you are calm and feeling well. A resting heart rate over 100 may be tachycardia.",
+      "url": "https://www.heart.org/en/health-topics/high-blood-pressure/the-facts-about-high-blood-pressure/all-about-heart-rate-pulse"
+    },
+    "who_spo2": {
+      "id": "who_spo2",
+      "label": "WHO Pulse Oximetry Training Manual. A healthy individual breathing air at sea level has an arterial oxygen saturation of 95 to 100 percent. A saturation of less than 90 percent is a clinical emergency.",
+      "url": "https://www.who.int/docs/default-source/patient-safety/pulse-oximetry/who-ps-pulse-oxymetry-training-manual-en.pdf"
+    },
+    "hhs_pa": {
+      "id": "hhs_pa",
+      "label": "Physical Activity Guidelines for Americans, current guidelines page. The guidelines describe adult activity in minutes. This report does not treat a step count as a published diagnostic cutoff.",
+      "url": "https://health.gov/our-work/nutrition-physical-activity/physical-activity-guidelines/current-guidelines"
+    }
+  }
+}
